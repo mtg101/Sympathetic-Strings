@@ -1,0 +1,38 @@
+# Sympathetic Strings: Toolchain
+
+The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how the repo and GitHub are configured. Testing is in [tests.md](tests.md).
+
+| Tool | What it's for | Version |
+|---|---|---|
+| Godot | Engine and editor (GDScript) | 4.7.2, **standard** build (not .NET) |
+| Ollama | Runs the local models over HTTP (127.0.0.1:11434) | Latest |
+| `qwen3.5:9b` | The storyteller, untrained (golden rule 5) | through Ollama |
+| ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. To be tried in the themes proof | setting up when it's next |
+| ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD | when the yard is next |
+| Kokoro 82M | The ship's voice, on the processor so the card stays free | when the voice is next |
+| whisper.cpp | Speaking to the ship | when the voice is next |
+| Python | Tools: tests, try-outs, the plan check, the LFS check | 3.12+, with a `.venv` for gdtoolkit |
+| gdtoolkit | `gdlint` | pinned in `tools/requirements.txt` (Dependabot keeps it current) |
+| Git and Git LFS | Version control; LFS for models, music and other big files | Git LFS 3.x |
+| GitHub CLI (`gh`) | Dependabot merges, reading runs, repo settings | `C:\Program Files\GitHub CLI\gh.exe` |
+| VS Code | Editing, tasks | with the Godot Tools extension |
+
+The models and tools shared with WAISAD are the same installs: nothing needs downloading twice.
+
+## Setting up
+
+1. **Godot:** install 4.7.2 (standard) and put the full path of its console `.exe` in `tools/godot_path.txt` (one line; this PC's own, not in git).
+2. **Ollama:** install it, then `ollama pull qwen3.5:9b`.
+3. **Python tools:** `python -m venv .venv`, then `.venv\Scripts\pip install -r tools/requirements.txt`.
+4. **Git LFS:** `git lfs install` once per PC.
+5. **Check:** `python tools/run_tests.py` should end PASSED.
+
+## The repo and GitHub
+
+- **Repo:** [mtg101/Sympathetic-Strings](https://github.com/mtg101/Sympathetic-Strings), public. Wiki and projects off; issues on.
+- **Licences:** code under GPL-3.0 ([LICENSE](LICENSE)); documentation and original creative work under CC BY-SA 4.0 ([LICENSE-ASSETS.md](LICENSE-ASSETS.md)).
+- **Security, all of GitHub's free protections on** (23 Dec 2026): Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting, and code scanning's default setup (CodeQL, which scans the Python tools and the workflow; GDScript isn't a language it knows). Secret scanning's generic patterns and validity checks aren't free, so they're off.
+- **Dependabot** (`.github/dependabot.yml`) opens one grouped pull request a week each for GitHub Actions and the Python tools; these are the only pull requests (see CLAUDE.md for how they're handled).
+- **Tests on GitHub:** `.github/workflows/tests.yml`, on every push to `main` and on Dependabot's pull requests. Godot's version there is pinned to the same as the PC's.
+- **Devlog:** GitHub Pages from `docs/` on `main`, at https://mtg101.github.io/Sympathetic-Strings/.
+- **Git LFS:** big files go through LFS (`.gitattributes`), except the devlog's media (Pages can't serve LFS) and `addons/`. `tools/lfs_size.py` says what a push would add; the 10 GB free allowance is per account, shared with WAISAD and KTBT.

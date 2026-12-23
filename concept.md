@@ -136,32 +136,11 @@ What things cost, from WAISAD's timings on a 12 GB card:
 
 ## Rules to check changes against
 
-1. **Everything made has a budget.** If a queue can grow for ever, the design's wrong.
-2. **Never make the player wait.** Hide the work in the jump, the distance or the ship's voice.
-3. **Code owns facts, dice and the map. AI owns words, looks and music.**
-4. **What the player wrote about their ship is always true.**
-5. **No training until the game is fun without it.**
-6. **Test the riskiest part first,** in the cheapest form, with a stopping point set before starting.
-7. **Playing never calls a paid or online AI.**
+The concept's seven rules (everything made has a budget; never make the player wait; code owns facts, dice and the map, AI owns words, looks and music; what the player wrote about their ship is always true; no training until the game is fun without it; test the riskiest part first; playing never calls a paid or online AI) are in [golden-rules.md](golden-rules.md), with three more from WAISAD.
 
-## First proofs, in order
+## First proofs and open questions
 
-Each is cheap, and each could change the plan.
-
-1. **Twenty systems, in text.** The 9B writes 20, all layers, and they're read in one go. *Passes if they feel different from each other and a few make you want to visit.* One evening.
-2. **Three linked systems, played in text.** One ready-written ship, a situation in each, a log entry per jump. *Passes if you want a fourth.* Two evenings; if it's dull after that, rethink before drawing anything.
-3. **Ten themes by ear.** Made from ten of the systems, then matched back to them. In the same test, split some into parts and bring them back. *Passes if most can be matched and the return of a part feels good.*
-4. **The first thing to look at:** the yard, one jump, one system. Then stars, planets, stations and events, in that order.
-
-## Open questions
-
-- How much flying does the player do: steering, or choosing where to go?
-- What does the ship do when it disagrees with you?
-- Is there a longer mystery? One idea: the themes are fragments of a larger piece that something is putting out of tune.
-- Can the ship's own theme be heard inside each system's music?
-- Can ACE-Step's themes loop cleanly, and survive being split into parts?
-- Does changing models between stages (20 to 30 s to load, in WAISAD) fit inside a jump and an approach?
-- When a friend's ship visits, how is its text kept safe to show and to feed to the AI?
+The proofs, in order with their pass marks and stopping points, and the questions still open, are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
 
 ## Not now
 

@@ -1,0 +1,6 @@
+title: Sympathetic Strings
+description: Devlog for Sympathetic Strings, a game where you describe a spaceship and fly it through AI-made star systems, each with its own broken music.
+theme: minima
+markdown: kramdown
+exclude:
+  - README.md

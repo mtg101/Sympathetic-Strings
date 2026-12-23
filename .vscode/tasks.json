@@ -1,0 +1,26 @@
+{
+    // Terminal > Run Task (or Run Test Task). Godot comes from tools/godot_path.txt (this PC's own, not in git).
+    "version": "2.0.0",
+    "tasks": [
+        {
+            // The plan check, lint and every test, headless, with the fake AI (imports first itself).
+            "label": "Run tests",
+            "type": "process",
+            "command": "python",
+            "args": ["tools/run_tests.py"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            // The same plus the live tests against local Ollama.
+            "label": "Run tests with the live LLM",
+            "type": "process",
+            "command": "python",
+            "args": ["tools/run_tests.py", "--llm"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}
