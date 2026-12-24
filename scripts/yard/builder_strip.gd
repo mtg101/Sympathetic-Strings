@@ -1,17 +1,18 @@
 extends PanelContainer
 # gdlint: disable=max-line-length
 ## The yard's ship builder (concept: "The yard"), the strip under the ship: its stages in a row
-## (Pictures, Shape, Look) and the one at hand below. The player's name and words come first, in the panel on
+## (Pictures, Shape, Look, Moves) and the one at hand below. The player's name and words come first, in the panel on
 ## the left, and the ship is made from those words alone: "Paint my ship" has five pictures painted
 ## from them (pictures_stage.gd), Next: shape makes the picked one a 3D model (shape_stage.gd), and
-## Next: its look dresses it, picked while the shape's still made (look_stage.gd).
+## Next: its look dresses it, picked while the shape's still made (look_stage.gd), and Next: how it
+## moves picks its flying, engines and lights (move_stage.gd).
 ## Until a model's made the yard shows the default ship, as an outline once painting's begun (rule 2:
 ## never a blank; never the player's ship till it's theirs).
 
 ## Painting has begun (the default ship is shown as an outline till a model comes).
 signal started
-## A made model to show in place of the default ship (its file and look); "" back to the default.
-signal model_changed(path: String, look: String)
+## A made model to show in place of the default ship (its file, look and how it moves); "" back to the default.
+signal model_changed(path: String, look: String, moves: String)
 ## A picture to show large above the strip while choosing (pictures stage only); "" none.
 signal preview(path: String)
 
@@ -19,14 +20,17 @@ const Style = preload("res://scripts/ui/style.gd")
 const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 const ShapeStage = preload("res://scripts/yard/shape_stage.gd")
 const LookStage = preload("res://scripts/yard/look_stage.gd")
+const MoveStage = preload("res://scripts/yard/move_stage.gd")
+const ShipLooks = preload("res://scripts/ship/ship_looks.gd")
+const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const WorkingBar = preload("res://scripts/yard/working_bar.gd")
 
-const STAGES := ["Pictures", "Shape", "Look"]
-const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, then its look. Write about it on the left, then paint it. Or launch as it is, in the yard's own ship."
+const STAGES := ["Pictures", "Shape", "Look", "Moves"]
+const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look and how it moves. Write about it on the left, then paint it. Or launch as it is, in the yard's own ship."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
-## The stage at hand: "" (not started), "pictures", "shape" or "look".
+## The stage at hand: "" (not started), "pictures", "shape", "look" or "moves".
 var stage := ""
 var paint_button: Button
 var paint_again: Button
@@ -35,16 +39,21 @@ var to_shape: Button
 var shape: ShapeStage
 var to_look: Button
 var looks: LookStage
+var to_moves: Button
+var moving: MoveStage
 ## The made model shown ("" the default ship): its file.
 var model_path := ""
 var status: Label
 ## Whether a model's at work now, on what, for how long.
 var working: WorkingBar
+## The stages the player has been to (what's left is done for them if they launch early).
+var visited := {}
 var _stage_labels: Array[Label] = []
 var _start_box: VBoxContainer
 var _pictures_box: VBoxContainer
 var _shape_box: VBoxContainer
 var _look_box: VBoxContainer
+var _moves_box: VBoxContainer
 
 
 func _init() -> void:
@@ -112,10 +121,10 @@ func _init() -> void:
 	shape.says.connect(func(words: String) -> void: status.text = words)
 	shape.model_ready.connect(func(path: String) -> void:
 		model_path = path
-		model_changed.emit(path, looks.look)
+		model_changed.emit(path, looks.look, moving.moves)
 		if stage == "look":
 			status.text = "Your ship, whole, in its look. Try others, then launch."
-		if stage == "shape" or stage == "look":
+		if stage in ["shape", "look", "moves"]:
 			preview.emit(""))  # (the picture gives way to the ship it made)
 	_shape_box.add_child(shape)
 	var shape_row := HBoxContainer.new()
@@ -144,8 +153,10 @@ func _init() -> void:
 	looks = LookStage.new()
 	looks.look_picked.connect(func(look: String) -> void:
 		if model_path != "":
-			model_changed.emit(model_path, look))
+			model_changed.emit(model_path, look, moving.moves))
 	_look_box.add_child(looks)
+	var look_row := HBoxContainer.new()
+	_look_box.add_child(look_row)
 	var look_back := Style.button("‹ Shape", 15)
 	look_back.name = "ToShapeBack"
 	Style.tip(look_back, "Back to its shape.")
@@ -153,7 +164,30 @@ func _init() -> void:
 		stage = "shape"
 		status.text = "Your ship, whole. On to its look, or launch." if model_path != "" else ShapeStage.MAKING
 		_show_stage())
-	_look_box.add_child(look_back)
+	look_row.add_child(look_back)
+	var push_moves := Control.new()
+	push_moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	look_row.add_child(push_moves)
+	to_moves = Style.button("Next: how it moves ›", 16)
+	to_moves.name = "ToMoves"
+	Style.tip(to_moves, "Pick how it flies, its engines' glow and its lights.")
+	to_moves.pressed.connect(go_to_moves)
+	look_row.add_child(to_moves)
+
+	_moves_box = VBoxContainer.new()
+	_moves_box.add_theme_constant_override("separation", 6)
+	_moves_box.visible = false
+	column.add_child(_moves_box)
+	moving = MoveStage.new()
+	moving.moves_picked.connect(func(moves: String) -> void:
+		if model_path != "":
+			model_changed.emit(model_path, looks.look, moves))
+	_moves_box.add_child(moving)
+	var moves_back := Style.button("‹ Look", 15)
+	moves_back.name = "ToLookBack"
+	Style.tip(moves_back, "Back to its look.")
+	moves_back.pressed.connect(go_to_look)
+	_moves_box.add_child(moves_back)
 	_show_stage()
 
 
@@ -169,7 +203,7 @@ func go_to_pictures() -> void:
 		to_shape.disabled = true  # (till a picture of the new set is picked)
 	if fresh and model_path != "":
 		model_path = ""
-		model_changed.emit("", "")
+		model_changed.emit("", "", "")
 
 
 ## On to the shape: the picked picture made whole (shown large till it is).
@@ -182,7 +216,7 @@ func go_to_shape() -> void:
 	shape.start(pictures.paths[i], pictures.folder, "%s#%d" % [pictures.paths[i], (pictures.changes[i] as Array).size()])
 	if Game.ship_works.whole == "" and model_path != "":
 		model_path = ""  # (a different picture: the old model gives way while the new one's made)
-		model_changed.emit("", "")
+		model_changed.emit("", "", "")
 	_show_stage()  # (the picture shown large till its shape comes)
 
 
@@ -193,24 +227,60 @@ func go_to_look() -> void:
 	_show_stage()
 
 
+## On to how it moves: picked meanwhile if the shape's still being made.
+func go_to_moves() -> void:
+	stage = "moves"
+	status.text = "How it flies, its engines and its lights. Watch it lean as it would into a turn, then launch." if model_path != "" else "Pick how it moves while its shape is made, or launch now."
+	_show_stage()
+
+
 ## The model for the ship: {picture, whole ("" while it's made), look}, or {} if no picture's been shaped
 ## (or the shape being made is for a different picture than the one shown). Launched before it's whole,
 ## the journey flies an outline till it is.
 func model() -> Dictionary:
 	if Game.ship_works.key == "" or Game.ship_works.key != shape.watching():
 		return {}
-	return {"picture": Game.ship_works.picture, "whole": Game.ship_works.whole, "look": looks.look}
+	return {"picture": Game.ship_works.picture, "whole": Game.ship_works.whole, "look": looks.look, "moves": moving.moves}
+
+
+## What launching now leaves undone, in the player's words: {painted: whether there's a picture picked,
+## left: what would be done for them}. Nothing left once they've been to the last stage.
+func unfinished() -> Dictionary:
+	var left: Array[String] = []
+	var painted: bool = pictures.chosen >= 0 and str(pictures.paths[pictures.chosen]) != ""
+	if painted and model().is_empty():
+		left.append("The picture you've picked made into its 3D shape while you fly (about a minute: an outline till then).")
+	if painted and not visited.has("look"):
+		var look := ShipLooks.read(looks.look)
+		var glow := "" if look["glow"] == "none" else ", glowing %s" % str(ShipLooks.GLOWS[look["glow"]]["words"]).to_lower()
+		left.append("Its look: %s, %s%s." % [str(ShipLooks.FINISHES[look["finish"]]["words"]).to_lower(), str(ShipLooks.WEARS[look["wear"]]["words"]).to_lower(), glow])
+	if painted and not visited.has("moves"):
+		var how := ShipMoves.read(moving.moves)
+		var engines := "no engine glow" if how["engines"] == "none" else "%s engines" % str(ShipMoves.ENGINES[how["engines"]]["words"]).to_lower()
+		var lights := "no lights" if how["lights"] == "none" else str(ShipMoves.LIGHTS[how["lights"]]["words"]).to_lower()
+		left.append("How it moves: %s, with %s and %s." % [str(ShipMoves.FLIES[how["flies"]]["words"]).to_lower(), engines, lights])
+	return {"painted": painted, "left": left}
+
+
+## Done for the player as they launch early: the picked picture's shape started (made in flight), the
+## look and how it moves left as they stand.
+func finish_for_player() -> void:
+	if pictures.chosen >= 0 and model().is_empty():
+		go_to_shape()
 
 
 func _show_stage() -> void:
+	if stage != "":
+		visited[stage] = true
 	_start_box.visible = stage == ""
 	_pictures_box.visible = stage == "pictures"
 	_shape_box.visible = stage == "shape"
 	_look_box.visible = stage == "look"
+	_moves_box.visible = stage == "moves"
 	var large := ""
 	if stage == "pictures":
 		large = pictures.looked_at()
-	elif (stage == "shape" or stage == "look") and model_path == "" and pictures.chosen >= 0:
+	elif stage in ["shape", "look", "moves"] and model_path == "" and pictures.chosen >= 0:
 		large = pictures.paths[pictures.chosen]
 	preview.emit(large)
 	for i in _stage_labels.size():

@@ -106,13 +106,22 @@ func test_the_yard_fits_with_every_field_in_view() -> void:
 
 func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
 	var yard: Node = await _scene("res://scenes/yard.tscn")
-	for stage in ["pictures", "shape"]:
+	for stage in ["pictures", "shape", "look", "moves"]:
 		yard.strip.stage = stage
 		yard.strip.call("_show_stage")
 		await get_tree().process_frame
 		await get_tree().process_frame
 		assert_array(problems(yard)).is_empty()
 		assert_float(yard.strip.get_global_rect().position.y).is_greater(SCREEN.size.y * 0.45)  # (under the ship, not over it)
+
+
+func test_the_question_on_launching_early_fits() -> void:
+	var yard: Node = await _scene("res://scenes/yard.tscn")
+	yard.ask_launch()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_object(yard.launch_check).is_not_null()
+	assert_array(problems(yard)).is_empty()
 
 
 func test_the_system_screen_fits() -> void:

@@ -80,6 +80,7 @@ func _ready() -> void:
 		_launched_behind = true
 		_set_front(false, "launched behind")
 	elif DisplayServer.get_name() != "headless":
+		restore_window()
 		_to_front.call_deferred()
 
 
@@ -228,8 +229,42 @@ func to_system() -> void:
 ## Saves and ends the game.
 func quit() -> void:
 	save()
+	if DisplayServer.get_name() != "headless" and not _launched_behind and not under_test():
+		remember_window()
 	RunLog.write("quit", {})
 	get_tree().quit()
+
+
+## The window's size and place kept for next time (Russell, 24 Dec: the screen size saved between plays);
+## a run started out of the way (tools/launch_quietly.py) leaves the player's own alone.
+static func remember_window() -> void:
+	var maximized := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED
+	Settings.change("window", "maximized", maximized)
+	if not maximized and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+		Settings.change("window", "size", DisplayServer.window_get_size())
+		Settings.change("window", "position", DisplayServer.window_get_position())
+
+
+## The window as it was last left: maximized again, or its size and place (if that place is still on a
+## screen: a screen unplugged since, and it's centred on this one instead).
+static func restore_window() -> void:
+	var kept_size: Vector2i = Settings.value("window", "size")
+	if bool(Settings.value("window", "maximized")):
+		if kept_size.x > 0:
+			restore_size(kept_size, Settings.value("window", "position"))  # (its size for when it's un-maximized)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	elif kept_size.x > 0:
+		restore_size(kept_size, Settings.value("window", "position"))
+
+
+static func restore_size(kept_size: Vector2i, at: Vector2i) -> void:
+	DisplayServer.window_set_size(kept_size)
+	for screen in DisplayServer.get_screen_count():
+		if DisplayServer.screen_get_usable_rect(screen).grow(-40).has_point(at + Vector2i(40, 40)):
+			DisplayServer.window_set_position(at)
+			return
+	var usable := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	DisplayServer.window_set_position(usable.position + Vector2i(Vector2(usable.size - kept_size) * 0.5))
 
 
 func _notification(what: int) -> void:

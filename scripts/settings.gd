@@ -1,11 +1,13 @@
 extends RefCounted
 ## The player's options, kept between journeys in user://settings.cfg: the sound (all of it, the
-## ship's hum on a bus of its own, and quiet in the background), and how the view turns and zooms.
+## ship's hum on a bus of its own, and quiet in the background), how the view turns and zooms, and the
+## window's size and place as it was last left (Russell, 24 Dec: kept between plays; Game puts it back).
 ## Read once and written whenever one changes (the Esc menu's Options).
 
 const DEFAULTS := {
 	"sound": {"volume": 0.8, "hum": 0.7, "quiet_in_background": true},
 	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false, "camera": "free"},
+	"window": {"size": Vector2i.ZERO, "position": Vector2i.ZERO, "maximized": false},  # (size zero: never left yet, the project's own)
 }
 
 const HUM_BUS := "Hum"

@@ -82,7 +82,7 @@ func make_ship(from: Dictionary) -> Node3D:
 	var whole := str(made.get("whole", ""))
 	var file := whole if whole != "" else str(made.get("rough", ""))
 	if file != "" or str(made.get("picture", "")) != "":
-		var model := MadeShip.new(file, str(made.get("look", "painted")))
+		var model := MadeShip.new(file, str(made.get("look", "painted")), str(made.get("moves", MadeShip.ShipMoves.PLAIN)))
 		if file == "" or model.path == file:
 			if whole == "":
 				var making := Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", ""))
@@ -181,7 +181,8 @@ func _circle(delta: float) -> void:
 	var p := _here()
 	var radius := ParkingOrbit.radius_for(float(p["radius"]))
 	_orbit_angle = wrapf(_orbit_angle + ParkingOrbit.turned(radius, delta), -PI, PI)
-	ship.position = ParkingOrbit.point(p["position"], radius, _orbit_angle) + Vector3.UP * sin(_bob * 0.8) * 0.08
+	var bob := 0.0 if ship is MadeShip else sin(_bob * 0.8) * 0.08  # (a made ship hovers in its own way: ship_moves.gd)
+	ship.position = ParkingOrbit.point(p["position"], radius, _orbit_angle) + Vector3.UP * bob
 	var facing := ship.global_transform.looking_at(ship.position + ParkingOrbit.heading(_orbit_angle), Vector3.UP).basis
 	ship.basis = ship.basis.slerp(facing, clampf(TURN * delta, 0.0, 1.0)).orthonormalized()
 

@@ -37,7 +37,7 @@ func test_the_options_offer_window_sizes_to_jump_to() -> void:
 	for size_name in ["1080p", "1440p"]:
 		var pick := menu.find_child("Window_" + size_name, true, false) as Button
 		assert_object(pick).is_not_null()
-		pick.pressed.emit()  # (headless: no window to resize, and nothing's saved either way)
+		pick.pressed.emit()  # (headless: no window to resize; how it's left is kept at quit: Game.remember_window)
 	assert_dict(menu.WINDOW_SIZES).is_equal({"1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440)})
 
 

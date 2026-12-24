@@ -84,16 +84,16 @@ func test_the_yard_shows_the_whole_shape_in_its_look() -> void:
 	assert_object(mesh.material_override).is_null()  # (as painted and clean: the model's own)
 	yard.strip.looks.finish_buttons["chrome"].pressed.emit()
 	yard.strip.looks.wear_buttons["grimy"].pressed.emit()
-	yard.strip.looks.glow_button.button_pressed = true
+	yard.strip.looks.glow_buttons["seams"].pressed.emit()
 	var dressed := mesh.material_override as ShaderMaterial
 	assert_object(dressed).is_not_null()
 	assert_float(float(dressed.get_shader_parameter("metal"))).is_equal(1.0)
 	assert_float(float(dressed.get_shader_parameter("wear"))).is_greater(0.5)
-	assert_float(float(dressed.get_shader_parameter("glow"))).is_equal(1.0)
-	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("chrome,grimy,glow")
+	assert_int(int(dressed.get_shader_parameter("glow_kind"))).is_equal(4)
+	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("chrome,grimy,seams")
 	yard.strip.looks.finish_buttons["painted"].pressed.emit()
 	yard.strip.looks.wear_buttons["clean"].pressed.emit()
-	yard.strip.looks.glow_button.button_pressed = false
+	yard.strip.looks.glow_buttons["none"].pressed.emit()
 	assert_object(mesh.material_override).is_null()
 	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("painted,clean")
 
@@ -157,7 +157,7 @@ func test_launching_before_the_whole_ones_done_flies_an_outline_till_it_takes_it
 	add_child(system)
 	var made := SaveStore.made_folder(str(game["id"]))
 	assert_str((system.ship as MadeShip).path).is_empty()  # (the outline, waiting)
-	assert_bool((system.ship.find_child("Waiting", false, false) as GenericShip).is_outline).is_true()
+	assert_bool((system.ship.find_child("Waiting", true, false) as GenericShip).is_outline).is_true()
 	assert_bool(FileAccess.file_exists(made.path_join("picture_1.png"))).is_true()  # (kept beside the save)
 	await _until(func() -> bool: return Game.ship_works.whole != "")
 	assert_str((system.ship as MadeShip).path).is_equal(made.path_join("whole.glb"))
@@ -235,6 +235,47 @@ func _a_picture() -> String:
 
 
 ## Through the stages to the shape, on the fakes.
+func test_how_it_moves_is_its_own_step_its_glow_at_the_back_its_lights_where_measured() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return yard.ship is MadeShip)
+	yard.find_child("ToLook", true, false).pressed.emit()
+	yard.find_child("ToMoves", true, false).pressed.emit()
+	assert_str(yard.strip.stage).is_equal("moves")
+	var made := yard.ship as MadeShip
+	assert_bool(made.showing).is_true()  # (it leans back and forth in the yard)
+	assert_object(made.engine_glow).is_not_null()  # (blue engines, as it starts)
+	assert_float(made.engine_glow.position.z).is_greater(made.length() * 0.4)  # (at its back: +Z, the nose -Z)
+	yard.strip.moving.light_buttons["running"].pressed.emit()
+	assert_int(made.lamps.size()).is_equal(2)
+	assert_float(made.lamps[0].position.x).is_less(0.0)  # (red on its left)
+	assert_float(made.lamps[1].position.x).is_greater(0.0)
+	yard.strip.moving.engine_buttons["none"].pressed.emit()
+	yard.strip.moving.flies_buttons["swims"].pressed.emit()
+	assert_object(made.engine_glow).is_null()
+	assert_str(made.moves).is_equal("swims,none,running")
+	assert_str(yard.ship_from_fields()["model"]["moves"]).is_equal("swims,none,running")
+
+
+func test_a_made_ship_banks_into_a_turn_and_hovers() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return yard.ship is MadeShip)
+	var made := MadeShip.new(Game.ship_works.whole, "painted,clean", "nimble,amber,beacon")
+	add_child(made)
+	made._process(0.05)
+	for i in 20:
+		made.rotate_y(0.05)  # (turning left)
+		made._process(0.05)
+	assert_float(made.pivot.basis.get_euler().z).is_greater(0.05)  # (leaning into the turn)
+	var heights := []
+	for i in 30:
+		made._process(0.1)
+		heights.append(made.pivot.position.y)
+	assert_float(heights.max() - heights.min()).is_greater(0.01)  # (it hovers)
+	assert_int(made.lamps.size()).is_equal(1)
+	assert_float(made.lamps[0].position.y).is_greater(0.0)  # (the beacon on its top)
+	made.free()
+
+
 func _to_shape() -> void:
 	yard.strip.go_to_pictures()
 	await _until(func() -> bool: return not yard.strip.pictures.busy())

@@ -16,6 +16,26 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-24: Launching early asks first
+
+Launch before the last step now asks first, saying in plain words what will be done for the player: the picture they picked made into its shape while they fly, its look and how it moves as they stand ("Its look: as painted, clean." "How it moves: steady, with blue engines and no lights."), with "Finish it for me and launch" or "Keep building" (the safe one, on Enter and Esc). With nothing painted yet it says they'd set off in the yard's own plain ship. Seen every step, and Launch goes straight off.
+
+## 2026-12-24: The basic yard, done
+
+Russell, after the second round of looks and movement and the window kept: "that's our basic yard done". The six ships to start from, its look and how it moves came out of the plan. Then the warning on launching early (below), and Russell: "done with the yard for now - time for the actual game!". The yard made smooth is parked till the game plays end to end; the jump is next.
+
+## 2026-12-24: The window kept between plays
+
+However the window's left (a size picked in the options, dragged, or maximised) is kept when the game quits and put back at the next start, back on a screen if the one it was on has gone (Russell). Runs started out of the way by the tools leave it alone.
+
+## 2026-12-24: Looks and movement, a second round
+
+Russell's first look: the finishes "really cool", the glow nice, the wear barely showing, and the engines and lights only discs and spheres. So: the wear now covers what it should (worn about a third of the hull, grimy most of it, the paint dulled and scratched as it ages), with rusted, scorched (soot heaviest at the back) and overgrown (moss on top) beside grime. The one glow became a row: from within, pulsing, an aura at the edges, glowing seams with a pulse running along them, a rainbow shimmer, and embers in cracks; the aura and seams take the model's own strongest colour, measured from its corners. Engines are now an exhaust plume streaming back (hot white at the nozzle into its colour), a flare at the nozzle, sparks left behind and a light on the hull, all growing with thrust; lights are flares that flash (running lights double-flashing out of step) and a beacon that pulses and lights the hull round it.
+
+## 2026-12-24: How it moves, a step of its own
+
+A fourth stage in the builder strip: how it flies (steady, graceful, heavy, nimble, or swims, swaying nose to tail), its engines' glow (blue, amber, green, white, violet, or none for a ship that drifts or swims) and its lights (none, red and green running lights, or an amber beacon). All code's, on any made ship: the glow sits at its back, found by measuring the model (the centre of its last slice at the tail end, where the shape server turns the nose away), brighter, longer and flickering with thrust; the running lights at its widest points, the beacon at its top. The model rides on a pivot that hovers, banks into turns (worked out from how fast the ship's turning, so it banks however it's flown) and sways. In the yard, where it doesn't turn, it leans back and forth on a loop so the banking shows.
+
 ## 2026-12-24: Its look, a step of its own
 
 The look moved out of the shape step into a third step of the builder strip, with more of them: five finishes (as painted, gloss, chrome, brushed metal, matte), three wears (clean, worn, grimy) and a glow from within, any together. All are drawn by code from the model's own colours by one shader: grime comes from noise in the model's own space, heavier underneath and running in streaks, and the glow lights its brightest, most strongly coloured parts (an engine, a glowing mouth). The step opens while the shape's still being made, and the look is worn the moment the shape comes. Older journeys' three looks read as their nearest. Russell tried it in the game: "that works well".

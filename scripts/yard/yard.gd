@@ -48,6 +48,8 @@ var fields := {}
 var keynote: WordsField  # the one thing that makes this ship (concept: Resonances)
 var keynote_cost: WordsField
 var launch: Button
+## Asks before launching early (ask_launch): what's done for the player, or that they'd fly the yard's ship.
+var launch_check: Node
 var start_from: OptionButton
 var strip: BuilderStrip
 var _launching := false
@@ -82,7 +84,11 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not menu.is_open():
+	if event.is_action_pressed("ui_cancel") and launch_check != null:
+		get_viewport().set_input_as_handled()
+		launch_check.queue_free()  # (Esc keeps building)
+		launch_check = null
+	elif event.is_action_pressed("ui_cancel") and not menu.is_open():
 		get_viewport().set_input_as_handled()
 		menu.open()
 
@@ -141,17 +147,19 @@ static func keep_made(game: Dictionary) -> void:
 	Game.save()
 
 
-## Shows the made model from this file in this look ("" the default ship again, as an outline once
-## painting's begun).
-func show_ship(path: String, look: String) -> void:
+## Shows the made model from this file in this look, moving so ("" the default ship again, as an outline
+## once painting's begun). In the yard it leans back and forth, so how it banks shows without flying.
+func show_ship(path: String, look: String, moves: String = MadeShip.ShipMoves.PLAIN) -> void:
 	if path == "":
 		var default := GenericShip.new()
 		default.outline(strip.stage != "")
 		_put_ship(default)
 	elif ship is MadeShip and (ship as MadeShip).path == path:
 		(ship as MadeShip).wear(look)
+		(ship as MadeShip).move(moves)
 	else:
-		var made := MadeShip.new(path, look)
+		var made := MadeShip.new(path, look, moves)
+		made.showing = true
 		if made.path == path:
 			_put_ship(made)
 		else:
@@ -184,6 +192,74 @@ func launch_ship() -> void:
 	keep_made(game)
 	Game.ship_works.for_game = str(game["id"])  # (a whole model still being made is kept for this journey)
 	Game.to_system()
+
+
+## Launch pressed: straight off if the ship's finished (the last stage seen), else asked first (Russell,
+## 24 Dec): what will be done for them (the picked picture shaped in flight, its look and how it moves as
+## they stand), or with nothing painted, that they'd fly the yard's own ship. Finish it for me, or keep building.
+func ask_launch() -> void:
+	if name_field.text.strip_edges() == "":
+		return
+	var undone := strip.unfinished()
+	if undone["painted"] and (undone["left"] as Array).is_empty():
+		launch_ship()
+		return
+	if launch_check != null:
+		launch_check.queue_free()
+	launch_check = _launch_question(undone)
+
+
+func _launch_question(undone: Dictionary) -> Node:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	layer.name = "LaunchCheck"
+	add_child(layer)
+	var cover := Control.new()
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP  # (the yard waits behind it)
+	layer.add_child(cover)
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.015, 0.04, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.add_child(dim)
+	var middle := CenterContainer.new()
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.add_child(middle)
+	var panel := Style.panel(26)
+	panel.custom_minimum_size = Vector2(640, 0)
+	middle.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+	var painted: bool = undone["painted"]
+	column.add_child(Style.label("Launch before it's finished?" if painted else "Launch in the yard's own ship?", 26, Style.ACCENT))
+	var said := "Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't painted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words."
+	var told := Style.label(said, 16)
+	told.name = "LaunchCheckWords"
+	told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(told)
+	for each: String in undone["left"]:
+		var line := Style.label("•  " + each, 15, Style.MUTED)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(line)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	column.add_child(row)
+	var keep := Style.button("Keep building", 18)
+	keep.name = "KeepBuilding"
+	keep.pressed.connect(func() -> void:
+		layer.queue_free()
+		launch_check = null)
+	row.add_child(keep)
+	var go := Style.button("Finish it for me and launch" if painted else "Launch in the yard's ship", 18)
+	go.name = "LaunchAnyway"
+	go.pressed.connect(func() -> void:
+		strip.finish_for_player()
+		launch_ship())
+	row.add_child(go)
+	keep.grab_focus.call_deferred()  # (Enter keeps building: launching is the bigger step)
+	return layer
 
 
 func _check_launch() -> void:
@@ -277,7 +353,7 @@ func _build_ui() -> void:
 	buttons.add_child(push)
 	launch = Style.button("Launch", 24, 220)
 	launch.name = "Launch"
-	launch.pressed.connect(launch_ship)
+	launch.pressed.connect(ask_launch)
 	buttons.add_child(launch)
 
 	strip = BuilderStrip.new()

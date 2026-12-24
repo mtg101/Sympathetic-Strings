@@ -92,7 +92,7 @@ func build(where: String) -> void:
 	for size_name: String in WINDOW_SIZES:
 		var pick := Style.button(size_name, 16, 90)
 		pick.name = "Window_" + size_name
-		Style.tip(pick, "Make the window %d by %d, centred. It isn't kept: drag or maximise it as you like." % [WINDOW_SIZES[size_name].x, WINDOW_SIZES[size_name].y])
+		Style.tip(pick, "Make the window %d by %d, centred. Drag or maximise it as you like: however it's left is kept for next time." % [WINDOW_SIZES[size_name].x, WINDOW_SIZES[size_name].y])
 		pick.pressed.connect(set_window_size.bind(WINDOW_SIZES[size_name]))
 		sizes.add_child(pick)
 	var back := Style.button("Back", 20, 360)
@@ -166,8 +166,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 
 
-## Resizes the window to this size, centred on its screen (Russell, 24 Dec 2026: a size to jump to,
-## not one the game keeps: nothing's saved, and it can be dragged or maximised after). A size bigger
+## Resizes the window to this size, centred on its screen (Russell, 24 Dec 2026: a size to jump to; it
+## can be dragged or maximised after, and however it's left is kept for next time: Game.remember_window). A size bigger
 ## than the screen's room (above the taskbar, with the title bar) is shrunk to fit, keeping its shape,
 ## so the title bar is never pushed off the top where it can't be grabbed.
 static func set_window_size(window_size: Vector2i) -> void:

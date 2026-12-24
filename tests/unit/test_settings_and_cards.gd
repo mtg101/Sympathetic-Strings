@@ -28,6 +28,17 @@ func test_options_start_at_their_defaults_and_are_kept() -> void:
 	assert_bool(bool(Settings.value("view", "invert_y"))).is_true()
 
 
+func test_the_windows_size_and_place_are_kept_between_plays() -> void:
+	assert_object(Settings.value("window", "size")).is_equal(Vector2i.ZERO)  # (never left yet: the project's own size)
+	Settings.change("window", "size", Vector2i(1700, 950))
+	Settings.change("window", "position", Vector2i(120, 80))
+	Settings.change("window", "maximized", true)
+	Settings.reread()
+	assert_object(Settings.value("window", "size")).is_equal(Vector2i(1700, 950))
+	assert_object(Settings.value("window", "position")).is_equal(Vector2i(120, 80))
+	assert_bool(Settings.value("window", "maximized")).is_true()
+
+
 func test_a_game_is_told_in_words() -> void:
 	var galaxy := Galaxy.make(2)
 	var sheet := {"looks": "Grey and dented", "keynote": {"what": "A greenhouse", "cost": "it needs sunlight"}}
