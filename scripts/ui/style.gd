@@ -18,6 +18,17 @@ const HEADING_SIZE := 22
 const BIG_BUTTON := 24
 
 
+## Gives a control a hover (drawn as a card by hovers.gd), with a heading if given (else its own
+## words, if short); a label is made to take the mouse for it.
+static func tip(control: Control, text: String, heading := "") -> void:
+	control.tooltip_text = text
+	if heading != "":
+		control.set_meta("hover_heading", heading)
+	if control is Label:
+		control.mouse_filter = Control.MOUSE_FILTER_STOP
+		control.mouse_default_cursor_shape = Control.CURSOR_HELP
+
+
 ## A panel's box: rounded, edged, with room inside.
 static func panel_box(margin := 16.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

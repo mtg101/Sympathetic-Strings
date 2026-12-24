@@ -47,3 +47,4 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 [gui]
 
 theme/custom_font="res://fonts/exo2/Exo2.ttf"
+timers/tooltip_delay_sec=3600.0

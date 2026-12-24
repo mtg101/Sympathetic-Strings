@@ -5,6 +5,8 @@ const Settings = preload("res://scripts/settings.gd")
 const GameCard = preload("res://scripts/ui/game_card.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const Style = preload("res://scripts/ui/style.gd")
+const Hovers = preload("res://scripts/ui/hovers.gd")
 
 const PATH := "user://test_settings.cfg"
 
@@ -28,14 +30,14 @@ func test_options_start_at_their_defaults_and_are_kept() -> void:
 
 func test_a_game_is_told_in_words() -> void:
 	var galaxy := Galaxy.make(2)
-	var sheet := {"looks": "Grey and dented", "features": [{"feature": "A greenhouse", "drawback": "it needs sunlight"}]}
+	var sheet := {"looks": "Grey and dented", "keynote": {"what": "A greenhouse", "cost": "it needs sunlight"}}
 	var ship := {"name": "Moth", "description": "Small, brave, leaks a bit.", "sheet": sheet}
 	var game := SaveStore.new_game(ship, galaxy, Galaxy.start(galaxy))
 	assert_str(GameCard.short(game)).is_equal("Moth\nin Home · 0 jumps")
 	var details := GameCard.details(game)
 	assert_str(details).contains("\"Small, brave, leaks a bit.\"")
 	assert_str(details).contains("Looks: Grey and dented")
-	assert_str(details).contains("Feature: A greenhouse, but it needs sunlight")
+	assert_str(details).contains("Keynote: A greenhouse, but it needs sunlight")
 	assert_str(details).contains("1 system known")
 
 
@@ -49,3 +51,26 @@ func test_days_are_said_plainly() -> void:
 	assert_str(GameCard.day(now - 86400, now)).is_equal("yesterday")
 	assert_str(GameCard.day(now - 3 * 86400, now)).is_equal("3 days ago")
 	assert_str(GameCard.day(now - 40 * 86400, now)).contains("2026")
+
+
+func test_a_hover_is_a_card_with_a_heading_and_its_words() -> void:
+	var made: PanelContainer = auto_free(Hovers.make_card("Keynote", "Your keynote: the one thing."))
+	assert_str((made.find_child("HoverHeading", true, false) as Label).text).is_equal("Keynote")
+	assert_str((made.find_child("HoverWords", true, false) as Label).text).is_equal("Your keynote: the one thing.")
+	var plain: PanelContainer = auto_free(Hovers.make_card("", "Just words."))
+	assert_object(plain.find_child("HoverHeading", true, false)).is_null()
+
+
+func test_a_hover_belongs_to_the_nearest_control_with_words_and_gets_a_heading() -> void:
+	var row: PanelContainer = auto_free(PanelContainer.new())
+	Style.tip(row, "The whole sheet.", "The Patient Whaler")
+	var inside := Label.new()
+	inside.text = "The Patient Whaler, in Home"
+	row.add_child(inside)
+	assert_object(Hovers.hovered_owner(inside)).is_same(row)
+	assert_str(Hovers.heading_for(row)).is_equal("The Patient Whaler")
+	var button: Button = auto_free(Button.new())
+	button.text = "Launch"
+	assert_str(Hovers.heading_for(button)).is_equal("Launch")  # (its own words, being short)
+	assert_object(Hovers.hovered_owner(null)).is_null()
+	assert_float(float(ProjectSettings.get_setting("gui/timers/tooltip_delay_sec"))).is_greater(600.0)  # (Godot's own never shows)

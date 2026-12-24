@@ -6,6 +6,7 @@ extends Node
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Hovers = preload("res://scripts/ui/hovers.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const ShipHum = preload("res://scripts/sound/ship_hum.gd")
 const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
@@ -18,6 +19,7 @@ const INPUTS := {
 	"system_map": {"key": KEY_M, "pad": JOY_BUTTON_BACK},
 	"galaxy_map": {"key": KEY_G, "pad": JOY_BUTTON_Y},
 	"camera_view": {"key": KEY_C, "pad": JOY_BUTTON_RIGHT_STICK},
+	"ship_panel": {"key": KEY_S, "pad": JOY_BUTTON_X},
 }
 
 const SHOT_SECONDS := 4.0
@@ -42,6 +44,7 @@ var _launched_behind := false
 func _ready() -> void:
 	get_tree().auto_accept_quit = false  # (closing the window saves first: _notification)
 	Settings.apply()
+	add_child(Hovers.new())  # (every hover drawn as the game's own card)
 	add_inputs()
 	hum = ShipHum.new()
 	add_child(hum)

@@ -61,7 +61,7 @@ The player writes it in plain text, and that text is always kept as the original
 |---|---|
 | Looks | A converted whaler, patched copper and green glass |
 | Personality and voice | Gloomy, fond of you, hums when nervous |
-| Its keynote: the one thing that makes it this ship, with its cost (the first resonance) | A greenhouse, but it needs sunlight |
+| Its keynote: the one thing that makes it this ship, with its cost (the first resonance) | Whale-song pipes that can sing a lost part back, but they only know sad songs |
 | Resonances, earned on the way (below) | A tuning fork from Vela's broken bell, but it rings when you lie |
 | Wormhole effect | Tears space like wet paper |
 | Hum | Low, with a groan in it |
@@ -71,7 +71,7 @@ The player writes it in plain text, and that text is always kept as the original
 - **One earned per system put right,** never at the AI's say. Code rolls three sets of ingredients from that system (its star, what was broken, a rare object, a fragment of its theme) and the AI words each as a resonance; the player picks one. Made while the player's still in the system, before its last part comes back, so the pick never waits and the jump's 60 seconds aren't touched (rule 2).
 - **Each is double-edged,** an upside and a cost, as the features were: the cost is what gives situations something to bite on.
 - **Read the way situations are read:** when the player says what they try, the AI judges how well it fits, resonances included (good, fair or poor), and code rolls the outcome. The AI never decides what a resonance does by itself.
-- **Six at most.** Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
+- **Six earned at most,** besides the keynote (for now: whether the keynote counts among the six is an open question). Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
@@ -118,7 +118,7 @@ Code rolls what's in the sky: how thick the stars are, where the band lies, none
 
 ## Situations
 
-You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with a greenhouse has different options from a nervous racing yacht, and by the fifth system each journey's ship has resonances no other has.
+You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with whale-song pipes has different options from a nervous racing yacht, and by the fifth system each journey's ship has resonances no other has.
 
 - **Code keeps the facts:** damage, passengers, what's solved, which parts of the theme are back. The AI judges and narrates; it doesn't do the bookkeeping.
 - **Never stuck.** If things go badly the part still comes back, but sour. The way opens, and the log remembers how.

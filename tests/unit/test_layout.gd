@@ -99,7 +99,7 @@ func test_the_title_screen_fits_with_all_games_open() -> void:
 func test_the_yard_fits_with_every_field_in_view() -> void:
 	var yard: Node = await _scene("res://scenes/yard.tscn")
 	assert_array(problems(yard)).is_empty()
-	for field in yard.features + yard.drawbacks + [yard.name_field, yard.launch]:
+	for field in [yard.keynote, yard.keynote_cost, yard.name_field, yard.launch]:
 		assert_float((field as Control).get_global_rect().size.y).is_less(TALL)
 
 
@@ -150,6 +150,19 @@ func test_the_options_page_fits() -> void:
 	var view: Node = await _scene("res://scenes/system.tscn")
 	view.menu.open()
 	view.menu.show_options(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_array(problems(view)).is_empty()
+
+
+func test_the_ship_panel_fits() -> void:
+	var words := "An old whaling ship, refitted for the stars. It grumbles about everything, but it would never leave you behind."
+	Game.new_game({"name": "The Patient Whaler", "description": words,
+		"sheet": {"looks": "A converted whaler, patched copper and green glass",
+			"keynote": {"what": "Whale-song pipes that can sing a lost part back", "cost": "they only know sad songs"}},
+		"resonances": [{"what": "A tuning fork from a broken bell", "cost": "it rings when you lie", "from": "Vela"}]}, 5)
+	var view: Node = await _scene("res://scenes/system.tscn")
+	view._show_map(view.ship_panel, true)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_array(problems(view)).is_empty()

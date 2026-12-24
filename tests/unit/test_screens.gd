@@ -85,13 +85,14 @@ func test_the_yard_makes_a_ship_from_its_fields() -> void:
 	assert_bool(yard.launch.disabled).is_false()
 	yard.description.text = "An old whaler, refitted."
 	yard.fields["looks"].text = "Patched copper"
-	yard.features[0].text = "A greenhouse"
-	yard.drawbacks[0].text = "it needs sunlight"
+	yard.keynote.text = "A greenhouse"
+	yard.keynote_cost.text = "it needs sunlight"
 	var ship: Dictionary = yard.ship_from_fields()
 	assert_str(ship["name"]).is_equal("The Patient Whaler")
 	assert_str(ship["description"]).is_equal("An old whaler, refitted.")
 	assert_str(ship["sheet"]["looks"]).is_equal("Patched copper")
-	assert_array(ship["sheet"]["features"]).is_equal([{"feature": "A greenhouse", "drawback": "it needs sunlight"}])
+	assert_dict(ship["sheet"]["keynote"]).is_equal({"what": "A greenhouse", "cost": "it needs sunlight"})
+	assert_array(ship["resonances"]).is_empty()
 
 
 func test_a_new_game_is_saved_at_once() -> void:

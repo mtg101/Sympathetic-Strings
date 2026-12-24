@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## A game: {version, id, seed, created, last_played, ship, galaxy, where, jumps}.
 
-const VERSION := 1
+const VERSION := 2  # (2: the ship's features became its keynote, 24 Dec 2026: ShipSheet.upgrade)
+const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const REQUIRED := ["id", "seed", "ship", "galaxy", "where"]
 
 ## Where saves live. Tests point this somewhere else so they never touch real games.
@@ -131,7 +132,15 @@ static func _read(path: String) -> Dictionary:
 	for key in REQUIRED:
 		if not parsed.has(key):
 			return {}
-	return parsed
+	return upgrade(parsed)
+
+
+## An older save brought up to date, read, never refused (concept: saves outlive the game's changes).
+static func upgrade(game: Dictionary) -> Dictionary:
+	if int(game.get("version", 1)) < 2:
+		game["ship"] = ShipSheet.upgrade(game.get("ship", {}))
+		game["version"] = 2
+	return game
 
 
 static func _path(id: String) -> String:

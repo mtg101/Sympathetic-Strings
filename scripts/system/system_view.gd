@@ -17,6 +17,7 @@ const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 const SystemMap = preload("res://scripts/system/system_map.gd")
 const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
+const ShipPanel = preload("res://scripts/system/ship_panel.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
 
@@ -30,6 +31,7 @@ var camera: OrbitCamera
 var menu: GameMenu
 var system_map: SystemMap
 var galaxy_map: GalaxyMap
+var ship_panel: ShipPanel
 var trip: Flight
 var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
@@ -155,10 +157,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_map(system_map, not system_map.visible)
 	elif event.is_action_pressed("galaxy_map"):
 		_show_map(galaxy_map, not galaxy_map.visible)
+	elif event.is_action_pressed("ship_panel"):
+		_show_map(ship_panel, not ship_panel.visible)
 	elif event.is_action_pressed("camera_view"):
 		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
-		if system_map.visible or galaxy_map.visible:
+		if system_map.visible or galaxy_map.visible or ship_panel.visible:
 			_show_map(null, false)
 		else:
 			menu.open()
@@ -186,8 +190,11 @@ func say(words: String) -> void:
 func _show_map(which: Control, on: bool) -> void:
 	system_map.visible = which == system_map and on
 	galaxy_map.visible = which == galaxy_map and on
+	ship_panel.visible = which == ship_panel and on
 	for part in hud:
-		part.visible = not (system_map.visible or galaxy_map.visible)
+		part.visible = not (system_map.visible or galaxy_map.visible or ship_panel.visible)
+	if ship_panel.visible:
+		ship_panel.show_ship(game.get("ship", {}))
 	if system_map.visible:
 		system_map.destination = trip.destination if trip != null else ""
 		system_map.show_system(system)
@@ -218,7 +225,7 @@ func _say_where() -> void:
 	else:
 		doing = "At %s" % Galaxy.place(system, str(game["where"]["at"])).get("name", "?")
 	status.text = "%s\n%s" % [kind, doing]
-	status.tooltip_text = Galaxy.star_notes(system)
+	Style.tip(status, Galaxy.star_notes(system), "Class %s star" % star["class"])
 
 
 func _build_space() -> void:
@@ -352,8 +359,6 @@ func _build_ui() -> void:
 	col.add_child(Style.label(str(system["name"]), 28, Style.ACCENT))
 	status = Style.label("", 16)
 	status.custom_minimum_size = Vector2(360, 0)
-	status.mouse_filter = Control.MOUSE_FILTER_STOP  # (so its hover explains the star's class)
-	status.mouse_default_cursor_shape = Control.CURSOR_HELP
 	col.add_child(status)
 
 	var buttons := HBoxContainer.new()
@@ -362,7 +367,8 @@ func _build_ui() -> void:
 	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	layer.add_child(buttons)
 	hud.append(buttons)
-	for b in [["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
+	for b in [["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
+			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
 			["Galaxy map  (G)", func() -> void: _show_map(galaxy_map, not galaxy_map.visible)],
 			["Menu  (Esc)", func() -> void: menu.open()]]:
 		var button := Style.button(b[0], 17)
@@ -413,6 +419,9 @@ func _build_ui() -> void:
 	layer.add_child(galaxy_map)
 	galaxy_map.picked.connect(_on_system_picked)
 	galaxy_map.closed.connect(_show_map.bind(null, false))
+	ship_panel = ShipPanel.new()
+	layer.add_child(ship_panel)
+	ship_panel.closed.connect(_show_map.bind(null, false))
 
 	menu = GameMenu.new()
 	menu.build("system")

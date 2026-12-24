@@ -13,8 +13,12 @@ const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 
-const FEATURES := 4  # up to four features, each with a drawback (concept: the ship sheet)
+const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const LABEL_WIDTH := 190.0
+## The keynote explained where it's first met (Russell: it needs explaining in the yard, not only on hover).
+const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and what it costs. When you try something "
+	+ "in a system, it can tip the odds your way, or its cost against you. Each system you put right adds a resonance "
+	+ "to it: pick one of three, up to six.")
 const PANEL_WIDTH := 760.0
 const EXAMPLE := {
 	"name": "The Patient Whaler",
@@ -23,14 +27,9 @@ const EXAMPLE := {
 	"personality": "Gloomy, fond of you, hums when nervous",
 	"wormhole_effect": "Tears space like wet paper",
 	"hum": "Low, with a groan in it",
-	"features": [["A greenhouse", "it needs sunlight"], ["A harpoon winch", "it jams in the cold"]],
+	"keynote": ["Whale-song pipes that can sing a lost part back", "they only know sad songs"],  # (Russell: tied to the music)
 }
-const FIELDS := [
-	["looks", "Looks"],
-	["personality", "Personality and voice"],
-	["wormhole_effect", "Wormhole effect"],
-	["hum", "Hum"],
-]
+const FIELDS := ShipSheet.FIELDS
 
 var ship: Node3D
 var camera: OrbitCamera
@@ -38,8 +37,8 @@ var menu: GameMenu
 var name_field: LineEdit
 var description: TextEdit
 var fields := {}
-var features: Array[LineEdit] = []
-var drawbacks: Array[LineEdit] = []
+var keynote: LineEdit  # the one thing that makes this ship (concept: Resonances)
+var keynote_cost: LineEdit
 var launch: Button
 
 
@@ -75,25 +74,21 @@ func fill(from: Dictionary) -> void:
 	description.text = str(from.get("description", ""))
 	for field in FIELDS:
 		(fields[field[0]] as LineEdit).text = str(from.get(field[0], ""))
-	var listed: Array = from.get("features", [])
-	for i in FEATURES:
-		features[i].text = str(listed[i][0]) if i < listed.size() else ""
-		drawbacks[i].text = str(listed[i][1]) if i < listed.size() else ""
+	var note: Array = from.get("keynote", ["", ""])
+	keynote.text = str(note[0])
+	keynote_cost.text = str(note[1])
 	_check_launch()
 
 
-## The ship as the fields have it: {name, description (the player's own words), sheet}.
+## The ship as the fields have it: {name, description (the player's own words), sheet (with its
+## keynote), resonances (none yet)}.
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
 	for field in FIELDS:
 		sheet[field[0]] = (fields[field[0]] as LineEdit).text.strip_edges()
-	var listed := []
-	for i in FEATURES:
-		var feature := features[i].text.strip_edges()
-		if feature != "":
-			listed.append({"feature": feature, "drawback": drawbacks[i].text.strip_edges()})
-	sheet["features"] = listed
-	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet}
+	var what := keynote.text.strip_edges()
+	sheet["keynote"] = {"what": what, "cost": keynote_cost.text.strip_edges()} if what != "" else {}
+	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": []}
 
 
 ## Launch: a new game with this ship, into its first system.
@@ -107,7 +102,7 @@ func launch_ship() -> void:
 func _check_launch() -> void:
 	var named := name_field.text.strip_edges() != ""
 	launch.disabled = not named
-	launch.tooltip_text = "Set off in a new galaxy." if named else "Give your ship a name first."
+	Style.tip(launch, "Set off in a new galaxy." if named else "Give your ship a name first.")
 
 
 func _build_ui() -> void:
@@ -137,7 +132,7 @@ func _build_ui() -> void:
 	description.placeholder_text = "Your ship in your own words: what it looks like, what it's like, what it's good at and what's wrong with it. Kept just as you write it."
 	description.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	description.custom_minimum_size = Vector2(0, 110)
-	description.tooltip_text = "Kept just as you write it: everything later stays true to it."
+	Style.tip(description, "Kept just as you write it: everything later stays true to it.", "In your own words")
 	_field_look(description)
 	column.add_child(_row("In your own words", description))
 
@@ -150,23 +145,21 @@ func _build_ui() -> void:
 		line.name = "Sheet_" + field[0]
 		fields[field[0]] = line
 		column.add_child(_row(field[1], line))
-	for i in FEATURES:
-		var pair := HBoxContainer.new()
-		pair.add_theme_constant_override("separation", 8)
-		var feature := _line()
-		feature.placeholder_text = "A feature"
-		feature.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var drawback := _line()
-		drawback.placeholder_text = "its drawback"
-		drawback.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pair.add_child(feature)
-		var but := Style.label("but", 15, Style.MUTED)
-		but.autowrap_mode = TextServer.AUTOWRAP_OFF  # (wrapping, with no width of its own, it stood one letter a line)
-		pair.add_child(but)
-		pair.add_child(drawback)
-		features.append(feature)
-		drawbacks.append(drawback)
-		column.add_child(_row("Feature %d" % (i + 1), pair))
+	column.add_child(_gap(4))
+	var keynote_heading := Style.label("Your keynote", 22, Style.ACCENT)
+	column.add_child(keynote_heading)
+	Style.tip(keynote_heading, ShipSheet.KEYNOTE_HELP, "Keynote")
+	column.add_child(Style.label(KEYNOTE_NOTE, 14, Style.MUTED))
+	keynote = _line()
+	keynote.name = "Keynote"
+	keynote.placeholder_text = "The one thing that makes it this ship"
+	keynote_cost = _line()
+	keynote_cost.name = "KeynoteCost"
+	keynote_cost.placeholder_text = "What it costs, or where it lets you down"
+	column.add_child(_row("What makes it", keynote))
+	column.add_child(_row("But it costs", keynote_cost))
+	for part: Control in [keynote, keynote_cost]:
+		Style.tip(part, ShipSheet.KEYNOTE_HELP, "Keynote")
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -179,7 +172,7 @@ func _build_ui() -> void:
 	buttons.add_child(back)
 	var clear := Style.button("Clear all", 18)
 	clear.name = "ClearAll"
-	clear.tooltip_text = "Empty every field, to write your own ship from nothing."
+	Style.tip(clear, "Empty every field, to write your own ship from nothing.")
 	clear.pressed.connect(fill.bind({}))
 	buttons.add_child(clear)
 	var push := Control.new()

@@ -2,6 +2,7 @@ extends RefCounted
 ## A saved game told in words, for the title screen: a line for the short list, and its full details
 ## for the hover.
 
+const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
 
@@ -28,22 +29,29 @@ static func summary(game: Dictionary) -> String:
 	return "%s\n%s · played %s" % [ship_name(game), progress(game), day(int(game.get("last_played", 0)))]
 
 
-## Everything worth knowing about a journey, for its hover.
-static func details(game: Dictionary) -> String:
+## Everything worth knowing about a journey, for its hover (named: with the ship's name first; a hover
+## card has it as its heading).
+static func details(game: Dictionary, named := true) -> String:
 	var ship: Dictionary = game.get("ship", {})
 	var sheet: Dictionary = ship.get("sheet", {})
 	var where := progress(game)
-	var lines := [ship_name(game), where.substr(0, 1).to_upper() + where.substr(1)]
+	var lines := [ship_name(game)] if named else []
+	lines.append(where.substr(0, 1).to_upper() + where.substr(1))
 	var described := str(ship.get("description", "")).strip_edges()
 	if described != "":
 		lines.append("\"%s\"" % (described if described.length() <= 220 else described.substr(0, 217) + "..."))
-	for key in [["looks", "Looks"], ["personality", "Personality and voice"], ["wormhole_effect", "Wormhole effect"], ["hum", "Hum"]]:
+	for key in ShipSheet.FIELDS:
 		var said := str(sheet.get(key[0], "")).strip_edges()
 		if said != "":
 			lines.append("%s: %s" % [key[1], said])
-	for feature in sheet.get("features", []):
-		var drawback := str(feature.get("drawback", "")).strip_edges()
-		lines.append("Feature: %s%s" % [str(feature.get("feature", "")), (", but " + drawback) if drawback != "" else ""])
+	var note := ShipSheet.keynote(ship)
+	if not note.is_empty():
+		lines.append("Keynote: " + ShipSheet.double_edged(str(note["what"]), str(note.get("cost", ""))))
+	for feature in ShipSheet.earlier_features(ship):
+		lines.append("Also: " + ShipSheet.double_edged(str(feature.get("feature", "")), str(feature.get("drawback", ""))))
+	var earned := ShipSheet.resonances(ship)
+	if not earned.is_empty():
+		lines.append("%d of %d resonances" % [earned.size(), ShipSheet.MAX_RESONANCES])
 	var known: Array = game.get("galaxy", {}).get("known", [])
 	var systems := "system" if known.size() == 1 else "systems"
 	lines.append("%d %s known · started %s · played %s" % [known.size(), systems, day(int(game.get("created", 0))), day(int(game.get("last_played", 0)))])

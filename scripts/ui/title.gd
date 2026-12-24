@@ -134,7 +134,7 @@ func _recent_button(game: Dictionary, index: int) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
 	button.custom_minimum_size = Vector2(0, 58)
-	button.tooltip_text = GameCard.details(game)
+	Style.tip(button, GameCard.details(game, false), GameCard.ship_name(game))
 	button.pressed.connect(open_game.bind(str(game["id"])))
 	var when := Style.label(GameCard.day(int(game.get("last_played", 0))), 13, Style.MUTED)
 	when.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,7 +150,7 @@ func _recent_button(game: Dictionary, index: int) -> Button:
 func _all_row(game: Dictionary) -> PanelContainer:
 	var row := Style.panel(12)
 	row.name = "Game_" + str(game["id"])
-	row.tooltip_text = GameCard.details(game)  # (the whole ship sheet on hover; the row itself kept short)
+	Style.tip(row, GameCard.details(game, false), GameCard.ship_name(game))  # (the whole ship sheet on hover; the row itself kept short)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 10)
 	row.add_child(line)
@@ -217,7 +217,7 @@ func _build_ui() -> void:
 	new_button = Style.button("New journey", 28)
 	new_button.name = "NewGame"
 	new_button.custom_minimum_size = Vector2(SMALL.x, 70)
-	new_button.tooltip_text = "Describe a new ship in the yard, then set off into a new galaxy: every journey's is different."
+	Style.tip(new_button, "Describe a new ship in the yard, then set off into a new galaxy: every journey's is different.")
 	new_button.pressed.connect(func() -> void: Game.to_yard())
 	right.add_child(new_button)
 	games_panel = Style.panel()
