@@ -155,6 +155,7 @@ func launch_ship() -> void:
 	_launching = true
 	var game := Game.new_game(ship_from_fields())
 	keep_made(game)
+	Game.ship_works.for_game = str(game["id"])  # (a whole model still being made is kept for this journey)
 	Game.to_system()
 
 

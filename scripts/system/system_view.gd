@@ -82,21 +82,18 @@ func make_ship(from: Dictionary) -> Node3D:
 	if file != "":
 		var model := MadeShip.new(file, str(made.get("look", "painted")))
 		if model.path == file:
-			if str(made.get("whole", "")) == "" and Game.ship_works.busy():
+			if str(made.get("whole", "")) == "" and Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", "")):
 				Game.ship_works.shaped.connect(_on_whole_made)
 			return model
 		model.free()
 	return GenericShip.new(from.get("blocks", {}))
 
 
-## The whole model, done in flight, takes the rough one's place, and the game remembers it.
+## The whole model, done in flight (kept and saved by the ship works), takes the rough one's place.
 func _on_whole_made(stage: String, path: String) -> void:
 	if stage != Shaper.WHOLE or not (ship is MadeShip):
 		return
-	var kept := SaveStore.keep_made(str(game["id"]), path)  # (beside the save, as the rest)
-	(ship as MadeShip).swap(kept)
-	game["ship"]["model"]["whole"] = kept
-	Game.save()
+	(ship as MadeShip).swap(path)
 	RunLog.write("whole_in_flight", {"path": path})
 
 

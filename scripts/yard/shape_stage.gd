@@ -62,6 +62,11 @@ func start(picture: String, folder: String, key: String) -> void:
 		says.emit("Making its rough shape from the picture…")
 
 
+## Which painting it's shaping ("" none yet).
+func watching() -> String:
+	return _watching
+
+
 func pick_look(wearing: String) -> void:
 	look = wearing
 	for each in look_buttons:

@@ -10,6 +10,7 @@ extends RefCounted
 
 const VERSION := 2  # (2: the ship's features became its keynote, 24 Dec 2026: ShipSheet.upgrade)
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
 const REQUIRED := ["id", "seed", "ship", "galaxy", "where"]
 
 ## Where saves live. Tests point this somewhere else so they never touch real games.
@@ -123,6 +124,8 @@ static func keep_made(id: String, path: String) -> String:
 	var kept := into.path_join(path.get_file())
 	if path == kept or DirAccess.copy_absolute(path, kept) == OK:
 		return kept
+	RunLog.write("keep_made_failed", {"game": id, "path": path})  # (still in the yard's folder: lost when it's next emptied)
+	push_warning("Couldn't keep %s beside the save" % path)
 	return path
 
 

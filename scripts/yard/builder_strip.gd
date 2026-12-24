@@ -255,9 +255,10 @@ func go_to_shape() -> void:
 	shape.start(pictures.paths[i], pictures.folder, "%s#%d" % [pictures.paths[i], (pictures.changes[i] as Array).size()])
 
 
-## The made model as it stands, for the ship: {picture, rough, whole, look}, or {} if none's made.
+## The made model shown, for the ship: {picture, rough, whole, look}, or {} if the blocks are shown
+## (or the model made is for a different picture than the one shown).
 func model() -> Dictionary:
-	if Game.ship_works.rough == "":
+	if model_path == "" or Game.ship_works.rough == "" or Game.ship_works.key != shape.watching():
 		return {}
 	return {"picture": Game.ship_works.picture, "rough": Game.ship_works.rough, "whole": Game.ship_works.whole, "look": shape.look}
 

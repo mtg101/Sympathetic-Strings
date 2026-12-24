@@ -101,6 +101,7 @@ func test_launching_before_the_whole_ones_done_flies_the_rough_till_it_takes_its
 	yard._launching = true  # (as launch_ship does, without changing scene)
 	var game := Game.new_game(ship, 3)
 	yard.keep_made(game)
+	Game.ship_works.for_game = str(game["id"])
 	yard.free()
 	var system: Node = auto_free(SYSTEM.instantiate())
 	add_child(system)
@@ -111,6 +112,35 @@ func test_launching_before_the_whole_ones_done_flies_the_rough_till_it_takes_its
 	assert_str((system.ship as MadeShip).path).is_equal(made.path_join("whole.glb"))
 	var saved := SaveStore.load_game(str(game["id"]))
 	assert_str(saved["ship"]["model"]["whole"]).is_equal(made.path_join("whole.glb"))
+
+
+func test_a_whole_model_done_after_quitting_is_kept_and_saved_into_its_own_journey_only() -> void:
+	FakeTime.overrides = {"whole": 0.4}
+	await _to_shape()
+	await _until(func() -> bool: return Game.ship_works.rough != "")
+	yard._launching = true
+	var game := Game.new_game(yard.ship_from_fields(), 3)
+	yard.keep_made(game)
+	Game.ship_works.for_game = str(game["id"])
+	yard.free()
+	var other := Game.new_game({"name": "Another", "model": {"picture": "x", "rough": game["ship"]["model"]["rough"], "whole": "", "look": "painted"}}, 4)
+	var system: Node = auto_free(SYSTEM.instantiate())  # (the other journey open meanwhile)
+	add_child(system)
+	await _until(func() -> bool: return Game.ship_works.whole != "")
+	await get_tree().process_frame
+	var kept := SaveStore.made_folder(str(game["id"])).path_join("whole.glb")
+	assert_str(SaveStore.load_game(str(game["id"]))["ship"]["model"]["whole"]).is_equal(kept)
+	assert_str(SaveStore.load_game(str(other["id"]))["ship"]["model"]["whole"]).is_empty()  # (never another journey's)
+	assert_str((system.ship as MadeShip).path).is_not_equal(kept)
+
+
+func test_launch_flies_what_the_yard_shows() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return Game.ship_works.whole != "")
+	assert_dict(yard.ship_from_fields()["model"]).is_not_empty()
+	yard.find_child("ToPicturesBack", true, false).pressed.emit()
+	yard.find_child("ToBlocks", true, false).pressed.emit()
+	assert_bool(yard.ship_from_fields().has("model")).is_false()  # (the blocks shown: the blocks launched)
 
 
 ## A picture to shape, painted by the fake.
