@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP = {".git", ".godot", ".venv", "addons", "reports", "logs", "node_modules"}
+SKIP = {".git", ".godot", "addons", "reports", "logs", "node_modules"}  # (and every .venv*: Python environments)
 # (Not after a hyphen: "ACE-Step 1.5" is the music model, not a step of the plan.)
 STEP_NUMBER = re.compile(r"(?<![\w-])(?:plan |toolchain )?step \d", re.IGNORECASE)
 
@@ -36,7 +36,8 @@ def anchor(heading: str) -> str:
 def files(suffixes: tuple) -> list:
     out = []
     for path in ROOT.rglob("*"):
-        if path.is_file() and path.suffix in suffixes and not (set(path.relative_to(ROOT).parts) & SKIP):
+        parts = path.relative_to(ROOT).parts
+        if path.is_file() and path.suffix in suffixes and not (set(parts) & SKIP) and not any(p.startswith(".venv") for p in parts):
             out.append(path)
     return out
 

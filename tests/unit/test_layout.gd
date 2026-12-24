@@ -69,7 +69,8 @@ static func problems(root: Node) -> Array:
 			var words := label.text.split(" ", false).size() + label.text.count("\n")
 			if label.get_line_count() > maxi(words, 1):
 				found.append("%s is squeezed: \"%s\" wraps to %d lines" % [where, label.text.left(30), label.get_line_count()])
-		if (c is LineEdit or c is Button) and box.size.y > TALL and not c.name.begins_with("Recent"):
+		var picture := c is Button and (c as Button).expand_icon  # (a tile for a picture is meant to be big)
+		if (c is LineEdit or c is Button) and box.size.y > TALL and not c.name.begins_with("Recent") and not picture:
 			found.append("%s is %d pixels tall" % [where, box.size.y])
 	return found
 
@@ -101,6 +102,17 @@ func test_the_yard_fits_with_every_field_in_view() -> void:
 	assert_array(problems(yard)).is_empty()
 	for field in [yard.keynote, yard.keynote_cost, yard.name_field, yard.launch]:
 		assert_float((field as Control).get_global_rect().size.y).is_less(TALL)
+
+
+func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
+	var yard: Node = await _scene("res://scenes/yard.tscn")
+	for stage in ["blocks", "pictures"]:
+		yard.strip.stage = stage
+		yard.strip.call("_show_stage")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_array(problems(yard)).is_empty()
+		assert_float(yard.strip.get_global_rect().position.y).is_greater(SCREEN.size.y * 0.45)  # (under the ship, not over it)
 
 
 func test_the_system_screen_fits() -> void:

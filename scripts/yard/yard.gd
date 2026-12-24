@@ -65,6 +65,7 @@ func _ready() -> void:
 	camera.v_offset = -1.4  # (and above the builder strip)
 	add_child(camera)
 	_build_ui()
+	strip.pictures.clear_folder()  # (a new ship: nothing painted yet)
 	fill(EXAMPLE)
 
 

@@ -6,6 +6,7 @@ extends PanelContainer
 ## on the words model (Game.makers). The default blocks are there and can be tweaked at once, so the
 ## reading never keeps the player waiting on a blank (rule 2); if they've tweaked meanwhile, the
 ## reading doesn't overwrite it. Picking a layout or moving a slider changes the ship (blocks_changed).
+## Next: pictures moves to the pictures stage (pictures_stage.gd), painted from the words and blocks.
 
 ## The blocks changed (picked or tweaked): the ship is rebuilt from this layout.
 signal blocks_changed(layout: Dictionary)
@@ -13,13 +14,14 @@ signal blocks_changed(layout: Dictionary)
 const Style = preload("res://scripts/ui/style.gd")
 const Blocks = preload("res://scripts/ship/blocks.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
+const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 
 const STAGES := ["Blocks", "Pictures", "Shape"]
 const START_NOTE := "Your ship is built from your own words, in stages: blocks, then pictures, then its shape. Write about it on the left, then build it. Or launch as it is, in the yard's own blocks."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
-## The stage at hand: "" (not started) or "blocks".
+## The stage at hand: "" (not started), "blocks" or "pictures".
 var stage := ""
 ## The layouts read from the words ([] until read).
 var layouts: Array = []
@@ -27,6 +29,8 @@ var layouts: Array = []
 var layout: Dictionary = Blocks.DEFAULT.duplicate()
 var build_button: Button
 var read_again: Button
+var to_pictures: Button
+var pictures: PicturesStage
 var status: Label
 var layout_buttons: Array[Button] = []
 var sliders := {}
@@ -34,6 +38,7 @@ var colour_buttons := {}
 var _stage_labels: Array[Label] = []
 var _start_box: VBoxContainer
 var _blocks_box: VBoxContainer
+var _pictures_box: VBoxContainer
 var _reading := false
 ## Whether the player has tweaked since the reading was asked for (then it doesn't overwrite their blocks).
 var _tweaked := false
@@ -106,7 +111,9 @@ func _init() -> void:
 	colours.add_theme_constant_override("separation", 12)
 	_blocks_box.add_child(colours)
 	for key: String in ["hull_colour", "trim_colour"]:
-		colours.add_child(Style.label("Hull" if key == "hull_colour" else "Trim", 15))
+		var said := Style.label("Hull" if key == "hull_colour" else "Trim", 15)
+		said.autowrap_mode = TextServer.AUTOWRAP_OFF
+		colours.add_child(said)
 		var picker := ColorPickerButton.new()
 		picker.name = "Colour_" + key
 		picker.edit_alpha = false
@@ -114,14 +121,40 @@ func _init() -> void:
 		picker.color_changed.connect(_recolour.bind(key))
 		colour_buttons[key] = picker
 		colours.add_child(picker)
-	var push := Control.new()
-	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colours.add_child(push)
+	var moves := HBoxContainer.new()
+	moves.add_theme_constant_override("separation", 12)
+	_blocks_box.add_child(moves)
 	read_again = Style.button("Read my words again", 15)
 	read_again.name = "ReadAgain"
 	Style.tip(read_again, "Changed your words? Read them into three new layouts.")
 	read_again.pressed.connect(build)
-	colours.add_child(read_again)
+	moves.add_child(read_again)
+	var push := Control.new()
+	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	moves.add_child(push)
+	to_pictures = Style.button("Next: pictures ›", 16)
+	to_pictures.name = "ToPictures"
+	Style.tip(to_pictures, "Have four pictures of your ship painted from your words and these blocks.")
+	to_pictures.pressed.connect(go_to_pictures)
+	moves.add_child(to_pictures)
+
+	_pictures_box = VBoxContainer.new()
+	_pictures_box.add_theme_constant_override("separation", 6)
+	_pictures_box.visible = false
+	column.add_child(_pictures_box)
+	pictures = PicturesStage.new()
+	pictures.says.connect(func(words: String) -> void: status.text = words)
+	_pictures_box.add_child(pictures)
+	var back_row := HBoxContainer.new()
+	_pictures_box.add_child(back_row)
+	var to_blocks := Style.button("‹ Blocks", 15)
+	to_blocks.name = "ToBlocks"
+	Style.tip(to_blocks, "Back to the blocks. Change them and the pictures are painted again.")
+	to_blocks.pressed.connect(func() -> void:
+		stage = "blocks"
+		status.text = "Tweak the blocks, then on to the pictures again."
+		_show_stage())
+	back_row.add_child(to_blocks)
 	_show_layout()
 	_show_stage()
 
@@ -143,6 +176,10 @@ func build() -> void:
 		return
 	_reading = false
 	read_again.disabled = false
+	if reply["error"] == Game.makers.Words.STOPPED:
+		if stage == "blocks":
+			status.text = "The reading was stopped. Read my words again whenever you like."
+		return
 	if not reply["ok"]:
 		status.text = "Your words couldn't be read just now (%s). The blocks are yours to set." % reply["error"]
 		return
@@ -156,6 +193,15 @@ func build() -> void:
 	status.text = "Three readings of your words: pick one, then tweak it."
 	if not _tweaked:
 		pick_layout(0)
+
+
+## On to the pictures: four painted from the words and the blocks as they stand (the same as last
+## time keeps the ones painted).
+func go_to_pictures() -> void:
+	stage = "pictures"
+	_show_stage()
+	var words: Dictionary = words_for.call()
+	pictures.paint_set(str(words["description"]), str(words["looks"]), layout)
 
 
 ## Whether the words are being read now.
@@ -200,6 +246,7 @@ func _show_layout() -> void:
 func _show_stage() -> void:
 	_start_box.visible = stage == ""
 	_blocks_box.visible = stage == "blocks"
+	_pictures_box.visible = stage == "pictures"
 	for i in _stage_labels.size():
 		var at: bool = stage == str(STAGES[i]).to_lower()
 		_stage_labels[i].add_theme_color_override("font_color", Style.ACCENT if at else Style.MUTED)
