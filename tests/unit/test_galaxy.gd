@@ -81,4 +81,4 @@ func test_every_star_class_is_explained_for_the_hover() -> void:
 	for star in Galaxy.STARS:
 		assert_str(str(Galaxy.CLASS_NOTES.get(star["class"], ""))).starts_with("Class %s:" % star["class"])
 	var notes := Galaxy.star_notes({"star": {"class": "F"}, "companion": {"class": "M"}})
-	assert_str(notes).contains("yellow-white").contains("Its companion: Class M").contains("O, B, A, F, G, K, M")
+	assert_str(notes).contains("yellow-white").contains("Its companion: Class M").contains("O, B, A, F, G, K, M").contains("Sol, Earth's own star, is a G")

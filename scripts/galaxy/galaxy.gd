@@ -24,15 +24,18 @@ const STARS := [
 ## What each class means, in a line, for the player (a hover on the status panel). Real astronomy,
 ## kept by code: the facts of a star are never the AI's to make up.
 const CLASS_NOTES := {
-	"O": "Class O: blue, the hottest and rarest kind; many times the Sun's size, burning out in a few million years.",
-	"B": "Class B: blue-white, very hot and bright, several times the Sun's size.",
-	"A": "Class A: white, hotter and brighter than the Sun and about twice its size, like Sirius or Vega.",
-	"F": "Class F: yellow-white, a little hotter and bigger than the Sun, like Procyon.",
-	"G": "Class G: yellow, like our own Sun; steady, with billions of years ahead of it.",
-	"K": "Class K: orange, a little cooler and smaller than the Sun, and longer-lived.",
+	"O": "Class O: blue, the hottest and rarest kind; many times Sol's size, burning out in a few million years.",
+	"B": "Class B: blue-white, very hot and bright, several times Sol's size.",
+	"A": "Class A: white, hotter and brighter than Sol and about twice its size, like Sirius or Vega.",
+	"F": "Class F: yellow-white, a little hotter and bigger than Sol, like Procyon.",
+	"G": "Class G: yellow, like Sol, Earth's own star; steady, with billions of years ahead of it.",
+	"K": "Class K: orange, a little cooler and smaller than Sol, and longer-lived.",
 	"M": "Class M: a red dwarf; small, cool and dim, the commonest star there is, living for trillions of years.",
 }
-const CLASS_ORDER := "Stars are sorted by how hot they are, hottest first: O, B, A, F, G, K, M."
+const CLASS_ORDER := (
+	"Stars are sorted by how hot they are, hottest first: O, B, A, F, G, K, M."
+	+ " Sol, Earth's own star, is a G: yellow, about 5,500 °C at its surface."
+)
 const PLANETS := Vector2i(2, 7)  # how many planets a system can have: the budget
 const WORMHOLES := Vector2i(1, 3)  # how many wormholes lead out
 const BINARY_CHANCE := 0.2

@@ -29,6 +29,31 @@ static func tip(control: Control, text: String, heading := "") -> void:
 		control.mouse_default_cursor_shape = Control.CURSOR_HELP
 
 
+## A field's box: dark, finely edged; brass-edged when it's being typed in (bottom: room under the words).
+static func field_box(focused: bool, bottom := 6.0) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.02, 0.025, 0.06, 0.85 if not focused else 0.98)
+	box.border_color = ACCENT if focused else Color(EDGE, 0.5)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(5)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 6
+	box.content_margin_bottom = bottom
+	return box
+
+
+## A typed-in field in the game's look (LineEdit or TextEdit).
+static func field_look(field: Control) -> void:
+	field.add_theme_stylebox_override("normal", field_box(false))
+	field.add_theme_stylebox_override("focus", field_box(true))
+	field.add_theme_stylebox_override("read_only", field_box(false))
+	field.add_theme_font_size_override("font_size", 16)
+	field.add_theme_color_override("font_color", WORDS)
+	field.add_theme_color_override("font_placeholder_color", Color(MUTED, 0.45))
+	field.add_theme_color_override("caret_color", ACCENT)
+
+
 ## A panel's box: rounded, edged, with room inside.
 static func panel_box(margin := 16.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

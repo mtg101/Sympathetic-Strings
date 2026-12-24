@@ -55,7 +55,7 @@ As in KTBT and WAISAD (Russell, 23 Dec 2026):
 
 ## The ship
 
-The player writes it in plain text, and that text is always kept as the original. The AI reads it once into a short **ship sheet**, which the player can correct. Everything later uses the sheet, so prompts stay small.
+The player writes it in plain text, and that text is always kept as the original. Every field has a length limit, so what the AI is fed stays small (Russell, 24 Dec 2026: the name 40 letters, their own words 600, each other field 120); each is one paragraph, shown as a line and opened whole to edit. The AI reads it once into a short **ship sheet**, which the player can correct. Everything later uses the sheet, so prompts stay small.
 
 | On the sheet | Example |
 |---|---|

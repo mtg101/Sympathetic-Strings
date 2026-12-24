@@ -6,6 +6,8 @@ extends RefCounted
 ## kept as the player wrote it (rule 4), the first as the keynote, the rest as "earlier features".
 
 const MAX_RESONANCES := 6
+## The most letters the player can write in each (the yard's fields): what the AI is fed stays small.
+const LIMITS := {"name": 40, "description": 600, "field": 120, "keynote": 120}
 ## What the keynote and resonances are, and when they're used: every hover that shows them says this.
 const KEYNOTE_HELP := ("Your keynote: the one thing that makes this ship, and what it costs. Whenever you say what "
 	+ "you try in a system, the AI weighs it against your ship: if your keynote helps, the odds are better; "

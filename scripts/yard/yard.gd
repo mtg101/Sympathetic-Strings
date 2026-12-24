@@ -14,6 +14,7 @@ const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
+const WordsField = preload("res://scripts/ui/words_field.gd")
 const LABEL_WIDTH := 190.0
 ## The keynote explained where it's first met (Russell: it needs explaining in the yard, not only on hover).
 const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and what it costs. When you try something "
@@ -34,11 +35,11 @@ const FIELDS := ShipSheet.FIELDS
 var ship: Node3D
 var camera: OrbitCamera
 var menu: GameMenu
-var name_field: LineEdit
-var description: TextEdit
+var name_field: WordsField
+var description: WordsField
 var fields := {}
-var keynote: LineEdit  # the one thing that makes this ship (concept: Resonances)
-var keynote_cost: LineEdit
+var keynote: WordsField  # the one thing that makes this ship (concept: Resonances)
+var keynote_cost: WordsField
 var launch: Button
 
 
@@ -73,7 +74,7 @@ func fill(from: Dictionary) -> void:
 	name_field.text = str(from.get("name", ""))
 	description.text = str(from.get("description", ""))
 	for field in FIELDS:
-		(fields[field[0]] as LineEdit).text = str(from.get(field[0], ""))
+		(fields[field[0]] as WordsField).text = str(from.get(field[0], ""))
 	var note: Array = from.get("keynote", ["", ""])
 	keynote.text = str(note[0])
 	keynote_cost.text = str(note[1])
@@ -85,7 +86,7 @@ func fill(from: Dictionary) -> void:
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
 	for field in FIELDS:
-		sheet[field[0]] = (fields[field[0]] as LineEdit).text.strip_edges()
+		sheet[field[0]] = (fields[field[0]] as WordsField).text.strip_edges()
 	var what := keynote.text.strip_edges()
 	sheet["keynote"] = {"what": what, "cost": keynote_cost.text.strip_edges()} if what != "" else {}
 	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": []}
@@ -121,19 +122,17 @@ func _build_ui() -> void:
 	panel.add_child(column)
 	column.add_child(Style.label("The yard", 34, Style.ACCENT))
 
-	name_field = _line()
+	name_field = _line(ShipSheet.LIMITS["name"])
 	name_field.name = "ShipName"
 	name_field.placeholder_text = "Every ship needs a name"
 	name_field.text_changed.connect(func(_now: String) -> void: _check_launch())
 	column.add_child(_row("Name", name_field))
 
-	description = TextEdit.new()
+	description = _line(ShipSheet.LIMITS["description"])
+	description.rest_lines = 4
 	description.name = "Description"
-	description.placeholder_text = "Your ship in your own words: what it looks like, what it's like, what it's good at and what's wrong with it. Kept just as you write it."
-	description.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	description.custom_minimum_size = Vector2(0, 110)
-	Style.tip(description, "Kept just as you write it: everything later stays true to it.", "In your own words")
-	_field_look(description)
+	description.placeholder_text = "Your ship in your own words: what it looks like, what it's like, what it's good at and what's wrong with it. Kept as you write it, as one paragraph."
+	Style.tip(description, "Kept as you write it (one paragraph, up to 600 letters): everything later stays true to it.", "In your own words")
 	column.add_child(_row("In your own words", description))
 
 	column.add_child(_gap(4))
@@ -141,7 +140,7 @@ func _build_ui() -> void:
 	var note := Style.label("Later the AI reads your words into this sheet, and you correct it. For now, fill it in yourself: any of it, or none.", 14, Style.MUTED)
 	column.add_child(note)
 	for field in FIELDS:
-		var line := _line()
+		var line := _line(ShipSheet.LIMITS["field"])
 		line.name = "Sheet_" + field[0]
 		fields[field[0]] = line
 		column.add_child(_row(field[1], line))
@@ -150,10 +149,10 @@ func _build_ui() -> void:
 	column.add_child(keynote_heading)
 	Style.tip(keynote_heading, ShipSheet.KEYNOTE_HELP, "Keynote")
 	column.add_child(Style.label(KEYNOTE_NOTE, 14, Style.MUTED))
-	keynote = _line()
+	keynote = _line(ShipSheet.LIMITS["keynote"])
 	keynote.name = "Keynote"
 	keynote.placeholder_text = "The one thing that makes it this ship"
-	keynote_cost = _line()
+	keynote_cost = _line(ShipSheet.LIMITS["keynote"])
 	keynote_cost.name = "KeynoteCost"
 	keynote_cost.placeholder_text = "What it costs, or where it lets you down"
 	column.add_child(_row("What makes it", keynote))
@@ -195,7 +194,8 @@ static func _row(words: String, field: Control) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 12)
 	var said := Style.label(words, 16)
 	said.custom_minimum_size = Vector2(LABEL_WIDTH, 0)
-	said.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if field is TextEdit else Control.SIZE_SHRINK_CENTER
+	var tall := field is WordsField and (field as WordsField).rest_lines > 1
+	said.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if tall else Control.SIZE_SHRINK_CENTER
 	row.add_child(said)
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(field)
@@ -208,31 +208,9 @@ static func _gap(height: float) -> Control:
 	return gap
 
 
-static func _line() -> LineEdit:
-	var line := LineEdit.new()
-	line.custom_minimum_size = Vector2(0, 36)
-	_field_look(line)
-	return line
-
-
-## Every field the same: a dark box with a faint edge (brighter when it's being typed in), the words
-## pale, and a hint (shown while it's empty) clearly dimmer than anything typed.
-static func _field_look(field: Control) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.02, 0.025, 0.06, 0.85)
-	box.border_color = Color(Style.EDGE, 0.5)
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(5)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 6
-	box.content_margin_bottom = 6
-	var focused := box.duplicate() as StyleBoxFlat
-	focused.border_color = Style.ACCENT
-	field.add_theme_stylebox_override("normal", box)
-	field.add_theme_stylebox_override("focus", focused)
-	field.add_theme_stylebox_override("read_only", box)
-	field.add_theme_font_size_override("font_size", 16)
-	field.add_theme_color_override("font_color", Style.WORDS)
-	field.add_theme_color_override("font_placeholder_color", Color(Style.MUTED, 0.45))
-	field.add_theme_color_override("caret_color", Style.ACCENT)
+## A field for the player's words, at most limit letters (words_field.gd: one line at rest, the
+## whole opened to edit).
+static func _line(limit: int) -> WordsField:
+	var field := WordsField.new()
+	field.max_length = limit
+	return field

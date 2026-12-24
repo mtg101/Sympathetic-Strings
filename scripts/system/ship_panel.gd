@@ -40,6 +40,11 @@ func _ready() -> void:
 	back.pressed.connect(closed.emit)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(back) and back.get_parent() == null:
+		back.free()  # (made before the page is first filled: never placed if it never opened)
+
+
 ## Fills the page from the ship.
 func show_ship(ship: Dictionary) -> void:
 	if back.get_parent() != null:
