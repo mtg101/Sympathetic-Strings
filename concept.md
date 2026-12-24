@@ -39,7 +39,7 @@ You can autopilot back through any system you know. A trip out and back home is 
 
 (Russell, 23 Dec 2026.)
 
-- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship is always finished (it was made in the yard), so looking closely never shows anything half-made. Six views to pick from, by button or C (Russell, 24 Dec 2026): Free (the player's own), Chase, Cinematic, Fly-by, Wide and Over the shoulder (looking the way the ship points); touching the view hands it back to Free.
+- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship was made in the yard, so looking closely shows what was chosen there; if its whole model wasn't done at launch, the rough shape flies until the whole one takes its place in the first flight. Six views to pick from, by button or C (Russell, 24 Dec 2026): Free (the player's own), Chase, Cinematic, Fly-by, Wide and Over the shoulder (looking the way the ship points); touching the view hands it back to Free.
 - **The system map** shows the star, planets, moons, belts, stations and the wormholes, laid out by code. Pick something on it and the ship flies there. Something still being made is shown as what it is, named, before it can be seen close.
 - **The galaxy map** shows the systems you know and the wormholes joining them. Pick a known system and the ship autopilots there through the systems on the way. Each wormhole not yet taken is a line to a blank: nothing about what's beyond until you're near it and its theme leaks through (decided 23 Dec 2026).
 - Both maps draw only what code already knows (the map belongs to code), so they cost nothing to make and are never out of step with the game.
@@ -76,7 +76,11 @@ The player writes it in plain text, and that text is always kept as the original
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
-**The yard.** The painter makes four pictures, the player picks one, and it's made into a 3D model.
+**The yard** (Russell, 24 Dec 2026): the player builds the ship's 3D model in stages, each offering a choice and tweaks, and can skip at any stage, keeping what's there (skipping at once launches the default blocks, which the tests use).
+1. **Blocks:** code's kit of hull, wing and engine blocks; the AI reads the description into its numbers (length, span, engines, colours) for three layouts. The player picks one and can tweak it. The reading takes seconds; the blocks themselves are drawn at once.
+2. **Pictures:** the painter makes four from the description and the chosen blocks, one at a time, each shown as it comes. The player picks one, and can ask for a change to it in words (only that one is painted again, one at a time; no limit on how many, Russell, 24 Dec 2026: each is the player's own ask, so nothing builds up).
+3. **Shape:** the picked picture is made a rough 3D shape, then whole from every side behind it. The player picks one of three looks code draws from it (as painted, weathered, clean).
+- **Never waiting** (rule 2): while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with the rough shape and the whole one takes its place in the first flight.
 
 **Animation, simple first:**
 - Flashing lights and drones, added by code on top of the model. The player clicks the hull to place them.
@@ -151,7 +155,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 
 | Stage | What the player sees | What the card does |
 |---|---|---|
-| Yard | Choosing pictures, watching the build | Reads the text, then paints, then shapes |
+| Yard | Choosing blocks, pictures and a look; filling in the sheet and keynote | Reads the text, then paints, then shapes |
 | Jump | The wormhole, the ship reading its log aloud | Writes the log and the system, then paints, then makes the themes behind the new wormholes |
 | Flight | Travel, the ship's remarks (written ahead) | Finishes models |
 | Situation | Talking and deciding | The storyteller only |
