@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 # gdlint: disable=unused-argument
 ## The real makers, live (run_tests.py --llm: needs Ollama with qwen3.5:9b and ComfyUI with Klein, and
 ## the graphics card free): the 9B answers the yard's background question with one of code's colours,
-## Klein paints a real picture from the yard's frame, and TripoSR makes a rough shape the game can read,
-## wearing its colours. ComfyUI and the shape server are started with no window if they aren't up, and
+## Klein paints a real picture from the yard's frame, TripoSR makes a rough shape the game can read,
+## wearing its colours, and TRELLIS.2 (in ComfyUI) makes the whole one from Klein's picture. ComfyUI and
+## the shape server are started with no window if they aren't up, and
 ## stopped after.
 
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
@@ -12,6 +13,7 @@ const TripoSRShaper = preload("res://scripts/ai/triposr_shaper.gd")
 const FakePainter = preload("res://scripts/ai/fake_painter.gd")
 const Shaper = preload("res://scripts/ai/shaper.gd")
 const PicturePrompt = preload("res://scripts/ship/picture_prompt.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
 const OUT := "user://test_live_makers/picture.png"
 const WORDS := "The Hive: a vast black cube, every face covered in pipes, grilles and machinery, glowing green from deep inside."
 
@@ -56,8 +58,30 @@ func test_triposr_makes_a_rough_shape_the_game_reads(do_skip := OS.get_environme
 	assert_bool(wears != null and wears.vertex_color_use_as_albedo).is_true()  # (its colours shown, not plain white)
 	print("live rough shape in %d ms (the server's start included)" % made["ms"])
 	model.free()
-	# Till TRELLIS.2, the whole shape is that rough one kept, not the stand-in's own ship.
+
+
+@warning_ignore("unused_parameter")
+func test_trellis_makes_the_whole_shape_from_kleins_picture(do_skip := OS.get_environment("STRINGS_LLM") != "1", skip_reason := "live: --llm") -> void:
+	var painter: Node = auto_free(ComfyPainter.new())  # (ComfyUI kept up while it's here)
+	add_child(painter)
+	var picture := "user://test_live_makers/whole_from.png"
+	var painted: Dictionary = await painter.paint({"prompt": PicturePrompt.prompt(WORDS, "", "bright blue"), "seed": 1, "reference": ""}, picture)
+	assert_bool(painted["ok"]).override_failure_message(str(painted["error"])).is_true()
+	painter.unload()
+	var shaper: Node = auto_free(TripoSRShaper.new())
+	add_child(shaper)
+	var rough: Dictionary = await shaper.shape(Shaper.ROUGH, picture, "user://test_live_makers/whole_rough.glb")
+	assert_bool(rough["ok"]).override_failure_message(str(rough["error"])).is_true()
+	shaper.unload()
 	var whole: Dictionary = await shaper.shape(Shaper.WHOLE, picture, "user://test_live_makers/whole.glb")
 	assert_bool(whole["ok"]).override_failure_message(str(whole["error"])).is_true()
-	assert_int(int(whole["ms"])).is_less(1000)
-	assert_int(FileAccess.get_file_as_bytes(whole["path"]).size()).is_equal(FileAccess.get_file_as_bytes(made["path"]).size())
+	var log_said := FileAccess.get_file_as_string(RunLog.path())
+	assert_bool(log_said.contains("whole_made")).override_failure_message("TRELLIS.2 failed and the rough shape was kept").is_true()
+	var model := Shaper.load_model(whole["path"])
+	assert_object(model).is_not_null()
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var wears := (meshes[0] as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D
+	assert_bool(wears != null and wears.vertex_color_use_as_albedo).is_true()
+	print("live whole shape in %d ms (TRELLIS.2's load included), rough %d ms" % [whole["ms"], rough["ms"]])
+	model.free()
+	shaper.unload()

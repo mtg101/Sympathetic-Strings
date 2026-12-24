@@ -100,6 +100,7 @@ func _on_whole_made(stage: String, path: String) -> void:
 	if stage != Shaper.WHOLE or not (ship is MadeShip):
 		return
 	(ship as MadeShip).swap(path)
+	say("Your ship is whole now.")
 	RunLog.write("whole_in_flight", {"path": path})
 
 

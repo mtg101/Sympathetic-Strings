@@ -57,6 +57,19 @@ func test_picking_a_picture() -> void:
 	assert_bool(pictures.tiles[0].button_pressed).is_false()
 
 
+func test_the_picked_picture_is_ringed_in_brass_the_others_not() -> void:
+	yard.strip.go_to_pictures()
+	await _painted()
+	var pictures: Node = yard.strip.pictures
+	pictures.tiles[1].pressed.emit()
+	var ring := pictures.tiles[1].get_theme_stylebox("pressed") as StyleBoxFlat
+	var plain := pictures.tiles[0].get_theme_stylebox("normal") as StyleBoxFlat
+	assert_bool(pictures.tiles[1].button_pressed).is_true()
+	assert_int(ring.border_width_left).is_equal(4)
+	assert_str(ring.border_color.to_html()).is_equal(preload("res://scripts/ui/style.gd").ACCENT.to_html())
+	assert_int(plain.border_width_left).is_less(ring.border_width_left)
+
+
 func test_a_change_repaints_only_the_picked_one_from_itself_its_words_kept() -> void:
 	yard.strip.go_to_pictures()
 	await _painted()

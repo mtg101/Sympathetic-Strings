@@ -1,10 +1,13 @@
 """The yard's rough shaper: TripoSR kept loaded, turning a picture into a rough 3D shape on request.
 Brought over from WAISAD's tools/made/shape_server.py (with shape.py's stand-in marching cubes and
-level.py's levelling), cut down to what the yard asks: a shape, rest, ready.
+level.py's levelling, and whole.py's TRELLIS.2 shapes in TripoSR's form), cut down to what the yard asks: a
+shape, a whole one's finish, rest, ready.
 
     <a Python with TripoSR> tools/made/shape_server.py [--port 8199] [--card] [--half]
 
 POST /shape {"picture": <png path>, "out": <glb path>, "turn_deg": d} -> {"ok": true, "seconds": s, "faces": n, "cut", "levelled"}
+POST /whole {"made": <ComfyUI's TRELLIS.2 glb>, "out": <glb path>, "rough": <its rough glb>} -> {"ok": true, "faces": n, "turn": deg,
+    "margin": m}: in TripoSR's form, turned to face as its rough shape does
 POST /rest {} -> {"ok": true, "card_mb": n}: off the card till the next shape (another model's turn)
 GET /ready -> {"ok": true} once TripoSR's loaded
 
@@ -19,6 +22,7 @@ import contextlib
 import json
 import math
 import os
+import struct
 import sys
 import time
 import types
@@ -230,6 +234,90 @@ def make(picture: str, out: str, resolution: int = 128, levelling: bool = True, 
     return {"ok": True, "seconds": round(time.time() - t0, 1), "faces": len(mesh.faces), "cut": "colour" if cut is not None else "model", "levelled": round(levelled, 1)}
 
 
+def corner_colours(path: str):
+    """The first mesh's COLOR_0 from a .glb, as 0-255 sRGB ([n, 3]); None if it has none. (WAISAD's whole.py:
+    trimesh drops COLOR_0 from a mesh that also has a material, so it's read from the file itself.)"""
+    data = open(path, "rb").read()
+    size = struct.unpack("<I", data[12:16])[0]
+    doc = json.loads(data[20:20 + size])
+    blob = data[20 + size + 8:]
+    try:
+        acc = doc["accessors"][doc["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"]]
+    except (KeyError, IndexError):
+        return None
+    view = doc["bufferViews"][acc["bufferView"]]
+    kind = {5126: ("<f4", 1.0), 5121: ("<u1", 255.0), 5123: ("<u2", 65535.0)}[acc["componentType"]]
+    width = {"VEC3": 3, "VEC4": 4}[acc["type"]]
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    stride = view.get("byteStride", 0) or np.dtype(kind[0]).itemsize * width
+    raw = np.frombuffer(blob, dtype=np.uint8, count=stride * acc["count"], offset=start).reshape(acc["count"], stride)
+    values = raw[:, :np.dtype(kind[0]).itemsize * width].copy().view(kind[0]).reshape(acc["count"], width)
+    light = np.clip(values[:, :3].astype(float) / kind[1], 0.0, 1.0)
+    return np.where(light <= 0.0031308, light * 12.92, 1.055 * light ** (1 / 2.4) - 0.055) * 255.0  # glTF's COLOR_0 is linear light
+
+
+# A shape this much longer than it's wide (seen from above) has a lengthways axis to put along the ship's.
+LENGTHWAYS = 1.3
+
+
+def _points(mesh, count: int = 4000):
+    """Points on a shape's surface, centred and scaled to its longest side: two shapes compared whatever their size."""
+    import trimesh
+    found, _ = trimesh.sample.sample_surface(mesh, count, seed=1)
+    return (found - (mesh.bounds[0] + mesh.bounds[1]) / 2) / max((mesh.bounds[1] - mesh.bounds[0]).max(), 1e-6)
+
+
+def facing(whole, rough_path: str):
+    """The quarter turn (degrees about up) that sets TRELLIS.2's shape the way its rough shape faces, and how much
+    better it fits than the next best (0 to 1). TRELLIS.2 sets a thing square to its axes, but not facing the view:
+    WAISAD's things came with their front at +z, Russell's whaler (24 Dec) lengthways along x. TripoSR's rough shape
+    faces as the picture showed it, the way the game wants (Russell's first flight). A long shape is turned only
+    lengthways along the rough's long side (the whaler: nose and tail fit within 2%, its sides 20% worse); nose from
+    tail is the closer fit. With no rough shape: half round, WAISAD's +z front to the game's -z."""
+    import trimesh
+    from scipy.spatial import cKDTree
+    if not rough_path or not Path(rough_path).exists():
+        return 180, 0.0
+    rough = _points(trimesh.load(rough_path, force="mesh", process=False))
+    flat = whole.vertices[:, [0, 2]] - whole.vertices[:, [0, 2]].mean(axis=0)
+    spread, axes = np.linalg.eigh(np.cov(flat.T))
+    turns = [0, 90, 180, 270]
+    if math.sqrt(spread[1] / max(spread[0], 1e-9)) >= LENGTHWAYS:
+        along_x = abs(axes[0, 1]) >= abs(axes[1, 1])  # its long side along x: a quarter turn puts it along z
+        rough_flat = rough[:, [0, 2]] - rough[:, [0, 2]].mean(axis=0)
+        r_spread, r_axes = np.linalg.eigh(np.cov(rough_flat.T))
+        rough_along_x = abs(r_axes[0, 1]) >= abs(r_axes[1, 1])
+        turns = [0, 180] if along_x == rough_along_x else [90, 270]
+    near = cKDTree(rough)
+    fits = {}
+    for turn in turns:
+        turned = whole.copy()
+        turned.apply_transform(trimesh.transformations.rotation_matrix(math.radians(turn), [0, 1, 0]))
+        found = _points(turned)
+        fits[turn] = near.query(found)[0].mean() + cKDTree(found).query(rough)[0].mean()
+    ranked = sorted(fits, key=fits.get)
+    margin = (fits[ranked[1]] - fits[ranked[0]]) / fits[ranked[1]] if len(ranked) > 1 else 1.0
+    return ranked[0], float(margin)
+
+
+def finish(made: str, out: str, rough: str = "") -> dict:
+    """TRELLIS.2's shape as ComfyUI saved it, put in TripoSR's form: its corners' colours as the game draws them
+    (ComfyUI's PaintMesh writes them in linear light, TripoSR's as painted), and turned to face as its rough shape
+    does (facing)."""
+    import trimesh
+    mesh = trimesh.load(made, force="mesh", process=False)
+    own = corner_colours(made)
+    if own is None or len(own) != len(mesh.vertices):
+        return {"ok": False, "error": "no corner colours in %s" % made}
+    whole = trimesh.Trimesh(vertices=mesh.vertices, faces=mesh.faces, vertex_normals=mesh.vertex_normals, process=False)
+    turn, margin = facing(whole, rough)
+    whole.apply_transform(trimesh.transformations.rotation_matrix(math.radians(turn), [0, 1, 0]))
+    whole.visual = trimesh.visual.ColorVisuals(whole, vertex_colors=np.column_stack([own, np.full(len(own), 255.0)]).astype(np.uint8))
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    whole.export(out)
+    return {"ok": True, "faces": len(whole.faces), "turn": turn, "margin": round(margin, 3)}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _reply(self, body: dict, code: int = 200) -> None:
         data = json.dumps(body).encode("utf-8")
@@ -247,6 +335,8 @@ class Handler(BaseHTTPRequestHandler):
             asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             if self.path == "/rest":
                 self._reply(rest())
+            elif self.path == "/whole":
+                self._reply(finish(asked["made"], asked["out"], asked.get("rough", "")))
             else:
                 self._reply(make(asked["picture"], asked["out"], int(asked.get("resolution", 128)), bool(asked.get("level", True)), float(asked.get("turn_deg", 0.0))))
         except Exception as e:  # anything wrong goes back as the reply, and the server carries on

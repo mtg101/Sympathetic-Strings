@@ -46,6 +46,26 @@ The same five ships and seeds with `tools/shape_try.py --frame code`: the painte
 
 **Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
 
+## 2026-12-24: TRELLIS.2's baked textures against its corner colours (one round)
+
+`tools/texture_try.py --label baked-1`: five odd ships (the whaler's picture was gone from the yard by then), each made whole both ways on the same picture: WAISAD's corners (PaintMesh) and baked (UnwrapMesh, BakeTextureFromVoxel at 1024 px from the dense mesh, ApplyTextureToMesh). Measured on 20,000 points spread evenly on the surface against the picture's own ship (0-1):
+
+| Ship | Picture brightness / saturation | Corners | Baked | Baked's extra time |
+|---|---|---|---|---|
+| Cube | 0.12 / 0.44 | 0.08 / 0.92 | 0.10 / 0.78 | 13 s (its first) |
+| Needle | 0.85 / 0.17 | 0.88 / 0.09 | 0.88 / 0.09 | 3 s |
+| Ring | 0.37 / 0.22 | 0.29 / 0.07 | 0.29 / 0.07 | 5 s |
+| Sphere | 0.78 / 0.14 | 0.91 / 0.08 | 0.90 / 0.08 | 4 s |
+| Whale | 0.54 / 0.35 | 0.34 / 0.18 | 0.34 / 0.17 | 4 s |
+
+**Baking barely changes the colours** (within 0.02 everywhere: both sample the same colour field), so it isn't the fix for dull colours; on the sheet it's finer only on the busy cube (its green glints sharper). The dullness is TRELLIS.2's colour being unlit: the picture's highlights and shine (the chrome sphere) aren't in it, so it comes out flatter and less saturated than the picture on every ship, and darker on the darker ones (the rough shape takes the picture's lit pixels, so looked livelier). The pass mark (closer on most, at 10 s or less) is met only by hundredths: not a real gain. Baked does bring metallic and roughness maps, which the corners can't carry (the sphere could shine), not judged here as the sheet's drawing ignores them. Sheet and shapes in `reports/texture_try/baked-1/` (not in git).
+
+## 2026-12-24: TRELLIS.2 in the game
+
+WAISAD's recipe (`tools/made/trellis_api.json`: 12 + 20 + 12 steps, remeshed and cut to 20,000 faces, painted on its corners) unchanged, in the painter's ComfyUI with its switches (`--reserve-vram 3.0`, `--disable-smart-memory`). The live test: Klein's picture of the black cube (seed 1, bright blue) made whole in 106.4 s with TRELLIS.2's first load, 19,091 faces; the odd-shapes test had 16 to 41 s loaded. In the game TRELLIS.2's models stay in ordinary memory after (`free_memory` false), so a second whole shape should load faster: measured when Russell tries it.
+
+Russell's whaler (24 Dec): 19,956 faces; lengthways along x (3.8 times longer than wide), so the half turn left it sideways. Fitting each quarter turn to the rough shape (points on both surfaces, scaled to their longest side): its sides 0.243 and 0.247, its ends 0.198 and 0.203 (nose and tail 2% apart, the pointed bow forward, checked from above); the cube 0.1% apart. Its corner colours against the picture's ship (pixels kept by the cut, 0-1): brightness 0.23 against 0.41, saturation 0.26 against 0.43, green the strongest on 4% against 22%; the rough shape 0.35, 0.29, 13%.
+
 ## 2026-12-24: TripoSR in the game
 
 WAISAD's shape server brought over (`tools/made/shape_server.py`, cut down to shape, rest and ready), on the card at half precision: ready in 18.6 s from cold, then about a second a shape (the whaler 1.0 s, 18,520 faces; the cube 0.8 s; the sphere 0.8 s, all cut out by the background's colour, none needing levelling), 16 MB left on the card resting. Through the game's own `triposr_shaper.gd` in the live test: 40.5 s with the server's start. Its shapes carry their colours on their corners and no material; Godot gives such a file a plain white material, so the game's loader now switches that material to show the corners' colours (the live test caught it).

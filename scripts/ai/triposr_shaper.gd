@@ -5,12 +5,12 @@ extends "res://scripts/ai/shaper.gd"
 ## .venv-3d). The server's started with no window as the game starts (about 19 s to load TripoSR), if
 ## it isn't answering already, and stopped when the game ends (only if this game started it). A rough
 ## shape takes about a second on the card, at half precision (about 1.1 GB); between shapes it rests
-## off the card when another model has its turn (unload). Till TRELLIS.2's turn the whole shape is the
-## rough one kept (the stand-in's own ship would throw the player's away), or the stand-in's
-## (fake_shaper.gd) if no rough shape was made from that picture.
+## off the card when another model has its turn (unload). The whole shape is TRELLIS.2's (trellis_whole.gd,
+## in ComfyUI); if it fails, the picture's rough shape is kept as the whole one (never a stand-in's own
+## ship, which would throw the player's away).
 
 const RunLog = preload("res://scripts/util/run_log.gd")
-const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
+const TrellisWhole = preload("res://scripts/ai/trellis_whole.gd")
 
 const SERVER := "http://127.0.0.1:8199"
 const SCRIPT := "res://tools/made/shape_server.py"
@@ -21,9 +21,9 @@ const SHAPE_SECONDS := 120
 
 ## Why it can't shape ("" while it can): the server couldn't be found or started.
 var broken := ""
-## The whole shape's maker till TRELLIS.2 comes in.
-var stand_in: Node
-## Each picture's rough shape, by the picture's path: kept as its whole shape till TRELLIS.2.
+## The whole shape's maker: TRELLIS.2.
+var whole_maker: Node
+## Each picture's rough shape, by the picture's path: kept as its whole shape if TRELLIS.2 fails.
 var _rough_of := {}
 var _pid := 0
 var _starting := false
@@ -31,16 +31,16 @@ var _stops := 0
 
 
 func _init() -> void:
-	stand_in = FakeShaper.new()
-	add_child(stand_in)
+	whole_maker = TrellisWhole.new()
+	add_child(whole_maker)
 
 
 func describe() -> String:
-	return "triposr (shape server), whole: the rough kept"
+	return "triposr (shape server), whole: trellis.2 (comfyui)"
 
 
 func loading() -> String:
-	return "Starting the shaper" if _starting else str(stand_in.call("loading"))
+	return "Starting the shaper" if _starting else ""
 
 
 ## The server answering, started if need be: "" when it is, else why not. Called as the game starts.
@@ -81,12 +81,20 @@ func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	return {"ok": true, "path": out_path, "error": "", "ms": Time.get_ticks_msec() - started}
 
 
-## Till TRELLIS.2: the picture's rough shape kept as its whole one, or the stand-in's if none was made.
+## TRELLIS.2's whole shape (it needs the shape server up, for its finish); if it fails, the picture's rough
+## shape kept as the whole one.
 func _whole(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	var started := Time.get_ticks_msec()
+	var why := await get_ready()
+	var beside := out_path.get_base_dir().path_join("rough.glb")  # (a journey reloaded: its rough shape kept beside it)
+	whole_maker.set("rough", _rough_of.get(picture_path, beside if FileAccess.file_exists(beside) else ""))
+	var made: Dictionary = await whole_maker.call("shape", stage, picture_path, out_path) if why == "" else {"ok": false, "error": why}
+	if made["ok"] or made["error"] == STOPPED:
+		return made
+	RunLog.write("whole_failed", {"error": made["error"]})
 	var rough: String = _rough_of.get(picture_path, "")
 	if rough == "" or not FileAccess.file_exists(rough):
-		return await stand_in.call("shape", stage, picture_path, out_path)
+		return {"ok": false, "path": "", "error": made["error"], "ms": Time.get_ticks_msec() - started}
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
 	var copied := DirAccess.copy_absolute(ProjectSettings.globalize_path(rough), ProjectSettings.globalize_path(out_path))
 	if copied != OK:
@@ -98,12 +106,13 @@ func _whole(stage: String, picture_path: String, out_path: String) -> Dictionary
 ## The wait for a shape ended at once (the server finishes the shape it's on: about a second).
 func stop() -> void:
 	_stops += 1
-	stand_in.call("stop")
+	whole_maker.call("stop")
 
 
-## TripoSR rests off the card (in ordinary memory) for another model's turn; not waited for.
+## TripoSR rests off the card (in ordinary memory) for another model's turn, and TRELLIS.2's models move
+## off it; not waited for.
 func unload() -> void:
-	stand_in.call("unload")
+	whole_maker.call("unload")
 	if not _starting:
 		_ask(HTTPClient.METHOD_POST, SERVER + "/rest", "{}", 10.0)
 

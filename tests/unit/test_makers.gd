@@ -203,6 +203,22 @@ func test_the_loading_badge_shows_while_a_model_loads_on_every_screen() -> void:
 	FakeTime.overrides = {}
 
 
+func test_the_loading_badge_says_the_ship_is_being_made_whole_after_launch() -> void:
+	var badge: Node = Game.find_child("LoadingBadge", false, false)
+	var works: Node = Game.ship_works
+	var was: Array = [works.get("_working"), works.for_game]
+	works.set("_working", true)
+	works.for_game = ""
+	badge.refresh()
+	assert_str(badge.said.text).not_contains("whole")  # (in the yard its own bar says so)
+	works.for_game = "a journey"
+	badge.refresh()
+	assert_str(badge.said.text).is_equal("Making your ship whole…")
+	works.set("_working", was[0])
+	works.for_game = was[1]
+	badge.refresh()
+
+
 func test_a_painter_with_a_slow_first_job_is_warmed_up_on_a_tiny_picture() -> void:
 	await makers.warm_up()
 	assert_array((makers.painter as FakePainter).asked).is_empty()  # (the fake has no slow first job)

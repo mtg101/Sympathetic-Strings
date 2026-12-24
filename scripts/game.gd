@@ -58,7 +58,7 @@ func _ready() -> void:
 	makers = Makers.new()
 	add_child(makers)
 	if wants_real_makers():
-		makers.use(OllamaWords.new(), ComfyPainter.new(), TripoSRShaper.new())  # (the whole shape the rough one kept till TRELLIS.2's turn)
+		makers.use(OllamaWords.new(), ComfyPainter.new(), TripoSRShaper.new())  # (the whole shape TRELLIS.2's, in the painter's ComfyUI)
 		makers.call_deferred("warm_up")  # (ComfyUI started and its first slow picture painted from the title screen: done before anyone paints, rule 2)
 	add_child(LoadingBadge.new())  # (a model loading, shown on every screen)
 	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe()})

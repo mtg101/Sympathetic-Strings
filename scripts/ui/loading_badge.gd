@@ -50,6 +50,8 @@ func _process(delta: float) -> void:
 ## Shown, with what's loading, if anything is; hidden if not.
 func refresh() -> void:
 	var now := Game.makers.loading()
+	if Game.ship_works.busy() and Game.ship_works.for_game != "":  # (launched: the whole model's finished in flight)
+		now.append("Making your ship whole")
 	box.visible = not now.is_empty()
 	said.text = "%s…" % ", ".join(now) if box.visible else ""
 

@@ -66,6 +66,7 @@ func _init() -> void:
 		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tile.disabled = true
 		tile.add_theme_font_size_override("font_size", 13)
+		_frame(tile)
 		tile.pressed.connect(pick.bind(i))
 		tile.mouse_entered.connect(func() -> void:
 			if paths[i] != "":
@@ -135,6 +136,21 @@ func _ask_and_paint(description: String, looks: String, this_set: int) -> void:
 ## The picture to show large when none's hovered: the one picked ("" none).
 func looked_at() -> String:
 	return str(paths[chosen]) if chosen >= 0 else ""
+
+
+## A tile's frames: the picked one ringed thick in brass, so which is picked reads at a glance (Russell,
+## 24 Dec: the pressed look alone didn't show); the others a faint edge, lit when the pointer's over them.
+static func _frame(tile: Button) -> void:
+	var looks := {"normal": [Style.EDGE, 1], "hover": [Style.WORDS, 2], "pressed": [Style.ACCENT, 4], "hover_pressed": [Style.ACCENT, 4],
+		"disabled": [Style.EDGE, 1], "focus": [Color(0, 0, 0, 0), 0]}
+	for look: String in looks:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Style.INK
+		box.border_color = looks[look][0]
+		box.set_border_width_all(looks[look][1])
+		box.set_corner_radius_all(4)
+		box.set_content_margin_all(5)  # (the picture inside the ring, not under it)
+		tile.add_theme_stylebox_override(look, box)
 
 
 ## Picks a picture (one that's painted).
