@@ -45,6 +45,7 @@
 <script>
 const PARTS = ["low", "middle", "high"];
 let info = null, ctx = null, playing = null, mystery = null;
+const methods = () => (info && info.report.methods) || ["stems", "filters"];
 const mysteryAudio = new Audio();
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -71,12 +72,13 @@ async function load(label) {
           <span class="small dim">Switch one off to hear it lost; on to hear it come back.</span></div>
       </div>
       <details><summary>Each part alone</summary>
-        ${["stems", "filters"].map(meth => `<div style="margin-top:0.5rem"><b>${meth}</b><div class="grid3">${PARTS.map(p => `
+        ${methods().map(meth => `<div style="margin-top:0.5rem"><b>${meth}</b><div class="grid3">${PARTS.map(p => `
           <div><span class="small dim">${p}</span><audio controls preload="none" src="${m("parts/" + meth + "_" + p + "_" + n + ".wav")}"></audio></div>`).join("")}</div></div>`).join("")}
       </details>
       <div style="margin-top:0.7rem"><textarea rows="2" placeholder="Your notes on this theme (saved when you click away)">${esc(info.ears.notes[n] || "")}</textarea></div>
     </div>`).join("");
   document.querySelectorAll("#themes .card").forEach(setupCard);
+  document.getElementById("method").innerHTML = methods().map(m => `<option value="${m}">${m}</option>`).join("") + (methods().length > 1 ? '<option value="both">both</option>' : "");
   document.getElementById("guesses").innerHTML = info.themes.map((name, n) => `<button data-n="${n}" disabled>${n}: ${esc(name.split(";")[0])}</button>`).join("");
   document.querySelectorAll("#guesses button").forEach(b => b.onclick = () => guess(+b.dataset.n));
   tally();
@@ -161,7 +163,7 @@ document.getElementById("mystery").onclick = () => {
   stopMix();
   document.querySelectorAll("audio").forEach(a => a.pause());
   const choice = document.getElementById("method").value;
-  const method = choice === "both" ? (Math.random() < 0.5 ? "stems" : "filters") : choice;
+  const method = choice === "both" ? methods()[Math.floor(Math.random() * methods().length)] : choice;
   mystery = {method, part: PARTS[Math.floor(Math.random() * 3)], theme: Math.floor(Math.random() * info.themes.length)};
   mysteryAudio.src = `/media/${info.label}/parts/${mystery.method}_${mystery.part}_${mystery.theme}.wav`;
   mysteryAudio.play();
@@ -197,20 +199,22 @@ function tally() {
     return these.length ? `${these.filter(x => x.right).length} of ${these.length}` : "–";
   };
   document.getElementById("tally").innerHTML = `<table><tr><th></th>${PARTS.map(p => `<th>${p}</th>`).join("")}<th>all</th></tr>
-    ${["stems", "filters"].map(m => `<tr><th>${m}</th>${PARTS.map(p => `<td>${cell(m, p)}</td>`).join("")}<td>${cell(m)}</td></tr>`).join("")}</table>
+    ${methods().map(m => `<tr><th>${m}</th>${PARTS.map(p => `<td>${cell(m, p)}</td>`).join("")}<td>${cell(m)}</td></tr>`).join("")}</table>
     <div class="small">By chance alone you'd be right 1 time in ${info.themes.length}.</div>`;
 }
 
 function numbers() {
   const r = info.report, a = r.apart;
+  const cols = r.measured || ["energy_share", "harmony", "rhythm", "margin_over_other_themes"];
+  const heads = {energy_share: "energy share", harmony: "harmony", rhythm: "rhythm", margin_over_other_themes: "margin"};
   const rows = meth => PARTS.map(p => {
     const xs = r.parts[meth].filter(x => x.part === p), avg = k => (xs.reduce((s, x) => s + x[k], 0) / xs.length).toFixed(2);
-    return `<tr><td>${p}</td><td>${avg("energy_share")}</td><td>${avg("harmony")}</td><td>${avg("rhythm")}</td><td>${avg("margin_over_other_themes")}</td></tr>`;
+    return `<tr><td>${p}</td>${cols.map(k => `<td>${avg(k)}</td>`).join("")}</tr>`;
   }).join("");
   document.getElementById("numbers").innerHTML = `
-    <p>The closest two themes are ${a.closest_pair} apart; a theme differs from itself (half against half) by at most ${a.furthest_halves}.
-      (0 the same, 1 nothing alike.)</p>
-    ${["stems", "filters"].map(m => `<h3>${m}</h3><table><tr><th>part</th><th>energy share</th><th>harmony</th><th>rhythm</th><th>margin</th></tr>${rows(m)}</table>`).join("")}
+    ${info.themes.length < 2 ? "" : `<p>The closest two themes are ${a.closest_pair} apart; a theme differs from itself (half against half) by at most ${a.furthest_halves}.
+      (0 the same, 1 nothing alike.)</p>`}
+    ${methods().map(m => `<h3>${m}</h3><table><tr><th>part</th>${cols.map(k => `<th>${heads[k]}</th>`).join("")}</tr>${rows(m)}</table>`).join("")}
     <p class="dim small">Energy share: the part's share of the theme's energy. Harmony and rhythm: how closely it follows the whole theme (1 the same).
       Margin: how much better it matches its own theme than the best of the other four.</p>`;
 }

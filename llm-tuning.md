@@ -34,6 +34,41 @@ Every part matched its own theme better than the other four, by either split; bu
 
 **Russell's listen (25 Dec, the try-out pages):** the five sound good, but the averages hid that some stems are nearly empty: a theme with no bass or drums has no low or high part (each stem's loudness, root mean square: the hopeful theme low 0.002, middle 0.082, high 0.001; the eerie one low 0.001; the mournful one high 0.005; only the blue giant and the pulsar carry three). A collected part must make a difference you can hear, so the measure that counts is each theme's quietest part. Next: the asking names three layers in every theme, measured on the same five seeds.
 
+## 2026-12-25: Themes asked for three layers (one round)
+
+**Changed:** each theme's description (`tools/theme_try.py`, `LAYERS`, `--layers`) named three layers in its own mood, one for each part Demucs splits out: a bass line (cello and double bass; bass guitar and low brass; upright bass; synth bass; sub bass), a lead melody, and percussion (frame drum and brushes; snare and timpani; hand percussion; electronic drums; soft ticking). The same five seeds (7 to 11), bpm and keys. **Measured:** each theme's quietest stem, as its share of the theme's energy (pass: 15% in every theme). Records in `reports/theme_try/night-1/` (before, remeasured) and `layers-1/` (after).
+
+| Theme | Before: quietest stem | After: low / middle / high | After: quietest |
+|---|---|---|---|
+| 0, red dwarf | 0.8% (high) | 49 / 8 / 2% | 2.4% (high) |
+| 1, blue giant | 8.5% (low) | 27 / 38 / 31% | 26.6% (low) |
+| 2, yellow, hopeful | 0.0% (high) | 3 / 40 / 53% | 3.2% (low) |
+| 3, pulsar | 2.2% (middle) | 26 / 4 / 64% | 3.9% (middle) |
+| 4, white dwarf | 0.0% (low) | 23 / 15 / 54% | 14.7% (middle) |
+
+**What it means:** naming the layers moved every theme's quietest part up, and brought the empty bass and drums in where they'd been missing, but in four themes a different part went quiet instead (the hopeful theme's bass, the pulsar's melody): the model balances the mix its own way. Only the blue giant passes. The themes also came out more alike (closest pair 0.077, from 0.134; the hopeful theme and the pulsar now nearest), likely the shared "three clear layers" words. One round, as planned: it fails by the numbers; Russell's ears next (energy undercounts the high parts), then whether the parts are made apart.
+
+## 2026-12-25: All five test themes made a part at a time
+
+`tools/layer_try.py`, the five stars and moods (theme_try's tempos and keys, seeds from 7), each a bass line from words then percussion and a melody by lego, the melody's instrument in the theme's mood (strings, brass, flute, synth, music box); 32 steps, the base model. Records in `reports/theme_try/lego-5/`.
+
+- **Time:** the base model loaded in 6.6 s; a part took 4.7 to 13.4 s (7.1 s on average), so a theme 15 to 28 s.
+- **Every lego part came back alone** (none of what it was given in its answer, 10 of 10).
+- **Told apart, only just:** the closest pair (the blue giant and the pulsar, both fast and driving, again) 0.068 apart, against a theme's own halves' 0.063. Closer than the split themes were (0.134): the bass-first making seems to pull them together. Russell listened: "they all work well".
+- **Levels as they came:** the quietest part ran from 5.9% (the pulsar's drums) to 32.9%; as separate tracks the game sets each part's level, so this is not a fault.
+
+## 2026-12-25: A theme made a layer at a time (ACE-Step 1.5 base, lego)
+
+**Tried:** ACE-Step 1.5's own code and base model (`acestep-v15-base`, not the turbo ComfyUI runs), `tools/layer_try.py`: the hopeful yellow star's theme (95 bpm, G major, 45 s, seed 9) as a bass line from words ("solo upright bass line only..."), then lego's "Generate the percussion track based on the audio context:" onto it, then the woodwinds (a flute melody) onto both; 32 steps, guidance 7, the language model off. Records in `reports/theme_try/lego-1/`.
+
+| Part | Made by | Time | Source in the answer | Share of the theme | Where its sound sits |
+|---|---|---|---|---|---|
+| low | words alone (bass) | 5.5 s | - | 41% | 91% below 250 Hz |
+| high | lego (percussion) | 5.3 s | 0.00 | 13.5% | spread: 40% low, 52% middle |
+| middle | lego (woodwinds) | 5.6 s | 0.00 | 45% | 91% from 250 Hz to 2 kHz |
+
+**What it means:** lego hands back only the new track, so every part is its own track and the game, not the model, sets how loud each is: a part can't be lost in the mix. The base model is quick on this card (8 s to load, under 6 s a layer, against turbo's 20 s a theme in ComfyUI). Not yet known: whether the three are in time and in key together (lego is meant to follow its context; Russell's ears), and the base model's room on the card beside the kept models.
+
 ## 2026-12-24: The situation, in text, first look
 
 `tools/situation_try.py`: code rolls a system (star, an odd ingredient, which part of the theme is lost) and keeps the facts (steps back, trouble, tries); `qwen3.5:9b` sets the scene, judges each attempt good, fair or poor (temperature 0.2), and tells what happened, held to code's roll (temperature 0.7); three good steps bring the part back, six tries at most. Played three times with the 9B as the player (temperature 0.9), the yard's example ship. Transcripts in `reports/situation_try/night-1/`. No change measured yet: this is the "before".

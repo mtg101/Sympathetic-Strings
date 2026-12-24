@@ -22,6 +22,7 @@
 # Local settings: this PC's own paths and keys, never in git
 /tools/godot_path.txt
 /tools/comfyui_path.txt
+/tools/acestep_path.txt
 /tools/kokoro_path.txt
 /addons/gdUnit4/GdUnitRunner.cfg
 .env
@@ -47,3 +48,4 @@ desktop.ini
 !.vscode/launch.json
 .idea/
 /.lfs-ids
+/.cache/

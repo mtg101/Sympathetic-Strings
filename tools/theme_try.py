@@ -18,7 +18,7 @@ Measured, without ears (the ears are Russell's: the files are left for him, with
 The descriptions stand in for the AI's (the star and mood are code's dice; the words will be the storyteller's):
 what's measured is the music model, not the asking.
 
-    .venv-audio/Scripts/python tools/theme_try.py [--label NAME] [--skip-make] [--seconds 45]
+    .venv-audio/Scripts/python tools/theme_try.py [--label NAME] [--skip-make] [--seconds 45] [--layers]
         -> reports/theme_try/<label>/: theme_<n>.flac, parts/<method>_<part>_<n>.wav, report.md, report.json
 
 Needs ComfyUI with ACE-Step 1.5's files (toolchain.md) and .venv-audio (numpy, scipy, soundfile, torch, demucs).
@@ -47,10 +47,20 @@ THEMES = [
     ("A pulsar; tense, a heartbeat", "tense electronic pulse, ticking percussion, dark synth bass, suspense, instrumental", 128, "F# minor"),
     ("A white dwarf, cold; eerie", "eerie ambient, music box, choir pads, lots of reverb, cold and fragile, instrumental", 60, "A minor"),
 ]
+# --layers: the asking names three layers, one for each part Demucs splits out (bass, the rest, drums), in the theme's own mood,
+# so every part a player collects carries something they can hear (Russell, 25 Dec 2026: some stems were nearly empty).
+LAYERS = [
+    "three clear layers: a deep cello and double bass line, a lead melody on glass harmonica and strings, and slow soft frame-drum and brushed cymbal",
+    "three clear layers: a driving bass guitar and low brass line, a lead melody on trumpets and strings, and marching snare, timpani and cymbals",
+    "three clear layers: a warm upright bass line, a lead melody on flute and acoustic guitar, and light hand percussion, shaker and brushed drums",
+    "three clear layers: a pulsing synth bass line, a lead melody on a cold synth lead, and ticking electronic drums and hi-hats",
+    "three clear layers: a low sub bass drone and bass line, a lead melody on music box and choir, and sparse soft ticking percussion and rimshots",
+]
 PARTS = ["low", "middle", "high"]
+LEAST_SHARE = 0.15  # the pass mark: every part carries at least this share of its theme's energy, in every theme
 
 
-def make(folder: Path, seconds: float, seed: int) -> list:
+def make(folder: Path, seconds: float, seed: int, layers: bool = False) -> list:
     """The five themes, made one at a time on ACE-Step: [seconds each]."""
     comfy = Path((ROOT / "tools" / "comfyui_path.txt").read_text(encoding="utf-8").strip())
     started = jt.start("ComfyUI", jt.COMFY + "/system_stats", [str(comfy / "python_embeded" / "python.exe"), "-s", "ComfyUI/main.py",
@@ -58,7 +68,8 @@ def make(folder: Path, seconds: float, seed: int) -> list:
     times = []
     try:
         for n, (about, tags, bpm, key) in enumerate(THEMES):
-            secs = jt.theme(folder / ("theme_%d.flac" % n), seed + n, tags, bpm, key, seconds)
+            words = tags + ", " + LAYERS[n] if layers else tags
+            secs = jt.theme(folder / ("theme_%d.flac" % n), seed + n, words, bpm, key, seconds)
             times.append(round(secs, 1))
             print("theme %d (%s): %.1f s" % (n, about, secs), flush=True)
     finally:
@@ -216,6 +227,16 @@ def summary(report: dict, times: list, stem_s: list, seconds: float) -> str:
             lines.append("| %s | %.2f | %.2f | %.2f | %.2f | %d of %d |" % (part, mean["energy_share"], mean["harmony"], mean["rhythm"],
                                                                          mean["margin_over_other_themes"], sum(r["margin_over_other_themes"] > 0 for r in mine), len(mine)))
         lines.append("")
+    lines += ["## Every part heard? (the quietest part of each theme)", "",
+              "A collected part must make a difference you can hear, so what counts is each theme's quietest part, not the average. "
+              "Passes if every part carries at least %d%% of its theme's energy, in every theme." % round(LEAST_SHARE * 100), "",
+              "| Split | %s | Passes |" % " | ".join("theme %d" % n for n in range(len(THEMES))), "|---|%s---|" % ("---|" * len(THEMES))]
+    for method, rows in report["parts"].items():
+        least = [min((r["energy_share"], r["part"]) for r in rows if r["theme"] == n) for n in range(len(THEMES))]
+        report.setdefault("quietest", {})[method] = [{"share": sh, "part": pt} for sh, pt in least]
+        lines.append("| %s | %s | %s |" % (method, " | ".join("%.1f%% (%s)" % (sh * 100, pt) for sh, pt in least),
+                                          "yes" if all(sh >= LEAST_SHARE for sh, _ in least) else "no"))
+    lines.append("")
     lines += ["## For Russell's ears", "",
               "The numbers can't say whether a part *sounds* like its theme coming back. To hear it: play `theme_<n>.flac`, then `parts/<method>_<part>_<n>.wav` "
               "(filters or stems; low, middle, high), and ask: would I know this part was that theme? And are the five themes different enough to choose "
@@ -229,10 +250,11 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=45.0)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--skip-make", action="store_true", help="measure the themes already in the folder")
+    ap.add_argument("--layers", action="store_true", help="the asking names three layers in every theme (bass, lead, percussion)")
     a = ap.parse_args()
     folder = OUT / a.label
     (folder / "parts").mkdir(parents=True, exist_ok=True)
-    times = [] if a.skip_make else make(folder, a.seconds, a.seed)
+    times = [] if a.skip_make else make(folder, a.seconds, a.seed, a.layers)
     wavs = [load(folder / ("theme_%d.flac" % n)) for n in range(len(THEMES))]
     filtered = [by_filters(w) for w in wavs]
     stems = by_stems(wavs)
@@ -242,9 +264,10 @@ def main() -> None:
             for part in PARTS:
                 sf.write(str(folder / "parts" / ("%s_%s_%d.wav" % (method, part, n))), parts[part].T, RATE)
     report = measure(wavs, {"filters": filtered, "stems": stems})
-    report.update({"make_s": times, "split_s": [round(s, 1) for s in stem_s], "themes": [t[0] for t in THEMES]})
-    (folder / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    report.update({"make_s": times, "split_s": [round(s, 1) for s in stem_s], "themes": [t[0] for t in THEMES], "layers": a.layers,
+                   "seed": a.seed})
     text = summary(report, times, stem_s, a.seconds)
+    (folder / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     (folder / "report.md").write_text(text, encoding="utf-8")
     print(text)
 

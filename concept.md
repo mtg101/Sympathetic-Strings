@@ -135,7 +135,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 **The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and the wormhole generator opens it by playing the right tune.
 
 **Themes**
-- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting were tried side by side (24 Dec 2026): frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest). Stems lead by the numbers (filters leave the high part nearly silent); Russell's ears decide.
+- **Each theme is made a part at a time** (decided 25 Dec 2026, Russell: "three clear parts that play well together"): the music model makes the low part from the theme's words, then the others one by one onto what's there (ACE-Step 1.5's lego, on its base model), so every part is its own track. **Code makes the puzzle:** it takes parts away and brings them back one at a time, and sets each part's level, so every part is noticed, there or not. The model is never asked to hide a clue. Splitting one finished theme was tried first (24 to 25 Dec: filters, then Demucs stems, then asking for three layers) and dropped: the model balances its own mix, so some parts came out nearly empty.
 - **The ship's own theme inside each system's music,** if ACE-Step can be asked for it (Russell, 24 Dec 2026: wanted, not essential): tried when the music comes into the game, and dropped without fuss if it can't.
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.
@@ -173,7 +173,7 @@ What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), 
 | Star, planet, moon | A sphere with a painted surface | About 1.3 s |
 | Asteroid belt | A few rocks, reused | Almost nothing |
 | Station or ship | Picture, then 3D model | About 3 s rough (picture and shape), 45 s whole |
-| Theme | Music model | About 20 s for 45 s of music |
+| Theme | Music model | 15 to 28 s for 45 s of music, in three parts |
 
 One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60.
 
@@ -184,7 +184,7 @@ One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60.
 - **Engine:** Godot, GDScript.
 - **Storyteller:** `qwen3.5:9b` through Ollama, untrained.
 - **Pictures and models:** FLUX.2 Klein, TripoSR, then TRELLIS.2.
-- **Music:** ACE-Step 1.5 (MIT licence), through ComfyUI. To be tried.
+- **Music:** ACE-Step 1.5 (MIT licence), its own code and base model (lego makes each part its own track). Tried 25 Dec 2026.
 - **Voice:** Kokoro on the processor, so the ship can talk while the card is busy. whisper.cpp for speaking to it.
 - **Brought over from WAISAD:** the picture-to-3D pipeline, the storybook, voice, the fake AI for tests, logging everything, the dashboard.
 
