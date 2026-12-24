@@ -16,6 +16,12 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-24: The yard's ship builder, on stand-in makers
+
+Started alongside the jump timing, in a second Claude session: the yard's whole flow first, on fakes, since none of it waits on what the timing finds. Russell's choices: the name and words first, then the stages in a strip under the ship with the sheet open throughout; four sliders and two colours to tweak the blocks; the sheet still typed by hand; each step committed when its tests pass.
+
+- **The makers:** the words model, the painter and the shaper, and the card they share, one heavy job at a time, the model before let go whenever the card changes hands (the switch the plan worries about). Fakes behind each for now, brought over from WAISAD's: the words fake gives any question an answer shaped to its schema, the painter draws a placeholder ship (coloured by the blocks it's shown), the shaper writes blocky or smooth stand-in models as GLB files, read back as real ones will be. **They take as long as the real models** (guesses from WAISAD until the jump timing's numbers go in, loads included), so the yard can be played and the waits felt before any real model; tests run them at no time at all. At most eight jobs wait their turn, so the queue always empties (the golden-rule reviewer caught that repaints, which have no limit, could have stacked up). 11 new tests.
+
 ## 2026-12-24: The basic game
 
 The plan changed shape first. WAISAD spent a long time testing parts before there was a game to put them in, so the three proofs (twenty systems in text, ten themes by ear, three linked systems) are gone. In their place is a budget every part is measured against: **a wormhole jump makes the next system within 60 seconds**, the time the wormhole and the ship reading its log take. The first job was a game to put the AI into.

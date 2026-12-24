@@ -1,0 +1,159 @@
+extends GdUnitTestSuite
+## The makers and their fakes (scripts/ai/): replies shaped to the question's schema, one heavy job
+## on the card at a time, the model before let go when the card changes hands, pictures and models
+## written as files and read back, and stopping dropping what's waiting.
+
+const Makers = preload("res://scripts/ai/makers.gd")
+const FakeWords = preload("res://scripts/ai/fake_words.gd")
+const FakePainter = preload("res://scripts/ai/fake_painter.gd")
+const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
+const FakeTime = preload("res://scripts/ai/fake_time.gd")
+const Shaper = preload("res://scripts/ai/shaper.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
+const FOLDER := "user://test_makers/"
+const SCHEMA := {"title": "test question", "type": "object", "required": ["name", "count", "kind", "parts"], "properties": {
+	"name": {"type": "string"}, "count": {"type": "integer", "minimum": 1}, "kind": {"type": "string", "enum": ["hull", "wing"]},
+	"parts": {"type": "array", "items": {"type": "object", "required": ["size"], "properties": {"size": {"type": "number"}}}}}}
+
+var makers: Makers
+
+
+func before_test() -> void:
+	FakeTime.scale = 0.0
+	FakeWords.scripted = []
+	FakeWords.answers = {}
+	makers = Makers.new()
+	add_child(makers)
+
+
+func after_test() -> void:
+	makers.free()
+	FakeWords.answers = {}
+	FakeTime.scale = 1.0
+	_empty(FOLDER)
+
+
+func test_a_question_with_no_answer_of_its_own_gets_every_field_empty() -> void:
+	var reply: Dictionary = await makers.ask("test", [{"role": "user", "content": "hello"}], SCHEMA)
+	assert_bool(reply["ok"]).is_true()
+	assert_dict(reply["data"]).is_equal({"name": "", "count": 1.0, "kind": "hull", "parts": []})
+
+
+func test_a_questions_own_answer_is_shaped_to_its_schema() -> void:
+	FakeWords.answers["test question"] = func(_m: Array, _s: Dictionary) -> Variant: return {"name": "Moth", "parts": [{}]}
+	var reply: Dictionary = await makers.ask("test", [], SCHEMA)
+	assert_dict(reply["data"]).is_equal({"name": "Moth", "count": 1.0, "kind": "hull", "parts": [{"size": 0.0}]})
+
+
+func test_scripted_replies_come_first_and_one_that_isnt_json_is_not_ok() -> void:
+	FakeWords.scripted = ["not json at all"]
+	var reply: Dictionary = await makers.ask("test", [], SCHEMA)
+	assert_bool(reply["ok"]).is_false()
+	assert_str(reply["text"]).is_equal("not json at all")
+	assert_bool((await makers.ask("test", [], SCHEMA))["ok"]).is_true()
+
+
+func test_one_job_on_the_card_at_a_time_and_the_model_before_let_go() -> void:
+	var order: Array = []
+	makers.started.connect(func(card: String, _what: String) -> void: order.append("start " + card))
+	makers.finished.connect(func(card: String, _what: String, _ok: bool) -> void: order.append("end " + card))
+	var asking := func() -> void: await makers.ask("test", [], SCHEMA)
+	var painting := func() -> void: await makers.paint("picture", {"prompt": "a ship"}, FOLDER + "one.png")
+	asking.call()
+	painting.call()
+	assert_bool(makers.busy()).is_true()
+	await await_millis(200)
+	assert_array(order).is_equal(["start words", "end words", "start painter", "end painter"])
+	assert_str(makers.card).is_equal("painter")
+	assert_bool((makers.words as FakeWords).loaded).is_false()  # (let go when the painter took the card)
+	assert_bool((makers.painter as FakePainter).loaded).is_true()
+
+
+func test_the_shapers_two_stages_are_two_models_on_the_card() -> void:
+	var picture := FOLDER + "ship.png"
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	FakePainter.draw("a ship", 1, "").save_png(picture)
+	await makers.shape(Shaper.ROUGH, picture, FOLDER + "rough.glb")
+	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.ROUGH)
+	await makers.shape(Shaper.WHOLE, picture, FOLDER + "whole.glb")
+	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.WHOLE)
+	var switches := RunLog.read_all().filter(func(line: Dictionary) -> bool: return line["event"] == "ai_card" and line["to"] == Shaper.WHOLE)
+	assert_bool(switches.is_empty()).is_false()
+
+
+func test_a_picture_is_a_png_the_same_ask_the_same_picture() -> void:
+	var made: Dictionary = await makers.paint("picture", {"prompt": "a copper whaler", "seed": 1}, FOLDER + "a.png")
+	assert_bool(made["ok"]).is_true()
+	var first := Image.load_from_file(FOLDER + "a.png")
+	assert_int(first.get_width()).is_equal(FakePainter.SIZE)
+	assert_bool(first.get_data() == FakePainter.draw("a copper whaler", 1, "").get_data()).is_true()
+	assert_bool(first.get_data() == FakePainter.draw("a copper whaler", 2, "").get_data()).is_false()
+
+
+func test_a_reference_gives_the_picture_its_colours() -> void:
+	var red := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	red.fill(Color(0.9, 0.1, 0.1))
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	red.save_png(FOLDER + "red.png")
+	var seen := FakePainter.average_colour(FOLDER + "red.png")
+	assert_float(seen.r).is_greater(0.8)
+	var hull := FakePainter.draw("anything", 1, FOLDER + "red.png").get_pixel(FakePainter.SIZE >> 1, FakePainter.SIZE >> 1)
+	assert_float(hull.r).is_greater(hull.b)
+
+
+func test_models_are_glb_files_read_back_with_their_meshes() -> void:
+	var picture := FOLDER + "ship.png"
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	FakePainter.draw("a ship", 1, "").save_png(picture)
+	for stage in [Shaper.ROUGH, Shaper.WHOLE]:
+		var made: Dictionary = await makers.shape(stage, picture, FOLDER + stage + ".glb")
+		assert_bool(made["ok"]).is_true()
+		var model := Shaper.load_model(made["path"])
+		assert_object(model).is_not_null()
+		var meshes := model.find_children("*", "MeshInstance3D", true, false)
+		assert_int(meshes.size()).is_greater_equal(2)
+		model.free()
+	assert_object(Shaper.load_model(FOLDER + "nothing.glb")).is_null()
+
+
+func test_stopping_drops_the_jobs_waiting() -> void:
+	FakeTime.scale = 1.0  # (the first job takes long enough to stop)
+	var results: Array = []
+	var asking := func() -> void: results.append((await makers.ask("first", [], SCHEMA))["ok"])
+	var painting := func() -> void: results.append((await makers.paint("second", {"prompt": "x"}, FOLDER + "x.png"))["ok"])
+	asking.call()
+	painting.call()
+	await await_millis(50)
+	makers.stop()
+	await await_millis(100)
+	assert_array(results).is_equal([false, false])
+	assert_bool(makers.busy()).is_false()
+	assert_bool(FileAccess.file_exists(FOLDER + "x.png")).is_false()
+
+
+func test_too_many_jobs_waiting_are_refused_at_once() -> void:
+	FakeTime.scale = 1.0  # (the first job holds the card)
+	var refused: Array = []
+	for i in Makers.MAX_WAITING + 2:
+		var asking := func() -> void:
+			var reply: Dictionary = await makers.ask("ask %d" % i, [], SCHEMA)
+			if reply["error"] == Makers.FULL:
+				refused.append(i)
+		asking.call()
+	assert_array(refused).is_equal([Makers.MAX_WAITING + 1])  # (one on the card, MAX_WAITING waiting, the next refused)
+	makers.stop()
+	await await_millis(50)
+
+
+func test_every_ask_and_answer_is_in_the_run_log() -> void:
+	await makers.ask("logged question", [{"role": "user", "content": "hi"}], SCHEMA)
+	var lines := RunLog.read_all().filter(func(line: Dictionary) -> bool: return str(line.get("what", "")) == "logged question")
+	assert_array(lines.map(func(line: Dictionary) -> String: return line["event"])).contains_exactly(["ai_ask", "ai_answer"])
+
+
+static func _empty(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)

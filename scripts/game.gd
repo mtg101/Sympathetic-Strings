@@ -10,6 +10,7 @@ const Hovers = preload("res://scripts/ui/hovers.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const ShipHum = preload("res://scripts/sound/ship_hum.gd")
 const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
+const Makers = preload("res://scripts/ai/makers.gd")
 
 const TITLE := "res://scenes/title.tscn"
 const YARD := "res://scenes/yard.tscn"
@@ -36,6 +37,8 @@ const QUIET_ARGS := ["--behind", "--minimized", "--quiet"]
 var current := {}
 ## The ship's hum, kept here so it carries on between screens (each screen says which hum: use()).
 var hum: ShipHum
+## The words model, painter and shaper, and the graphics card they share (makers.gd).
+var makers: Makers
 ## Whether the window's in front (quiet in the background: background_quiet.gd).
 var in_front := true
 var _launched_behind := false
@@ -45,6 +48,8 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false  # (closing the window saves first: _notification)
 	Settings.apply()
 	add_child(Hovers.new())  # (every hover drawn as the game's own card)
+	makers = Makers.new()
+	add_child(makers)
 	add_inputs()
 	hum = ShipHum.new()
 	add_child(hum)

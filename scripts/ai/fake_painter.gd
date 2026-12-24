@@ -1,0 +1,101 @@
+extends "res://scripts/ai/painter.gd"
+## The fake painter: a placeholder picture drawn in code, a ship's outline on a dark ground, so the
+## yard's pictures stage runs with no graphics card. The same ask always gives the same picture: its
+## colour from the reference's (the chosen blocks, drawn: blocks.gd) if there is one, else from the
+## words; its proportions from the seed, so four pictures of one ship differ. Takes its time
+## (fake_time.gd).
+
+const FakeTime = preload("res://scripts/ai/fake_time.gd")
+const SIZE := 256
+
+## Every ask, in order (tests read what the painter was told).
+var asked: Array = []
+var loaded := false
+var _stops := 0
+
+
+func describe() -> String:
+	return "fake painter"
+
+
+func unload() -> void:
+	loaded = false
+
+
+func stop() -> void:
+	_stops += 1
+
+
+func paint(ask: Dictionary, out_path: String) -> Dictionary:
+	var started := Time.get_ticks_msec()
+	var was := _stops
+	var stopped := func() -> bool: return _stops != was
+	asked.append(ask.duplicate(true))
+	if not loaded:
+		if not await FakeTime.pause(self, FakeTime.GUESSED["load"], stopped):
+			return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
+		loaded = true
+	if not await FakeTime.pause(self, FakeTime.GUESSED["painter"], stopped):
+		return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
+	var picture := draw(str(ask.get("prompt", "")), int(ask.get("seed", 0)), str(ask.get("reference", "")))
+	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+	var saved := picture.save_png(out_path)
+	if saved != OK:
+		return {"ok": false, "path": "", "error": "couldn't save the picture (error %d)" % saved, "ms": Time.get_ticks_msec() - started}
+	return {"ok": true, "path": out_path, "error": "", "ms": Time.get_ticks_msec() - started}
+
+
+## The placeholder: a hull, swept wings and engine glow, side on, on a dark ground with a faint band.
+static func draw(prompt: String, picture_seed: int, reference: String) -> Image:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(prompt) ^ (picture_seed * 7919)
+	var hull := Color.from_hsv(rng.randf(), 0.45, 0.8)
+	var seen := average_colour(reference)
+	if seen.a > 0.0:
+		hull = seen
+	hull = hull.lerp(Color.from_hsv(rng.randf(), 0.5, 0.85), 0.15)  # (each picture a little its own)
+	var trim := hull.darkened(0.45)
+	var glow := Color(0.55, 0.8, 1.0)
+	var length := rng.randf_range(0.55, 0.8) * SIZE
+	var depth := rng.randf_range(0.12, 0.22) * SIZE
+	var span := rng.randf_range(0.18, 0.32) * SIZE
+	var sweep := rng.randf_range(0.1, 0.3) * SIZE
+	var centre := Vector2(SIZE * 0.5, SIZE * 0.52)
+	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
+	for y in SIZE:
+		for x in SIZE:
+			var p := Vector2(x, y)
+			var colour := Color(0.03, 0.04, 0.09).lerp(Color(0.1, 0.08, 0.18), float(y) / SIZE)
+			if absf(y - SIZE * 0.3 - x * 0.2) < 6.0:
+				colour = colour.lightened(0.06)  # (the galaxy's band behind)
+			var d := (p - centre) / Vector2(length * 0.5, depth * 0.5)
+			var wing_x := p.x - (centre.x - sweep * 0.5)
+			var in_wing := wing_x > 0.0 and wing_x < sweep + 30.0 and p.y > centre.y and p.y < centre.y + span * (1.0 - wing_x / (sweep + 30.0))
+			if in_wing:
+				colour = trim
+			if d.length() < 1.0:
+				colour = hull.darkened(0.25 * d.y)  # (lit from above)
+			if (p - (centre + Vector2(length * 0.52, 0))).length() < depth * 0.25:
+				colour = glow
+			image.set_pixel(x, y, colour)
+	return image
+
+
+## The average colour of a picture's lit parts (Color with alpha 0 if there's no picture or nothing lit).
+static func average_colour(path: String) -> Color:
+	if path == "" or not FileAccess.file_exists(path):
+		return Color(0, 0, 0, 0)
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		return Color(0, 0, 0, 0)
+	var sum := Color(0, 0, 0, 0)
+	var count := 0
+	for y in range(0, image.get_height(), 4):
+		for x in range(0, image.get_width(), 4):
+			var c := image.get_pixel(x, y)
+			if c.v > 0.25:
+				sum += c
+				count += 1
+	if count == 0:
+		return Color(0, 0, 0, 0)
+	return Color(sum.r / count, sum.g / count, sum.b / count, 1.0)

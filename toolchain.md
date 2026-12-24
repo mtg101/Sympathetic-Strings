@@ -8,7 +8,7 @@ The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how
 | Ollama | Runs the local models over HTTP (127.0.0.1:11434) | Latest |
 | `qwen3.5:9b` | The storyteller, untrained (golden rule 5) | through Ollama |
 | ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. To be tried in the jump's timing | setting up when it's next |
-| ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD | when the yard is next |
+| ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD | when the yard goes onto the real models (after the jump timing); stand-ins in `scripts/ai/` till then |
 | Kokoro 82M | The ship's voice, on the processor so the card stays free | when the voice is next |
 | whisper.cpp | Speaking to the ship | when the voice is next |
 | Python | Tools: tests, try-outs, the plan check, the LFS check | 3.12+, with a `.venv` for gdtoolkit |

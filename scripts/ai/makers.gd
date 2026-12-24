@@ -1,0 +1,155 @@
+extends Node
+## The makers (Game's child: Game.makers): the words model, the painter and the shaper, and the
+## graphics card they share. One heavy job at a time (concept: "Why it's shaped this way"): a job
+## waits its turn, and when the card changes hands the model that had it is let go first, so the
+## next one loads (the switch the plan measures). Everything asked and answered goes in the run log.
+## The fakes for now (fake_words.gd, fake_painter.gd, fake_shaper.gd); the real models come in after
+## the jump timing, behind the same calls.
+##
+##   var reply := await Game.makers.ask("blocks", messages, schema)   # {ok, text, data, error, ms}
+##   var made := await Game.makers.paint("picture 2", ask, path)      # {ok, path, error, ms}
+##   var shape := await Game.makers.shape(Shaper.ROUGH, picture, path)
+
+## A job has started on the card: which model ("words", "painter", "rough", "whole") and what for.
+signal started(card: String, what: String)
+## A job is done (ok or not).
+signal finished(card: String, what: String, ok: bool)
+## The card is free again (a job waiting its turn hears this).
+signal card_freed
+
+const RunLog = preload("res://scripts/util/run_log.gd")
+const Words = preload("res://scripts/ai/words.gd")
+const Painter = preload("res://scripts/ai/painter.gd")
+const Shaper = preload("res://scripts/ai/shaper.gd")
+const FakeWords = preload("res://scripts/ai/fake_words.gd")
+const FakePainter = preload("res://scripts/ai/fake_painter.gd")
+const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
+## The most jobs waiting their turn (golden rule 1: the queue always empties). The yard asks for at most
+## three layouts, four pictures and two shapes at once; past this an ask is refused at once (FULL).
+const MAX_WAITING := 8
+const FULL := "too many jobs waiting"
+
+var words: Words
+var painter: Painter
+var shaper: Shaper
+## Which model has the card ("" none yet).
+var card := ""
+var _busy := false
+## How many jobs are waiting their turn now.
+var _waiting := 0
+## Bumped by stop(): a job waiting its turn from before is dropped.
+var _stops := 0
+
+
+func _init() -> void:
+	name = "Makers"
+	use(FakeWords.new(), FakePainter.new(), FakeShaper.new())
+
+
+## Puts these makers in (tests, and the real models later), freeing the ones before.
+func use(new_words: Words, new_painter: Painter, new_shaper: Shaper) -> void:
+	for old: Node in [words, painter, shaper]:
+		if old != null:
+			old.queue_free()
+	words = new_words
+	painter = new_painter
+	shaper = new_shaper
+	for maker: Node in [words, painter, shaper]:
+		add_child(maker)
+	card = ""
+
+
+## Whether a job is on the card now.
+func busy() -> bool:
+	return _busy
+
+
+## A question for the words model; what: a name for the log. The reply's JSON is read into data
+## (a reply that isn't JSON is not ok).
+func ask(what: String, messages: Array, schema: Dictionary) -> Dictionary:
+	var refused: String = await _turn("words", what)
+	if refused != "":
+		return {"ok": false, "text": "", "data": null, "error": refused, "ms": 0}
+	RunLog.write("ai_ask", {"card": "words", "maker": words.describe(), "what": what, "messages": messages, "schema": schema.get("title", "")})
+	var reply := await words.ask_json(messages, schema)
+	reply["data"] = null
+	if reply["ok"]:
+		var parsed: Variant = JSON.parse_string(str(reply["text"]))
+		if parsed == null:
+			reply["ok"] = false
+			reply["error"] = "The reply wasn't JSON."
+		reply["data"] = parsed
+	RunLog.write("ai_answer", {"card": "words", "what": what, "ok": reply["ok"], "text": reply["text"], "error": reply["error"], "ms": reply["ms"]})
+	_done("words", what, reply["ok"])
+	return reply
+
+
+## A picture painted to out_path; ask as painter.gd's.
+func paint(what: String, ask_for: Dictionary, out_path: String) -> Dictionary:
+	var refused: String = await _turn("painter", what)
+	if refused != "":
+		return {"ok": false, "path": "", "error": refused, "ms": 0}
+	RunLog.write("ai_ask", {"card": "painter", "maker": painter.describe(), "what": what, "ask": ask_for, "out": out_path})
+	var made := await painter.paint(ask_for, out_path)
+	RunLog.write("ai_answer", {"card": "painter", "what": what, "ok": made["ok"], "path": made["path"], "error": made["error"], "ms": made["ms"]})
+	_done("painter", what, made["ok"])
+	return made
+
+
+## A model made from a picture to out_path; stage Shaper.ROUGH or Shaper.WHOLE (each its own model on the card).
+func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
+	var refused: String = await _turn(stage, stage + " shape")
+	if refused != "":
+		return {"ok": false, "path": "", "error": refused, "ms": 0}
+	RunLog.write("ai_ask", {"card": stage, "maker": shaper.describe(), "what": stage + " shape", "picture": picture_path, "out": out_path})
+	var made := await shaper.shape(stage, picture_path, out_path)
+	RunLog.write("ai_answer", {"card": stage, "what": stage + " shape", "ok": made["ok"], "path": made["path"], "error": made["error"], "ms": made["ms"]})
+	_done(stage, stage + " shape", made["ok"])
+	return made
+
+
+## Stops the job on the card and drops every one waiting (leaving the yard, say).
+func stop() -> void:
+	_stops += 1
+	for maker: Node in [words, painter, shaper]:
+		maker.call("stop")
+	RunLog.write("ai_stop", {"card": card})
+
+
+## Waits for the card to be free, then takes it for this model, letting the one before go. "" once it
+## has the card; FULL if too many are waiting already, Words.STOPPED if stopped meanwhile.
+func _turn(which: String, what: String) -> String:
+	var was := _stops
+	if _busy and _waiting >= MAX_WAITING:
+		RunLog.write("ai_full", {"card": which, "what": what, "waiting": _waiting})
+		return FULL
+	_waiting += 1
+	while _busy and _stops == was:
+		await card_freed
+	_waiting -= 1
+	if _stops != was:
+		return Words.STOPPED
+	_busy = true
+	if card != which:
+		var before := card
+		if card != "":
+			_maker_for(card).call("unload")
+		card = which
+		RunLog.write("ai_card", {"from": before, "to": which})
+	started.emit(which, what)
+	return ""
+
+
+func _done(which: String, what: String, ok: bool) -> void:
+	_busy = false
+	finished.emit(which, what, ok)
+	card_freed.emit()
+
+
+func _maker_for(which: String) -> Node:
+	match which:
+		"words":
+			return words
+		"painter":
+			return painter
+	return shaper
