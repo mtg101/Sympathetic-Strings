@@ -1,8 +1,9 @@
 extends Node
 ## The makers (Game's child: Game.makers): the words model, the painter and the shaper, and the
 ## graphics card they share. One heavy job at a time (concept: "Why it's shaped this way"): a job
-## waits its turn, and when the card changes hands the model that had it is let go first, so the
-## next one loads (the switch the plan measures). Everything asked and answered goes in the run log.
+## waits its turn. The words model, the painter and the rough shaper are kept on the card together
+## once loaded (the jump timing: the jump fits in 60 s only with them kept, llm-tuning.md); the whole
+## shaper needs the card to itself, so it lets them go, and they load again after it. Everything asked and answered goes in the run log.
 ## The fakes for now (fake_words.gd, fake_painter.gd, fake_shaper.gd); the real models come in after
 ## the jump timing, behind the same calls.
 ##
@@ -28,6 +29,8 @@ const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
 ## three layouts, four pictures and two shapes at once; past this an ask is refused at once (FULL).
 const MAX_WAITING := 8
 const FULL := "too many jobs waiting"
+## The models kept on the card together; any other one has it to itself.
+const KEPT := ["words", "painter", Shaper.ROUGH]
 
 var words: Words
 var painter: Painter
@@ -132,8 +135,9 @@ func _turn(which: String, what: String) -> String:
 	_busy = true
 	if card != which:
 		var before := card
-		if card != "":
-			_maker_for(card).call("unload")
+		if not (which in KEPT and before in KEPT):  # (the kept ones share; anything else has the card alone)
+			for maker: Node in [words, painter, shaper]:
+				maker.call("unload")
 		card = which
 		RunLog.write("ai_card", {"from": before, "to": which})
 	started.emit(which, what)
@@ -145,11 +149,3 @@ func _done(which: String, what: String, ok: bool) -> void:
 	finished.emit(which, what, ok)
 	card_freed.emit()
 
-
-func _maker_for(which: String) -> Node:
-	match which:
-		"words":
-			return words
-		"painter":
-			return painter
-	return shaper

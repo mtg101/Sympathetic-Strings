@@ -33,10 +33,10 @@ func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	var stopped := func() -> bool: return _stops != was
 	asked.append({"stage": stage, "picture": picture_path})
 	if loaded != stage:
-		if not await FakeTime.pause(self, FakeTime.GUESSED["load"], stopped):
+		if not await FakeTime.pause(self, FakeTime.TIMES["load_" + stage], stopped):
 			return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = stage
-	if not await FakeTime.pause(self, FakeTime.GUESSED[stage], stopped):
+	if not await FakeTime.pause(self, FakeTime.TIMES[stage], stopped):
 		return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 	var model := make(stage, picture_path)
 	var written := write_glb(model, out_path)

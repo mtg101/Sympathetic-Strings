@@ -53,7 +53,7 @@ func test_scripted_replies_come_first_and_one_that_isnt_json_is_not_ok() -> void
 	assert_bool((await makers.ask("test", [], SCHEMA))["ok"]).is_true()
 
 
-func test_one_job_on_the_card_at_a_time_and_the_model_before_let_go() -> void:
+func test_one_job_on_the_card_at_a_time_and_the_kept_models_kept_together() -> void:
 	var order: Array = []
 	makers.started.connect(func(card: String, _what: String) -> void: order.append("start " + card))
 	makers.finished.connect(func(card: String, _what: String, _ok: bool) -> void: order.append("end " + card))
@@ -65,8 +65,22 @@ func test_one_job_on_the_card_at_a_time_and_the_model_before_let_go() -> void:
 	await await_millis(200)
 	assert_array(order).is_equal(["start words", "end words", "start painter", "end painter"])
 	assert_str(makers.card).is_equal("painter")
-	assert_bool((makers.words as FakeWords).loaded).is_false()  # (let go when the painter took the card)
+	assert_bool((makers.words as FakeWords).loaded).is_true()  # (kept beside the painter: the jump timing)
 	assert_bool((makers.painter as FakePainter).loaded).is_true()
+
+
+func test_the_whole_shaper_has_the_card_to_itself() -> void:
+	var picture := FOLDER + "ship.png"
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	FakePainter.draw("a ship", 1, "").save_png(picture)
+	await makers.ask("test", [], SCHEMA)
+	await makers.paint("picture", {"prompt": "a ship"}, FOLDER + "p.png")
+	await makers.shape(Shaper.WHOLE, picture, FOLDER + "whole.glb")
+	assert_bool((makers.words as FakeWords).loaded).is_false()
+	assert_bool((makers.painter as FakePainter).loaded).is_false()
+	await makers.ask("test", [], SCHEMA)
+	assert_bool((makers.words as FakeWords).loaded).is_true()  # (loaded again after it)
+	assert_str((makers.shaper as FakeShaper).loaded).is_equal("")
 
 
 func test_the_shapers_two_stages_are_two_models_on_the_card() -> void:

@@ -41,10 +41,10 @@ func ask_json(messages: Array, schema: Dictionary) -> Dictionary:
 	var title := str(schema.get("title", ""))
 	asked.append({"title": title, "messages": messages.duplicate(true)})
 	if not loaded:
-		if not await FakeTime.pause(self, FakeTime.GUESSED["load"], stopped):
+		if not await FakeTime.pause(self, FakeTime.TIMES["load_words"], stopped):
 			return {"ok": false, "text": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = true
-	if not await FakeTime.pause(self, FakeTime.GUESSED["words"], stopped):
+	if not await FakeTime.pause(self, FakeTime.TIMES["words"], stopped):
 		return {"ok": false, "text": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 	var text := ""
 	if not scripted.is_empty():

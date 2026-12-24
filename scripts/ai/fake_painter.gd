@@ -32,10 +32,10 @@ func paint(ask: Dictionary, out_path: String) -> Dictionary:
 	var stopped := func() -> bool: return _stops != was
 	asked.append(ask.duplicate(true))
 	if not loaded:
-		if not await FakeTime.pause(self, FakeTime.GUESSED["load"], stopped):
+		if not await FakeTime.pause(self, FakeTime.TIMES["load_painter"], stopped):
 			return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = true
-	if not await FakeTime.pause(self, FakeTime.GUESSED["painter"], stopped):
+	if not await FakeTime.pause(self, FakeTime.TIMES["painter"], stopped):
 		return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 	var picture := draw(str(ask.get("prompt", "")), int(ask.get("seed", 0)), str(ask.get("reference", "")))
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())

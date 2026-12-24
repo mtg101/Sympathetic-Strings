@@ -1,17 +1,20 @@
 extends RefCounted
 ## How the fake makers take their time (fake_words.gd, fake_painter.gd, fake_shaper.gd): a model's
 ## load onto the card when it isn't there, then the making, each as long as a real model takes, so
-## waiting can be felt and tested before any real model. Times are guesses until the jump timing
-## measures them (plan.md); tests set scale to 0 (one frame each).
+## waiting can be felt and tested before any real model. Times from the jump timing (llm-tuning.md);
+## tests set scale to 0 (one frame each).
 
-## Seconds, from WAISAD's timings on a 12 GB card (concept: "Hiding the work"): put the jump timing's
-## measured numbers here when they come.
-const GUESSED := {
-	"words": 3.0,  # reading the player's words into numbers, on qwen3.5:9b
-	"painter": 5.0,  # one picture on FLUX.2 Klein
-	"rough": 6.0,  # a rough shape on TripoSR
-	"whole": 70.0,  # a whole model on TRELLIS.2 (40 to 100 s)
-	"load": 25.0,  # a model onto the card (20 to 30 s in WAISAD)
+## Seconds, measured by the jump timing (24 Dec 2026, llm-tuning.md, an RTX 3080 Ti, 12 GB): each model's
+## making once loaded, and its load onto the card.
+const TIMES := {
+	"words": 3.0,  # one answer on qwen3.5:9b (22 s for a system's five layers and its picture prompts)
+	"painter": 1.3,  # one picture on FLUX.2 Klein, loaded
+	"rough": 1.0,  # a rough shape on TripoSR (0.7 to 2.0 s)
+	"whole": 30.0,  # a whole model on TRELLIS.2: 45 s with its load, from cold; the split 30 + 15 is a guess
+	"load_words": 16.0,  # the 9B onto the card (12 to 20 s)
+	"load_painter": 21.0,  # Klein (15 to 27 s)
+	"load_rough": 30.0,  # TripoSR (21 to 42 s)
+	"load_whole": 15.0,  # TRELLIS.2 (its load not timed alone)
 }
 
 ## Every fake's times multiplied by this: 0 in tests (a frame each), 1 in the game.
