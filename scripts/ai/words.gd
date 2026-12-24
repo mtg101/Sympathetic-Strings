@@ -20,6 +20,11 @@ func unload() -> void:
 	pass
 
 
+## What this maker is loading or starting right now, for the loading badge ("" nothing).
+func loading() -> String:
+	return ""
+
+
 ## A short name for logs ("fake words", "ollama qwen3.5:9b").
 func describe() -> String:
 	return "none"

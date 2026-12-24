@@ -30,7 +30,7 @@ BACKGROUNDS = ["bright green", "bright blue", "magenta", "bright yellow", "orang
 BACKGROUND_ASK = ("A player has described their spaceship. It will be painted on a flat background of one bright colour, which is then cut away, "
                   "so the background must be a colour that's nowhere on the ship, not even in its lights or glow. Pick that colour from the list: %s.\n"
                   "The player's own words: %s")
-CODE_FRAME = ("A spaceship, the whole of it on its own with nothing cut off, seen from its front three-quarters at eye level, in soft even light, "
+CODE_FRAME = ("A spaceship hovering in mid-air, the whole of it on its own with nothing cut off, seen from its front three-quarters at eye level, in soft even light, "
               "on a flat %s background: no shadow, no text, no stars. %s")
 SHIPS = [
     ("cube", "The Hive: a vast black cube, every face covered in pipes, grilles and machinery, glowing green from deep inside."),

@@ -45,6 +45,7 @@ func test_four_pictures_are_painted_from_the_words_alone_the_first_picked() -> v
 		assert_object(pictures.tiles[i].icon).is_not_null()
 	assert_int(pictures.chosen).is_equal(0)
 	assert_bool(pictures.tiles[0].button_pressed).is_true()
+	assert_str(yard.strip.status.text).contains("Click the picture closest to your ship")  # (not left at "Painting picture 4 of 4")
 
 
 func test_picking_a_picture() -> void:

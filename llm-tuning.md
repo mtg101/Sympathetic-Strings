@@ -46,6 +46,27 @@ The same five ships and seeds with `tools/shape_try.py --frame code`: the painte
 
 **Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
 
+## 2026-12-24: The pictures' frame, so a ship's for space (two rounds)
+
+Russell's whaler ("An old whaling ship, refitted for the stars…") came out a sea-going trawler on the water, though the frame began "A spaceship". `tools/frame_try.py` painted five ships on the yard's seeds 1 to 4 (the whaler; a galleon and a submarine "refitted" for space; the cube and the sphere, to catch a frame adding what wasn't written), each background fixed; sheets by `tools/frame_sheet.py` in `reports/frame_try/space-1` and `space-2`. 2.5 to 3 s a picture.
+
+| Frame's start | Off the water | Whaler a spacecraft | Adds what wasn't written |
+|---|---|---|---|
+| "A spaceship," (before) | no: all sit on a surface | no | no |
+| "A spaceship that flies in outer space, hovering in mid-air," | yes | a little | a stray starship on the cube, 3 of 4 |
+| "A science-fiction spacecraft, built to fly between the stars and hovering in mid-air," | yes | mostly | a stray starship on the cube, 4 of 4 |
+| "A spaceship hovering in mid-air," | yes | no: a trawler in the air | no |
+| "A starship of the far future hovering in mid-air," | yes | mostly | a stray starship on the cube, 1 or 2 of 4 |
+| "A spaceship, hovering in mid-air: one ship alone, whatever it looks like made for flying through space in the far future," | yes | a little | starships on the cube 4 of 4, wings on the sphere |
+
+The galleon and submarine stay a galleon and a submarine in every frame, floating: what the player wrote. Words about space and the future pull Klein towards a stock starship, which it then adds beside an unusual shape. Stopped after two rounds for Russell's choice: **"A spaceship hovering in mid-air"** (24 Dec, "for now: we can tune these things later"), every ship off the water and nothing added.
+
+## 2026-12-24: The 9B and Klein in the game, first live test
+
+`tests/live/test_live_makers.gd` (`run_tests.py --llm`), through the game's own makers (`ollama_words.gd`, `comfy_painter.gd`): the 9B picked bright blue, not green, for the black cube that glows green; Klein painted the cube from the yard's frame, 42 s for the first picture with ComfyUI starting and Klein loading (the yard starts ComfyUI as it opens, so in play most of that's spent while the player writes). Both pass.
+
+**Spilling into ordinary memory** (Russell, painting in the yard): with the 9B loaded (5.3 GB on the card) and ComfyUI keeping Klein and its encoder loaded beside it, the card was full (11.6 of 12.3 GB, ComfyUI 0.3 GB free) and 1.3 GB had spilled into ordinary memory (Windows' shared GPU memory), which slows everything on the card. Starting ComfyUI with `--disable-smart-memory` (Klein leaving the card after each picture) wasn't enough: restarted, the 9B's server still held 6.3 GB (0.9 GB of it spilled), ComfyUI 3.4 GB, and the first picture was still painting minutes after it started. The two don't fit together beside Godot and the desktop, so the 9B now lets the card go whenever the painter takes it (`makers.gd`'s `KEPT`: the painter and the rough shaper only); the background question took 7.4 s with the 9B loading. Measured in the game when Russell next plays.
+
 ## 2026-12-24: Themes on ACE-Step 1.5, told apart and split
 
 `tools/theme_try.py` made five 45-second themes on ACE-Step 1.5 turbo (ComfyUI's template: 8 steps, the 0.6B and 1.7B text encoders, instrumental), from five stars and moods worded by hand (red dwarf, mournful; blue giant, triumphant; yellow star, hopeful; pulsar, tense; white dwarf, eerie). 45 s for the first with its load, then 19 to 20 s each. Each was split into low, middle and high parts by filters (200 Hz and 2 kHz) and by Demucs stems (htdemucs: bass, the rest, drums; 1.1 s a theme on the card). Records and the sounds in `reports/theme_try/night-1/`.

@@ -53,7 +53,7 @@ func test_scripted_replies_come_first_and_one_that_isnt_json_is_not_ok() -> void
 	assert_bool((await makers.ask("test", [], SCHEMA))["ok"]).is_true()
 
 
-func test_one_job_on_the_card_at_a_time_and_the_kept_models_kept_together() -> void:
+func test_one_job_on_the_card_at_a_time_and_the_words_model_lets_the_painter_have_it() -> void:
 	var order: Array = []
 	makers.started.connect(func(card: String, _what: String) -> void: order.append("start " + card))
 	makers.finished.connect(func(card: String, _what: String, _ok: bool) -> void: order.append("end " + card))
@@ -65,8 +65,18 @@ func test_one_job_on_the_card_at_a_time_and_the_kept_models_kept_together() -> v
 	await await_millis(200)
 	assert_array(order).is_equal(["start words", "end words", "start painter", "end painter"])
 	assert_str(makers.card).is_equal("painter")
-	assert_bool((makers.words as FakeWords).loaded).is_true()  # (kept beside the painter: the jump timing)
+	assert_bool((makers.words as FakeWords).loaded).is_false()  # (beside the painter, they spilled off the card)
 	assert_bool((makers.painter as FakePainter).loaded).is_true()
+
+
+func test_the_painter_and_the_rough_shaper_kept_together() -> void:
+	var picture := FOLDER + "ship.png"
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	FakePainter.draw("a ship", 1, "").save_png(picture)
+	await makers.paint("picture", {"prompt": "a ship"}, FOLDER + "p.png")
+	await makers.shape(Shaper.ROUGH, picture, FOLDER + "rough.glb")
+	assert_bool((makers.painter as FakePainter).loaded).is_true()
+	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.ROUGH)
 
 
 func test_the_whole_shaper_has_the_card_to_itself() -> void:
@@ -171,3 +181,35 @@ static func _empty(folder: String) -> void:
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
+
+
+func test_the_loading_badge_shows_while_a_model_loads_on_every_screen() -> void:
+	var badge: Node = Game.find_child("LoadingBadge", false, false)
+	assert_object(badge).is_not_null()
+	Game.makers.painter.unload()
+	FakeTime.overrides = {"load_painter": 0.4}
+	var painting := func() -> void: await Game.makers.paint("picture", {"prompt": "a ship"}, FOLDER + "loading.png")
+	painting.call()
+	await await_millis(100)
+	badge.refresh()
+	assert_bool(badge.box.visible).is_true()
+	assert_str(badge.said.text).is_equal("Loading the painter…")
+	await get_tree().process_frame
+	assert_int(badge.said.get_line_count()).is_equal(1)  # (across, not a word a line)
+	assert_float(badge.box.size.x).is_greater(badge.box.size.y * 3.0)
+	await await_millis(600)
+	badge.refresh()
+	assert_bool(badge.box.visible).is_false()  # (loaded, or painting: nothing loading)
+	FakeTime.overrides = {}
+
+
+func test_a_painter_with_a_slow_first_job_is_warmed_up_on_a_tiny_picture() -> void:
+	await makers.warm_up()
+	assert_array((makers.painter as FakePainter).asked).is_empty()  # (the fake has no slow first job)
+	makers.painter.wants_warm_up = true
+	await makers.warm_up()
+	var asks: Array = (makers.painter as FakePainter).asked
+	assert_int(asks.size()).is_equal(1)
+	assert_bool(asks[0]["warm_up"]).is_true()
+	var warmed := RunLog.read_all().filter(func(line: Dictionary) -> bool: return line["event"] == "ai_ask" and line.get("what", "") == "warm-up")
+	assert_bool(warmed.is_empty()).is_false()

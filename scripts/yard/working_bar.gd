@@ -50,6 +50,8 @@ func _exit_tree() -> void:
 
 ## A job's name in the player's words.
 static func words_for(what: String) -> String:
+	if what == "warm-up":
+		return "Warming up the painter"
 	if what == PicturePrompt.TITLE:
 		return "Reading your words"
 	if what == Shaper.ROUGH + " shape":
@@ -82,4 +84,7 @@ func _on_finished(_card: String, _what: String, _ok: bool) -> void:
 func _process(_delta: float) -> void:
 	if doing == "":
 		return  # (never a count with nothing behind it)
-	said.text = "%s…  %d s" % [words_for(doing), int((Time.get_ticks_msec() - _since) / 1000.0)]
+	var doing_now := words_for(doing)
+	if doing.begins_with("picture ") and Game.makers.painter.has_method("is_starting") and Game.makers.painter.call("is_starting"):
+		doing_now = "Starting the painter (the first time only), then " + doing_now.to_lower()
+	said.text = "%s…  %d s" % [doing_now, int((Time.get_ticks_msec() - _since) / 1000.0)]

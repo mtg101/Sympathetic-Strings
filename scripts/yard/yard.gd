@@ -75,6 +75,8 @@ func _ready() -> void:
 	_build_ui()
 	strip.pictures.clear_folder()  # (a new ship: nothing painted yet)
 	fill(EXAMPLE)
+	if Game.makers.painter.has_method("get_ready"):
+		Game.makers.painter.call("get_ready")  # (started from the title screen already; this catches one that failed or was stopped)
 
 
 func _exit_tree() -> void:

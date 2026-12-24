@@ -29,8 +29,10 @@ const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
 ## one question, four pictures and two shapes at once; past this an ask is refused at once (FULL).
 const MAX_WAITING := 8
 const FULL := "too many jobs waiting"
-## The models kept on the card together; any other one has it to itself.
-const KEPT := ["words", "painter", Shaper.ROUGH]
+## The models kept on the card together; any other one has it to itself. Not the words model beside the
+## painter: in the game (24 Dec), the 9B (6.3 GB with its context) and Klein didn't fit beside Godot and
+## the desktop, and spilled into ordinary memory, a picture taking minutes.
+const KEPT := ["painter", Shaper.ROUGH]
 
 var words: Words
 var painter: Painter
@@ -65,6 +67,24 @@ func use(new_words: Words, new_painter: Painter, new_shaper: Shaper) -> void:
 ## Whether a job is on the card now.
 func busy() -> bool:
 	return _busy
+
+
+## The painter's slow first job done now, on a tiny throwaway picture, if it has one (the real one: its
+## models read off the disk), so the player's first picture isn't slow. Called as the game starts; a
+## job, so a picture asked for meanwhile waits its turn behind it.
+func warm_up() -> void:
+	if painter.wants_warm_up:
+		await paint("warm-up", {"prompt": "A spaceship.", "seed": 1, "reference": "", "warm_up": true}, "user://warm_up.png")
+
+
+## What's loading or starting now, each maker's own word ("Starting the painter"), for the loading badge.
+func loading() -> Array[String]:
+	var now: Array[String] = []
+	for maker: Node in [words, painter, shaper]:
+		var said: String = maker.call("loading")
+		if said != "":
+			now.append(said)
+	return now
 
 
 ## A question for the words model; what: a name for the log. The reply's JSON is read into data

@@ -13,10 +13,15 @@ const SIZE := 256
 var asked: Array = []
 var loaded := false
 var _stops := 0
+var _loading := false
 
 
 func describe() -> String:
 	return "fake painter"
+
+
+func loading() -> String:
+	return "Loading the painter" if _loading else ""
 
 
 func unload() -> void:
@@ -33,7 +38,10 @@ func paint(ask: Dictionary, out_path: String) -> Dictionary:
 	var stopped := func() -> bool: return _stops != was
 	asked.append(ask.duplicate(true))
 	if not loaded:
-		if not await FakeTime.pause(self, "load_painter", stopped):
+		_loading = true
+		var got := await FakeTime.pause(self, "load_painter", stopped)
+		_loading = false
+		if not got:
 			return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = true
 	if not await FakeTime.pause(self, "painter", stopped):

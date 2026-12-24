@@ -193,7 +193,7 @@ func _paint_all(this_set: int) -> void:
 		if this_set != _set or not is_inside_tree():
 			return
 		_painted(i, made, this_set)
-	if chosen < 0:
+	if _states.all(func(state: String) -> bool: return state == "done"):  # (a failure keeps its own message)
 		says.emit("Click the picture closest to your ship (the first is picked for you), then Next: shape to make it 3D. Not quite right? Say what to change and Ask.")
 
 

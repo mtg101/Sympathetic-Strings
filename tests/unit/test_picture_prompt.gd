@@ -42,7 +42,7 @@ func after_test() -> void:
 func test_the_prompt_keeps_the_players_words_as_written() -> void:
 	var said := PicturePrompt.prompt("  The Hive: a vast black cube, glowing green.  ", "Pipes and grilles.", "magenta")
 	assert_str(said).contains("The Hive: a vast black cube, glowing green.").contains("It looks like this: Pipes and grilles.")
-	assert_str(said).contains("flat magenta background").contains("eye level")
+	assert_str(said).contains("flat magenta background").contains("eye level").contains("hovering in mid-air")  # (never on the water: the frame's rounds)
 
 
 func test_the_background_is_one_of_codes_colours() -> void:

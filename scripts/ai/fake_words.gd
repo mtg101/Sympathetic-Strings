@@ -20,10 +20,15 @@ static var answers := {}
 var asked: Array = []
 var loaded := false
 var _stops := 0
+var _loading := false
 
 
 func describe() -> String:
 	return "fake words"
+
+
+func loading() -> String:
+	return "Loading the words model" if _loading else ""
 
 
 func unload() -> void:
@@ -41,7 +46,10 @@ func ask_json(messages: Array, schema: Dictionary) -> Dictionary:
 	var title := str(schema.get("title", ""))
 	asked.append({"title": title, "messages": messages.duplicate(true)})
 	if not loaded:
-		if not await FakeTime.pause(self, "load_words", stopped):
+		_loading = true
+		var got := await FakeTime.pause(self, "load_words", stopped)
+		_loading = false
+		if not got:
 			return {"ok": false, "text": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = true
 	if not await FakeTime.pause(self, "words", stopped):

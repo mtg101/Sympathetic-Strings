@@ -16,6 +16,11 @@ func stop() -> void:
 	pass
 
 
+## What this maker is loading or starting right now, for the loading badge ("" nothing).
+func loading() -> String:
+	return ""
+
+
 ## Lets the card go, for another model (Makers calls it when the card changes hands).
 func unload() -> void:
 	pass

@@ -13,10 +13,15 @@ var asked: Array = []
 ## Which stage's model is on the card ("" none): each stage is its own model.
 var loaded := ""
 var _stops := 0
+var _loading := false
 
 
 func describe() -> String:
 	return "fake shaper"
+
+
+func loading() -> String:
+	return "Loading the shaper" if _loading else ""
 
 
 func unload() -> void:
@@ -33,7 +38,10 @@ func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	var stopped := func() -> bool: return _stops != was
 	asked.append({"stage": stage, "picture": picture_path})
 	if loaded != stage:
-		if not await FakeTime.pause(self, "load_" + stage, stopped):
+		_loading = true
+		var got := await FakeTime.pause(self, "load_" + stage, stopped)
+		_loading = false
+		if not got:
 			return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 		loaded = stage
 	if not await FakeTime.pause(self, stage, stopped):
