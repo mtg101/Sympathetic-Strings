@@ -11,7 +11,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 ## The ship
 
 - The ship sheet's reading: one question, the player's text in, the sheet's fields out; the player corrects it (the yard has the fields typed by hand for now). Checked against rule 4 (nothing the player wrote is lost or contradicted).
-- Resonances replace the features (concept, 24 Dec). Built: the yard's one keynote, the Ship panel in space, and the save upgrade that keeps every older feature (the first as the keynote, the rest as written). Still to do: earning them. The three offers are made before the system's last part comes back (their ingredients are known from the start of its situation), so picking one never waits (rule 2). Earned resonances come with situations, when a system can first be put right. Does the 9B give costs that matter in a situation, or only flavour? And what does code roll for a resonance's three offers, so the AI never makes one from nothing?
+- Resonances replace the features (concept, 24 Dec). Built: the yard's one keynote, the Ship panel in space, and the save upgrade that keeps every older feature (the first as the keynote, the rest as written). Still to do: earning them. The three offers are made before the system's last part comes back (their ingredients are known from the start of its situation), so picking one never waits (rule 2). Earned resonances come with situations, when a system can first be put right. Does the 9B give costs that matter in a situation, or only flavour? And what does code roll for a resonance's three offers, so the AI never makes one from nothing? Six earned at most, on top of the keynote (built that way). A resonance retold as it grows or sours is a new line kept beside the words it was earned with, never a rewrite: the save holds both, with a test. Code rolls when and which way (at most once per resonance per system); the AI only words it.
 - The words field (`words_field.gd`) cuts what's put in it to its limit and turns line breaks into spaces. Nothing saved goes through it yet; a refit or edit screen that reloads a saved ship into it must never cut or flatten text saved before the limits (rule 4): show it whole and let only the player shorten it, with a test.
 - Later: a ship that can refuse or obey grudgingly, to be negotiated with (the concept's "When it disagrees").
 - The yard (four pictures, one picked, made 3D) comes over from WAISAD's picture-to-3D pipeline; the generic ship stands in until then.
@@ -42,6 +42,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 - The hum: built (made by code, generic till a ship has its own). Still to do: each ship's own hum, the AI turning the sheet's Hum words into its numbers (pitch, overtones, detune, drift, breath, air, warmth); straining near a wormhole and stuttering when damaged.
 
 - One theme per system from the star and a mood; the next system's theme settled before the jump, so it can leak through near the wormhole.
+- The ship's own theme inside each system's music: tried when the music comes in, if ACE-Step can be asked for it; dropped if not (wanted, not essential).
 - Splitting into parts and bringing them back: frequency bands and Demucs stems tried side by side when the music comes in; the one that wins is kept (if stems, Demucs is budgeted into the jump).
 - The console's strings light up as parts return, so nobody has to rely on hearing.
 
@@ -53,7 +54,6 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 ## The captain's log
 
 - One entry per jump in the ship's voice, a picture and the theme with each; the voyage published as a page.
-- Later: the page carries the ship.
 
 ## Risks
 

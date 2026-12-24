@@ -20,8 +20,5 @@ What's left to build for [Sympathetic Strings](concept.md).
 
 Not for now; each says what will answer it.
 
-- **Resonances: is six the right limit (and does the keynote count among the six? The code allows six besides it for now), and can the AI retell one as the journey goes on** (a resonance that grows or sours) without breaking rule 4? When situations are played and the first resonances are earned.
 - **A longer mystery** (the themes as fragments of a larger piece that something is putting out of tune)? Parked (23 Dec 2026) until the linked systems have been played in text: whether one voyage is fun on its own decides whether a mystery is needed to carry it.
-- **Can the ship's own theme be heard inside each system's music?** When the music comes into the game and shows what ACE-Step can be asked for.
 - **Does changing models between stages** (20 to 30 s to load, in WAISAD) fit inside a jump and an approach? Measured when the first jump is built.
-- **When a friend's ship visits,** how is its text kept safe to show and to feed to the AI? Only when the page carries the ship.

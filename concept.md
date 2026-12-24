@@ -71,7 +71,8 @@ The player writes it in plain text, and that text is always kept as the original
 - **One earned per system put right,** never at the AI's say. Code rolls three sets of ingredients from that system (its star, what was broken, a rare object, a fragment of its theme) and the AI words each as a resonance; the player picks one. Made while the player's still in the system, before its last part comes back, so the pick never waits and the jump's 60 seconds aren't touched (rule 2).
 - **Each is double-edged,** an upside and a cost, as the features were: the cost is what gives situations something to bite on.
 - **Read the way situations are read:** when the player says what they try, the AI judges how well it fits, resonances included (good, fair or poor), and code rolls the outcome. The AI never decides what a resonance does by itself.
-- **Six earned at most,** besides the keynote (for now: whether the keynote counts among the six is an open question). Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
+- **Six earned at most, on top of the keynote** (Russell, 24 Dec 2026: the keynote is the ship's own, not earned). Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
+- **They can grow or sour** (Russell, 24 Dec 2026): the AI may retell one as the journey goes on, but only as a new line added beside it; the words it was earned with, and the keynote, are never changed (rule 4). Code decides when one is retold and which way it goes, from what happened (a poor outcome sours it), at most once per resonance per system; the AI only words it. A retelling isn't a new resonance, so it doesn't count toward the six.
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
@@ -129,6 +130,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 
 **Themes**
 - The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting are tried side by side when the music comes in: frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest).
+- **The ship's own theme inside each system's music,** if ACE-Step can be asked for it (Russell, 24 Dec 2026: wanted, not essential): tried when the music comes into the game, and dropped without fuss if it can't.
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.
 
@@ -143,7 +145,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 - One entry per jump, written by the ship in its own voice, with its own opinion of your decisions.
 - A picture and the system's theme with each entry, so a voyage reads as a short book and plays as an album.
 - Published as a web page the player can share.
-- **Later: the page carries the ship.** A friend loads it, and your ship turns up in their galaxy, already modelled and with its memories.
+- **Later: the page carries the ship.** A friend loads it, and your ship turns up in their galaxy, already modelled and with its memories. Just an idea for later, not planned (Russell, 24 Dec 2026); when it comes, someone else's words would be shown and fed to the AI, so how they're kept safe is decided then.
 
 ## Hiding the work
 
