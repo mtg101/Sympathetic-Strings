@@ -60,6 +60,7 @@ static func _dressed(mesh: MeshInstance3D, wearing: String) -> StandardMaterial3
 	if own is BaseMaterial3D:
 		made.albedo_texture = (own as BaseMaterial3D).albedo_texture
 		made.albedo_color = (own as BaseMaterial3D).albedo_color
+		made.vertex_color_use_as_albedo = (own as BaseMaterial3D).vertex_color_use_as_albedo  # (a rough shape's colours are on its corners)
 	if wearing == "weathered":
 		made.albedo_color = made.albedo_color.darkened(0.3).lerp(Color(0.45, 0.35, 0.25), 0.2)
 		made.roughness = 0.95

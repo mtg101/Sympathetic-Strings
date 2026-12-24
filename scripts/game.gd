@@ -15,7 +15,7 @@ const ShipWorks = preload("res://scripts/ai/ship_works.gd")
 const LoadingBadge = preload("res://scripts/ui/loading_badge.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
-const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
+const TripoSRShaper = preload("res://scripts/ai/triposr_shaper.gd")
 
 const TITLE := "res://scenes/title.tscn"
 const YARD := "res://scenes/yard.tscn"
@@ -58,7 +58,7 @@ func _ready() -> void:
 	makers = Makers.new()
 	add_child(makers)
 	if wants_real_makers():
-		makers.use(OllamaWords.new(), ComfyPainter.new(), FakeShaper.new())  # (the shaper's the stand-in till TripoSR's turn)
+		makers.use(OllamaWords.new(), ComfyPainter.new(), TripoSRShaper.new())  # (the whole shape the rough one kept till TRELLIS.2's turn)
 		makers.call_deferred("warm_up")  # (ComfyUI started and its first slow picture painted from the title screen: done before anyone paints, rule 2)
 	add_child(LoadingBadge.new())  # (a model loading, shown on every screen)
 	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe()})

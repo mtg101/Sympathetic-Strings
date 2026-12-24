@@ -213,3 +213,21 @@ func test_a_painter_with_a_slow_first_job_is_warmed_up_on_a_tiny_picture() -> vo
 	assert_bool(asks[0]["warm_up"]).is_true()
 	var warmed := RunLog.read_all().filter(func(line: Dictionary) -> bool: return line["event"] == "ai_ask" and line.get("what", "") == "warm-up")
 	assert_bool(warmed.is_empty()).is_false()
+
+
+func test_a_shape_with_colours_on_its_corners_and_no_material_wears_them() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]:
+		tool.set_color(Color.ORANGE)
+		tool.add_vertex(corner)
+	var shown := MeshInstance3D.new()
+	shown.mesh = tool.commit()
+	shown.mesh.surface_set_material(0, StandardMaterial3D.new())  # (as Godot gives a file with no materials: plain white)
+	var model := Node3D.new()
+	model.add_child(shown)
+	Shaper._colour_corners(model)
+	var wears := shown.mesh.surface_get_material(0) as StandardMaterial3D
+	assert_object(wears).is_not_null()
+	assert_bool(wears.vertex_color_use_as_albedo).is_true()
+	model.free()

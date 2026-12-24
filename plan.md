@@ -12,9 +12,9 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the ship built in the yard (the second session)
 
-The player's ship made from their words alone (the blocks stage is gone: it turned every ship into a space plane). The whole flow works, words to pictures to shape, the 9B and Klein real, the shapes still stand-ins.
+The player's ship made from their words alone (the blocks stage is gone: it turned every ship into a space plane). The whole flow works, words to pictures to shape, the 9B, Klein and TripoSR real, the whole shape the rough one kept till TRELLIS.2.
 
-1. **The real models in, one at a time:** the 9B and Klein are in and tried by Russell (24 Dec: four pictures in about 15 s once warmed up); next TripoSR's rough shape, then TRELLIS.2's whole one.
+1. **The real models in, one at a time:** the 9B and Klein are in and tried by Russell (24 Dec: four pictures in about 15 s once warmed up); TripoSR's rough shape is in and tried by Russell (24 Dec: made in about a second; the floor shadow and the stand-in's ship replacing it fixed); next TRELLIS.2's whole one.
 2. **Code's animations:** engine glow at the back, a hover, banking, blinking lights.
 3. **The yard made smooth** (Russell, after the real models): fewer, clearer steps through painting, and the description against the sheet explained in the game. *Done when* Russell builds a ship without asking what to do next.
 

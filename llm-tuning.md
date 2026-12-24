@@ -46,6 +46,12 @@ The same five ships and seeds with `tools/shape_try.py --frame code`: the painte
 
 **Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
 
+## 2026-12-24: TripoSR in the game
+
+WAISAD's shape server brought over (`tools/made/shape_server.py`, cut down to shape, rest and ready), on the card at half precision: ready in 18.6 s from cold, then about a second a shape (the whaler 1.0 s, 18,520 faces; the cube 0.8 s; the sphere 0.8 s, all cut out by the background's colour, none needing levelling), 16 MB left on the card resting. Through the game's own `triposr_shaper.gd` in the live test: 40.5 s with the server's start. Its shapes carry their colours on their corners and no material; Godot gives such a file a plain white material, so the game's loader now switches that material to show the corners' colours (the live test caught it).
+
+Klein's shadow (24 Dec, Russell's first try): the frame says "no shadow", but Klein still drew a soft one under the hovering whaler, a deep orange on orange that drifts off the background's colour line as it darkens, so the shadow test missed it: left at up to 0.36 opaque, a faint patch TripoSR made into a solid disc. Measured on the four pictures of that try: cutting at 0.4 would drop 1.5 to 5% of the ships' own pixels, some inside the hull; instead a haze under 0.2 is dropped and any separate patch nowhere half opaque (`FAINTEST`, `SOLID`): the shadow gone, the ships losing 0.2 to 0.6%. The asking may yet do better (Klein drawing no shadow at all): left for the frame's tuning.
+
 ## 2026-12-24: The pictures' frame, so a ship's for space (two rounds)
 
 Russell's whaler ("An old whaling ship, refitted for the stars…") came out a sea-going trawler on the water, though the frame began "A spaceship". `tools/frame_try.py` painted five ships on the yard's seeds 1 to 4 (the whaler; a galleon and a submarine "refitted" for space; the cube and the sphere, to catch a frame adding what wasn't written), each background fixed; sheets by `tools/frame_sheet.py` in `reports/frame_try/space-1` and `space-2`. 2.5 to 3 s a picture.

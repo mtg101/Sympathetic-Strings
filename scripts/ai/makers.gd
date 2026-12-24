@@ -73,6 +73,8 @@ func busy() -> bool:
 ## models read off the disk), so the player's first picture isn't slow. Called as the game starts; a
 ## job, so a picture asked for meanwhile waits its turn behind it.
 func warm_up() -> void:
+	if shaper.has_method("get_ready"):
+		shaper.call("get_ready")  # (the rough shaper's server loading meanwhile, not a job: it rests off the card when another model's turn comes)
 	if painter.wants_warm_up:
 		await paint("warm-up", {"prompt": "A spaceship.", "seed": 1, "reference": "", "warm_up": true}, "user://warm_up.png")
 
