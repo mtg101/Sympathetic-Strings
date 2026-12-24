@@ -76,17 +76,18 @@ The player writes it in plain text, and that text is always kept as the original
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
-**The yard** (Russell, 24 Dec 2026): the player builds the ship's 3D model in stages, each offering a choice and tweaks, and can skip at any stage, keeping what's there (skipping at once launches the default blocks, which the tests use).
-1. **Blocks:** code's kit of hull, wing and engine blocks; the AI reads the description into its numbers (length, span, engines, colours) for three layouts. The player picks one and can tweak it. The reading takes seconds; the blocks themselves are drawn at once.
-2. **Pictures:** the painter makes four from the description and the chosen blocks, one at a time, each shown as it comes. The player picks one, and can ask for a change to it in words (only that one is painted again, one at a time; no limit on how many, Russell, 24 Dec 2026: each is the player's own ask, so nothing builds up).
-3. **Shape:** the picked picture is made a rough 3D shape, then whole from every side behind it. The player picks one of three looks code draws from it (as painted, weathered, clean).
-- **The screen** (Russell, 24 Dec 2026): the name and the player's own words come first (the blocks are read from them), then the stages run in a strip under the ship, with the sheet and keynote open to change throughout. The blocks' tweaks are length, span, how many engines, bulk, and the hull's and trim's colours: the same numbers the AI reads, so a tweak corrects its reading. The sheet stays typed by hand in this first yard; the AI reading the words into it comes after.
-- **Never waiting** (rule 2): while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with the rough shape and the whole one takes its place in the first flight.
+**The yard** (Russell, 24 Dec 2026; made from the words alone, Russell, 24 Dec 2026): the player describes the ship and the yard makes a 3D model of it, textured and moving, from those words. Nothing starts from a kit or a fixed shape, so a cube, a needle or a whale is made as it was written (rule 4). It runs in stages, each offering a choice, and the player can launch at any stage, keeping what's there (launching at once flies the default ship, a plain space plane, which the tests use).
+1. **Words:** the name and the player's own description, the only thing the ship is made from.
+2. **Pictures:** the words model writes the painter's prompt from the description (seen at eye level, on a flat background of one bright colour so the ship cuts out cleanly: WAISAD's lessons), and the painter makes four from it, one at a time, each shown as it comes. Nothing else guides the painting, so nothing can contradict the words. The player picks one, and can ask for a change to it in words (only that one is painted again, one at a time; no limit on how many, Russell, 24 Dec 2026: each is the player's own ask, so nothing builds up).
+3. **Shape:** the picked picture is made a rough 3D shape at once, then whole from every side behind it, with its colours. The player picks one of three looks code draws from it (as painted, weathered, clean).
+- **The screen** (Russell, 24 Dec 2026): the name and the player's own words come first, then the stages run in a strip under the ship, with the sheet and keynote open to change throughout. The sheet stays typed by hand in this first yard; the AI reading the words into it comes after.
+- **Never waiting** (rule 2): until the first picture comes (about 20 s the first time, while the models load) the ship shows as a plain outline; while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with the rough shape and the whole one takes its place in the first flight.
+- **Facts stay with code** (rule 3): how big the made ship is, and where its back is, code measures from the model itself.
 
 **Animation, simple first:**
-- Flashing lights and drones, added by code on top of the model. The player clicks the hull to place them.
+- **By code, on any made model:** engine glow and thrust flicker at the ship's back (found by measuring the mesh, not guessed), a gentle hover bob, banking into turns, blinking lights, a shimmer on the hull; flashing lights and drones the player places by clicking the hull.
 - The wormhole effect: one adjustable effect. The AI sets its colours, shape, rhythm and sound from the player's words.
-- Later: moving parts. The pipeline makes one solid mesh, so a moving part has to be made as its own small model and attached.
+- Later: moving parts (a ring that spins, a dish that turns). The pipeline makes one solid mesh, so this needs a model that makes a mesh in parts or splits one (PartCrafter, Hunyuan3D-Part): a try-out on this card first, measured, not planned round.
 
 **Refits.** What happens on a voyage changes the ship: a scar, a new part, a passenger, often as a resonance that shows. At most one rebuild (a new picture and model) per port.
 
@@ -156,7 +157,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 
 | Stage | What the player sees | What the card does |
 |---|---|---|
-| Yard | Choosing blocks, pictures and a look; filling in the sheet and keynote | Reads the text, then paints, then shapes |
+| Yard | Choosing pictures and a look; filling in the sheet and keynote | Reads the text, then paints, then shapes |
 | Jump | The wormhole, the ship reading its log aloud | Writes the log and the system, then paints and makes rough shapes |
 | Flight | Travel, the ship's remarks (written ahead) | Finishes models; makes the themes behind the new wormholes |
 | Situation | Talking and deciding | The storyteller only |
