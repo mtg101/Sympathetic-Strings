@@ -21,6 +21,18 @@ const STARS := [
 	{"class": "B", "weight": 7, "colour": "bccfff", "radius": 19.0},
 	{"class": "O", "weight": 2, "colour": "a3b8ff", "radius": 22.0},
 ]
+## What each class means, in a line, for the player (a hover on the status panel). Real astronomy,
+## kept by code: the facts of a star are never the AI's to make up.
+const CLASS_NOTES := {
+	"O": "Class O: blue, the hottest and rarest kind; many times the Sun's size, burning out in a few million years.",
+	"B": "Class B: blue-white, very hot and bright, several times the Sun's size.",
+	"A": "Class A: white, hotter and brighter than the Sun and about twice its size, like Sirius or Vega.",
+	"F": "Class F: yellow-white, a little hotter and bigger than the Sun, like Procyon.",
+	"G": "Class G: yellow, like our own Sun; steady, with billions of years ahead of it.",
+	"K": "Class K: orange, a little cooler and smaller than the Sun, and longer-lived.",
+	"M": "Class M: a red dwarf; small, cool and dim, the commonest star there is, living for trillions of years.",
+}
+const CLASS_ORDER := "Stars are sorted by how hot they are, hottest first: O, B, A, F, G, K, M."
 const PLANETS := Vector2i(2, 7)  # how many planets a system can have: the budget
 const WORMHOLES := Vector2i(1, 3)  # how many wormholes lead out
 const BINARY_CHANCE := 0.2
@@ -148,6 +160,16 @@ static func band_for(galaxy: Dictionary, sys: Dictionary) -> Vector3:
 	var tilt := float(sys.get("sky", {}).get("tilt", 0.0))
 	var side := band.cross(Vector3.FORWARD if absf(band.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
 	return band.rotated(side, tilt).normalized()
+
+
+## What a system's stars are, explained: each class's line, then how the classes go.
+static func star_notes(sys: Dictionary) -> String:
+	var lines := [str(CLASS_NOTES.get(str(sys["star"]["class"]), ""))]
+	var companion: Dictionary = sys.get("companion", {})
+	if not companion.is_empty() and str(companion["class"]) != str(sys["star"]["class"]):
+		lines.append("Its companion: " + str(CLASS_NOTES.get(str(companion["class"]), "")))
+	lines.append(CLASS_ORDER)
+	return "\n".join(lines)
 
 
 ## A colour stored as hex ("ffb27a").

@@ -13,11 +13,14 @@ What's left to build for [Sympathetic Strings](concept.md).
 
 **The aim:** a game you can start, save and fly about in, made into the real game from there, never waiting: **each wormhole jump makes the next system within 60 seconds** (Russell, 24 Dec 2026), the time the wormhole and the ship reading its log take. Making things is measured against that budget, not tested at length on its own (the trap WAISAD fell into).
 
-1. **Now: a first look at the basic game** (the title screen, the yard, a system with its maps and the Esc menu; 59 tests pass headless; what was fixed after the first look is in the [devlog](docs/index.md)). Played with F5. GitHub also takes a picture of each screen on every push (`python tools/shots.py` fetches them; [tests.md](tests.md)): good for layout, but drawn with plainer lighting than the game, so the sky's glow is judged in play. *What to check:*
+1. **Now: a first look at the basic game** (the title screen, the yard, a system with its maps and the Esc menu; 76 tests pass headless; what was fixed after the first look is in the [devlog](docs/index.md)). Played with F5. GitHub also takes a picture of each screen on every push (`python tools/shots.py` fetches them; [tests.md](tests.md)): good for layout, but drawn with plainer lighting than the game, so the sky's glow is judged in play. *What to check:*
    - The sky: do the stars and the galaxy's band look like space? The star's glow, the planets' lit and dark sides, the wormhole rings, the names over each place.
    - The view round the ship: how close and far it goes, how fast it turns and zooms (both now options), the pad's sticks and triggers.
    - F5: does the game's window now come to the front (the third try: stay-on-top for a moment)? `to_front` in the newest `logs/run_*.jsonl` says what happened.
    - The title screen's corners at other window sizes; All journeys, now two lines each; delete's two clicks.
+   - The camera's views (Free, Chase, Cinematic, Fly-by, Wide, Shoulder; C or the buttons): which earn their place, and is each one's distance and speed right?
+   - The fonts: do Orbitron's headings and Exo 2's words read well and look like space?
+   - The hum: does the generic hum sound like a ship (low, a slow wobble, louder under thrust)? Is the Ship hum level's range right, and does Quiet in the background mute it when another window's in front and bring it back on a click?
    - The maps, now zoomed, turned and moved (wheel, right-drag, left-drag, and the pad's triggers and right stick): do they feel right, and do crowded names near the star come apart when zoomed? The yard, redone with every field in view.
    - Flying: does a trip of 3 to 18 seconds feel right? Between trips the ship circles the place it's at: is 1.5 units a second right, and does joining the circle look smooth?
    *Stops when* Russell has played it through once and answered this list; anything found after that goes into plan-details.md for when its part is next, not another round here. If F5 still opens behind after this try, it's left (launching from the editor or the taskbar works) and noted.
@@ -28,6 +31,7 @@ What's left to build for [Sympathetic Strings](concept.md).
 
 Not for now; each says what will answer it.
 
+- **Resonances: is six the right limit, and can the AI retell one as the journey goes on** (a resonance that grows or sours) without breaking rule 4? When situations are played and the first resonances are earned.
 - **A longer mystery** (the themes as fragments of a larger piece that something is putting out of tune)? Parked (23 Dec 2026) until the linked systems have been played in text: whether one voyage is fun on its own decides whether a mystery is needed to carry it.
 - **Can the ship's own theme be heard inside each system's music?** When the music comes into the game and shows what ACE-Step can be asked for.
 - **Does changing models between stages** (20 to 30 s to load, in WAISAD) fit inside a jump and an approach? Measured when the first jump is built.

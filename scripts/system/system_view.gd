@@ -18,6 +18,7 @@ const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 const SystemMap = preload("res://scripts/system/system_map.gd")
 const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
+const Settings = preload("res://scripts/settings.gd")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
@@ -31,6 +32,7 @@ var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var trip: Flight
 var status: Label
+var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
 var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
 var toast: Label
 var _bob := 0.0
@@ -46,6 +48,7 @@ func _ready() -> void:
 	game = Game.current
 	system = Game.system()
 	_build_space()
+	Game.hum.use(Game.ShipHum.for_ship(game.get("ship", {})))  # (its own hum once made; the generic one till then)
 	ship = GenericShip.new()
 	add_child(ship)
 	ship.position = parked_at(str(game["where"]["at"]))
@@ -54,6 +57,7 @@ func _ready() -> void:
 	camera = OrbitCamera.new()
 	camera.target = ship
 	add_child(camera)
+	camera.set_view(str(Settings.value("view", "camera")))  # (the view last picked)
 	_build_ui()
 	_say_where()
 	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
@@ -97,6 +101,7 @@ func _process(delta: float) -> void:
 		var facing := ship.global_transform.looking_at(ship.position + trip.heading(), Vector3.UP).basis
 		ship.basis = ship.basis.slerp(facing, clampf(TURN * delta, 0.0, 1.0)).orthonormalized()
 		ship.set_thrust(trip.thrust())
+		Game.hum.thrust = trip.thrust()
 		if arrived:
 			_arrive()
 		elif int(_bob * 4.0) % 2 == 0:
@@ -133,6 +138,7 @@ func _arrive() -> void:
 	trip = null
 	_join_orbit()
 	ship.set_thrust(0.0)
+	Game.hum.thrust = 0.0
 	Game.save()
 	RunLog.write("arrived", {"at": p["id"]})
 	if p["kind"] == "wormhole":
@@ -149,6 +155,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_map(system_map, not system_map.visible)
 	elif event.is_action_pressed("galaxy_map"):
 		_show_map(galaxy_map, not galaxy_map.visible)
+	elif event.is_action_pressed("camera_view"):
+		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
 		if system_map.visible or galaxy_map.visible:
 			_show_map(null, false)
@@ -157,6 +165,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## The camera's view changed (a button, C, or the player taking it back to Free): its button lit, and
+## remembered for next time.
+func _on_view_changed(now: String) -> void:
+	if view_buttons.has(now):
+		view_buttons[now].set_pressed_no_signal(true)
+	if str(Settings.value("view", "camera")) != now:
+		Settings.change("view", "camera", now)
 
 
 ## A short message at the foot of the screen that fades.
@@ -201,6 +218,7 @@ func _say_where() -> void:
 	else:
 		doing = "At %s" % Galaxy.place(system, str(game["where"]["at"])).get("name", "?")
 	status.text = "%s\n%s" % [kind, doing]
+	status.tooltip_text = Galaxy.star_notes(system)
 
 
 func _build_space() -> void:
@@ -313,6 +331,7 @@ func _add_label(words: String, at: Vector3) -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.fixed_size = true
 	label.pixel_size = 0.0012
+	label.font = Style.BODY_FONT
 	label.font_size = 28
 	label.no_depth_test = true
 	label.modulate = Color(Style.MUTED, 0.85)
@@ -333,6 +352,8 @@ func _build_ui() -> void:
 	col.add_child(Style.label(str(system["name"]), 28, Style.ACCENT))
 	status = Style.label("", 16)
 	status.custom_minimum_size = Vector2(360, 0)
+	status.mouse_filter = Control.MOUSE_FILTER_STOP  # (so its hover explains the star's class)
+	status.mouse_default_cursor_shape = Control.CURSOR_HELP
 	col.add_child(status)
 
 	var buttons := HBoxContainer.new()
@@ -349,6 +370,29 @@ func _build_ui() -> void:
 		button.pressed.connect(b[1])
 		buttons.add_child(button)
 	buttons.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+
+	var views := HBoxContainer.new()
+	views.name = "Views"
+	views.add_theme_constant_override("separation", 6)
+	views.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	layer.add_child(views)
+	hud.append(views)
+	var said := Style.label("View  (C)", 15, Style.MUTED)
+	said.autowrap_mode = TextServer.AUTOWRAP_OFF
+	views.add_child(said)
+	var group := ButtonGroup.new()
+	for v: String in OrbitCamera.VIEWS:
+		var button := Style.button(OrbitCamera.VIEW_NAMES[v], 15)
+		button.name = "View_" + v
+		button.toggle_mode = true
+		button.button_group = group
+		button.focus_mode = Control.FOCUS_NONE
+		button.button_pressed = v == camera.view
+		button.pressed.connect(camera.set_view.bind(v))
+		views.add_child(button)
+		view_buttons[v] = button
+	views.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	camera.view_changed.connect(_on_view_changed)
 
 	toast = Style.label("", 20, Style.WORDS)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

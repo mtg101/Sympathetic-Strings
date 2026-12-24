@@ -1,14 +1,20 @@
 extends RefCounted
-## The player's options, kept between games in user://settings.cfg: the sound's volume, and how the
-## view turns. Read once and written whenever one changes (the Esc menu's Options).
+## The player's options, kept between journeys in user://settings.cfg: the sound (all of it, the
+## ship's hum on a bus of its own, and quiet in the background), and how the view turns and zooms.
+## Read once and written whenever one changes (the Esc menu's Options).
 
 const DEFAULTS := {
-	"sound": {"volume": 0.8},
-	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false},
+	"sound": {"volume": 0.8, "hum": 0.7, "quiet_in_background": true},
+	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false, "camera": "free"},
 }
+
+const HUM_BUS := "Hum"
 
 ## Where they're kept. Tests point this somewhere of their own.
 static var kept_in := "user://settings.cfg"
+## Whether the game's window is behind another (Game keeps it up to date): with quiet_in_background
+## on, everything's muted then.
+static var behind := false
 static var _values := {}
 
 
@@ -30,11 +36,32 @@ static func change(group: String, key: String, now: Variant) -> void:
 	apply()
 
 
-## Puts the options into effect: the volume on the master bus.
+## Puts the options into effect: the volume on the master bus, the hum's on its own, and the whole
+## game muted while it's behind another window (if that's wanted).
 static func apply() -> void:
 	var volume := float(value("sound", "volume"))
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
-	AudioServer.set_bus_mute(0, volume <= 0.0)
+	AudioServer.set_bus_mute(0, volume <= 0.0 or quiet_now())
+	var hum := hum_bus()
+	var level := float(value("sound", "hum"))
+	AudioServer.set_bus_volume_db(hum, linear_to_db(maxf(level, 0.0001)))
+	AudioServer.set_bus_mute(hum, level <= 0.0)
+
+
+## Whether everything's muted for being behind another window.
+static func quiet_now() -> bool:
+	return behind and bool(value("sound", "quiet_in_background"))
+
+
+## The hum's bus, made (sent to the master) the first time it's wanted.
+static func hum_bus() -> int:
+	var index := AudioServer.get_bus_index(HUM_BUS)
+	if index == -1:
+		index = AudioServer.bus_count
+		AudioServer.add_bus(index)
+		AudioServer.set_bus_name(index, HUM_BUS)
+		AudioServer.set_bus_send(index, "Master")
+	return index
 
 
 ## Reads them afresh at the next use.

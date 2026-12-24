@@ -40,6 +40,7 @@ var new_button: Button
 
 
 func _ready() -> void:
+	Game.hum.use(Game.ShipHum.GENERIC)  # (the title always hums the generic hum)
 	SpaceBackdrop.add(self, Vector3(0.25, 0.85, 0.45), 0.7, 17.0)
 	ship = GenericShip.new()
 	add_child(ship)

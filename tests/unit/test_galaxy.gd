@@ -75,3 +75,10 @@ func test_the_galaxy_band_lies_about_the_same_way_in_every_system() -> void:
 	for i in 20:
 		var other := Galaxy.system(11, i, "S", Vector2.ZERO)
 		assert_float(Galaxy.band_for(galaxy, other).dot(band)).is_greater(0.95)
+
+
+func test_every_star_class_is_explained_for_the_hover() -> void:
+	for star in Galaxy.STARS:
+		assert_str(str(Galaxy.CLASS_NOTES.get(star["class"], ""))).starts_with("Class %s:" % star["class"])
+	var notes := Galaxy.star_notes({"star": {"class": "F"}, "companion": {"class": "M"}})
+	assert_str(notes).contains("yellow-white").contains("Its companion: Class M").contains("O, B, A, F, G, K, M")

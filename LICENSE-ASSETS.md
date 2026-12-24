@@ -23,6 +23,13 @@ see [LICENSE](LICENSE).
 |---|---|---|---|
 | gdUnit4 6.2.0, the test framework, by Mike Schulze | `addons/gdUnit4/` | https://github.com/MikeSchulze/gdUnit4 | MIT (`addons/gdUnit4/LICENSE`, which travels with it) |
 
+## Third-party fonts
+
+| What | Where | Source | Licence |
+|---|---|---|---|
+| Exo 2 (the words), by The Exo 2 Project Authors | `fonts/exo2/` | https://github.com/googlefonts/Exo-2.0, from https://github.com/google/fonts | SIL Open Font License 1.1 (`fonts/exo2/OFL.txt`) |
+| Orbitron (the headings), by The Orbitron Project Authors; Reserved Font Name "Orbitron" | `fonts/orbitron/` | https://github.com/theleagueof/orbitron, from https://github.com/google/fonts | SIL Open Font License 1.1 (`fonts/orbitron/OFL.txt`) |
+
 ## Models (not in the repository)
 
 The models run locally and are downloaded by each player; none is included here.

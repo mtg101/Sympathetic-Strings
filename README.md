@@ -14,7 +14,7 @@ Your ship keeps the log. When you get home, the voyage becomes a web page you ca
 
 A personal exploration, built with Claude Code, following on from [When All Is Said and Done](https://github.com/mtg101/WAISAD). Progress is in the [devlog](https://mtg101.github.io/Sympathetic-Strings/).
 
-- **Now** (24 Dec 2026): the basic game, with no AI in it yet: a title screen with saved journeys, the yard (the ship as text fields, a generic ship shape), and a system rolled by code's dice to fly about, with the system and galaxy maps and the Esc menu. F5 in VS Code plays it.
+- **Now** (24 Dec 2026): the basic game, with no AI in it yet: a title screen with saved journeys, the yard (the ship as text fields, a generic ship shape), and a system rolled by code's dice to fly about, with the system and galaxy maps (zoomed and turned), six camera views, the ship's hum made by code, and the Esc menu with its options. F5 in VS Code plays it.
 - **Next:** timing one wormhole jump's making against 60 seconds, then the real game put in: AI-made systems, situations, the music coming back.
 
 ## The documents

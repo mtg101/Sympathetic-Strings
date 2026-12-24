@@ -7,6 +7,8 @@ const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const Settings = preload("res://scripts/settings.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
+const ShipHum = preload("res://scripts/sound/ship_hum.gd")
+const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
 
 const TITLE := "res://scenes/title.tscn"
 const YARD := "res://scenes/yard.tscn"
@@ -15,6 +17,7 @@ const SYSTEM := "res://scenes/system.tscn"
 const INPUTS := {
 	"system_map": {"key": KEY_M, "pad": JOY_BUTTON_BACK},
 	"galaxy_map": {"key": KEY_G, "pad": JOY_BUTTON_Y},
+	"camera_view": {"key": KEY_C, "pad": JOY_BUTTON_RIGHT_STICK},
 }
 
 const SHOT_SECONDS := 4.0
@@ -29,19 +32,29 @@ const QUIET_ARGS := ["--behind", "--minimized", "--quiet"]
 
 ## The open game ({} on the title screen). A game with "demo" set (a scene run on its own) is never saved.
 var current := {}
+## The ship's hum, kept here so it carries on between screens (each screen says which hum: use()).
+var hum: ShipHum
+## Whether the window's in front (quiet in the background: background_quiet.gd).
+var in_front := true
+var _launched_behind := false
 
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false  # (closing the window saves first: _notification)
 	Settings.apply()
 	add_inputs()
+	hum = ShipHum.new()
+	add_child(hum)
 	RunLog.write("started", {"version": ProjectSettings.get_setting("application/config/version", "")})
 	var quiet := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shot="):
 			_shoot.call_deferred(arg.trim_prefix("--shot="))
 		quiet = quiet or arg in QUIET_ARGS or arg.begins_with("--shot=")
-	if not quiet and DisplayServer.get_name() != "headless":
+	if quiet:
+		_launched_behind = true
+		_set_front(false, "launched behind")
+	elif DisplayServer.get_name() != "headless":
 		_to_front.call_deferred()
 
 
@@ -168,6 +181,31 @@ func quit() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if BackgroundQuiet.coming_forward(_launched_behind, in_front):
+			_set_front(true, "the first focus-out after launching behind: coming forward")
+		else:
+			_set_front(false, "focus out")
+		_launched_behind = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_launched_behind = false
+		_set_front(true, "focus in")
+
+
+## A click or a key in the window: it's in front, whatever was thought.
+func _input(event: InputEvent) -> void:
+	if not in_front and BackgroundQuiet.proves_in_front(event):
+		_set_front(true, "a click or key in the window")
+
+
+## The window in front or behind: everything muted while it's behind, if quiet in the background's on.
+func _set_front(front: bool, why: String) -> void:
+	if front == in_front and front != Settings.behind:
+		return
+	in_front = front
+	Settings.behind = not front
+	Settings.apply()
+	RunLog.write("sound_front", {"in_front": front, "why": why, "quiet": Settings.quiet_now()})
 
 
 func _go(scene: String) -> void:

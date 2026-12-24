@@ -44,6 +44,7 @@ var launch: Button
 
 
 func _ready() -> void:
+	Game.hum.use(Game.ShipHum.GENERIC)  # (the ship's own hum is made after the yard, from its words)
 	SpaceBackdrop.add(self, Vector3(-0.3, 0.8, 0.5), 0.6, 41.0)
 	ship = GenericShip.new()
 	add_child(ship)

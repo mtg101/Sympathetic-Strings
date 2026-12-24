@@ -27,7 +27,7 @@ So here:
 1. **Arrive.** The system's theme plays, but it's thin and has parts missing.
 2. **Look round.** Choose where to go (the star, planets, moons, belts, stations) and the ship flies itself there.
 3. **Find out what's going on,** and deal with it in your own words.
-4. **The music comes back,** a part at a time.
+4. **The music comes back,** a part at a time; with the system put right, it leaves a resonance in the ship (pick one of three).
 5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear: the one time you fly by hand.
 6. **Jump.** The ship writes its log, and the next system is made.
 
@@ -39,7 +39,7 @@ You can autopilot back through any system you know. A trip out and back home is 
 
 (Russell, 23 Dec 2026.)
 
-- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship is always finished (it was made in the yard), so looking closely never shows anything half-made.
+- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship is always finished (it was made in the yard), so looking closely never shows anything half-made. Six views to pick from, by button or C (Russell, 24 Dec 2026): Free (the player's own), Chase, Cinematic, Fly-by, Wide and Over the shoulder (looking the way the ship points); touching the view hands it back to Free.
 - **The system map** shows the star, planets, moons, belts, stations and the wormholes, laid out by code. Pick something on it and the ship flies there. Something still being made is shown as what it is, named, before it can be seen close.
 - **The galaxy map** shows the systems you know and the wormholes joining them. Pick a known system and the ship autopilots there through the systems on the way. Each wormhole not yet taken is a line to a blank: nothing about what's beyond until you're near it and its theme leaks through (decided 23 Dec 2026).
 - Both maps draw only what code already knows (the map belongs to code), so they cost nothing to make and are never out of step with the game.
@@ -61,9 +61,17 @@ The player writes it in plain text, and that text is always kept as the original
 |---|---|
 | Looks | A converted whaler, patched copper and green glass |
 | Personality and voice | Gloomy, fond of you, hums when nervous |
-| Features, up to four, each with a drawback | A greenhouse, but it needs sunlight |
+| Its keynote: the one thing that makes it this ship, with its cost (the first resonance) | A greenhouse, but it needs sunlight |
+| Resonances, earned on the way (below) | A tuning fork from Vela's broken bell, but it rings when you lie |
 | Wormhole effect | Tears space like wet paper |
 | Hum | Low, with a groan in it |
+
+**Resonances** (Russell, 24 Dec 2026; they replace the sheet's features). Each system you put right leaves something resonating in your ship, as a sympathetic string rings when its note is played nearby. They're what makes each journey's ship unlike any other's, and the game a kind of roguelike: unique, double-edged things that change the story, but made and read by the AI rather than drawn from a fixed list.
+- **The keynote** is the first: written by the player in the yard, the one thing that makes this ship (its unique selling point, the hook a hero has). It's the player's own words, so it's never dropped or reworded (rule 4).
+- **One earned per system put right,** never at the AI's say. Code rolls three sets of ingredients from that system (its star, what was broken, a rare object, a fragment of its theme) and the AI words each as a resonance; the player picks one. Made while the player's still in the system, before its last part comes back, so the pick never waits and the jump's 60 seconds aren't touched (rule 2).
+- **Each is double-edged,** an upside and a cost, as the features were: the cost is what gives situations something to bite on.
+- **Read the way situations are read:** when the player says what they try, the AI judges how well it fits, resonances included (good, fair or poor), and code rolls the outcome. The AI never decides what a resonance does by itself.
+- **Six at most.** Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
@@ -74,7 +82,7 @@ The player writes it in plain text, and that text is always kept as the original
 - The wormhole effect: one adjustable effect. The AI sets its colours, shape, rhythm and sound from the player's words.
 - Later: moving parts. The pipeline makes one solid mesh, so a moving part has to be made as its own small model and attached.
 
-**Refits.** What happens on a voyage changes the ship: a scar, a new part, a passenger. At most one rebuild per port.
+**Refits.** What happens on a voyage changes the ship: a scar, a new part, a passenger, often as a resonance that shows. At most one rebuild (a new picture and model) per port.
 
 ## The systems
 
@@ -110,7 +118,7 @@ Code rolls what's in the sky: how thick the stars are, where the band lies, none
 
 ## Situations
 
-You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with a greenhouse has different options from a nervous racing yacht.
+You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with a greenhouse has different options from a nervous racing yacht, and by the fifth system each journey's ship has resonances no other has.
 
 - **Code keeps the facts:** damage, passengers, what's solved, which parts of the theme are back. The AI judges and narrates; it doesn't do the bookkeeping.
 - **Never stuck.** If things go badly the part still comes back, but sour. The way opens, and the log remembers how.
@@ -124,7 +132,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.
 
-**The hum.** Made by code from a few layered tones, so it never loops audibly. It rises with speed, strains near a wormhole and stutters when the ship's damaged.
+**The hum.** Made by code from a few layered tones, so it never loops audibly. It rises with speed, strains near a wormhole and stutters when the ship's damaged. Each ship's own is set from the sheet's Hum (the AI turning the player's words into the tones' numbers); the title screen and the yard always hum a generic one, and a journey hums its ship's (Russell, 24 Dec 2026). It has its own level in the options, and every sound goes quiet while the window's behind another, as in KTBT and WAISAD.
 
 **Silence.** Everything heard comes from inside the ship: hum, creaks, radio, its voice, the strings. Outside, even something huge breaking apart makes no sound.
 

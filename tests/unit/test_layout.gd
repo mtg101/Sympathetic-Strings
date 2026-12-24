@@ -143,3 +143,13 @@ func test_an_open_map_hides_the_status_panel_under_its_title() -> void:
 	assert_bool(status.visible).is_false()
 	view._show_map(null, false)
 	assert_bool(status.visible).is_true()
+
+
+func test_the_options_page_fits() -> void:
+	Game.new_game({"name": "Moth"}, 5)
+	var view: Node = await _scene("res://scenes/system.tscn")
+	view.menu.open()
+	view.menu.show_options(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_array(problems(view)).is_empty()

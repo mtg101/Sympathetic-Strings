@@ -11,7 +11,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 ## The ship
 
 - The ship sheet's reading: one question, the player's text in, the sheet's fields out; the player corrects it (the yard has the fields typed by hand for now). Checked against rule 4 (nothing the player wrote is lost or contradicted).
-- Up to four features, each with its drawback: does the 9B give drawbacks that matter in a situation, or only flavour?
+- Resonances replace the features (concept, 24 Dec). Saved journeys already hold up to four features the player wrote: the save's upgrade keeps every one (the first as the keynote, the rest kept whole as written), never drops them (rule 4). The three offers are made before the system's last part comes back (their ingredients are known from the start of its situation), so picking one never waits (rule 2). the yard's four feature fields become one keynote, with its cost; earned resonances come with situations, when a system can first be put right. Does the 9B give costs that matter in a situation, or only flavour? And what does code roll for a resonance's three offers, so the AI never makes one from nothing?
 - Later: a ship that can refuse or obey grudgingly, to be negotiated with (the concept's "When it disagrees").
 - The yard (four pictures, one picked, made 3D) comes over from WAISAD's picture-to-3D pipeline; the generic ship stands in until then.
 - Moving parts later, each as its own small model.
@@ -39,9 +39,10 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 ## Music and sound
 
+- The hum: built (made by code, generic till a ship has its own). Still to do: each ship's own hum, the AI turning the sheet's Hum words into its numbers (pitch, overtones, detune, drift, breath, air, warmth); straining near a wormhole and stuttering when damaged.
+
 - One theme per system from the star and a mood; the next system's theme settled before the jump, so it can leak through near the wormhole.
 - Splitting into parts and bringing them back: frequency bands and Demucs stems tried side by side when the music comes in; the one that wins is kept (if stems, Demucs is budgeted into the jump).
-- The hum, made by code from layered tones: rises with speed, strains near a wormhole, stutters with damage.
 - The console's strings light up as parts return, so nobody has to rely on hearing.
 
 ## Situations
