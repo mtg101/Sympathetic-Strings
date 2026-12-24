@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Sympathetic Strings' icon: a star with three strings vibrating round it (brass), on deep space. -->
+  <defs>
+    <radialGradient id="space" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#1d2246"/>
+      <stop offset="1" stop-color="#070a1a"/>
+    </radialGradient>
+    <radialGradient id="star" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff8e6"/>
+      <stop offset="0.45" stop-color="#ffd58a"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#space)"/>
+  <g fill="#ffffff" opacity="0.8">
+    <circle cx="52" cy="58" r="2.5"/><circle cx="196" cy="48" r="2"/><circle cx="210" cy="190" r="2.5"/>
+    <circle cx="46" cy="196" r="2"/><circle cx="168" cy="210" r="1.6"/><circle cx="88" cy="36" r="1.6"/>
+  </g>
+  <g fill="none" stroke="#edbd6b" stroke-linecap="round">
+    <path d="M24 92 C 64 60, 96 124, 128 92 S 192 60, 232 92" stroke-width="7"/>
+    <path d="M24 128 C 64 100, 96 156, 128 128 S 192 100, 232 128" stroke-width="7" opacity="0.85"/>
+    <path d="M24 164 C 64 136, 96 192, 128 164 S 192 136, 232 164" stroke-width="7" opacity="0.7"/>
+  </g>
+  <circle cx="128" cy="128" r="58" fill="url(#star)"/>
+  <circle cx="128" cy="128" r="20" fill="#fffaf0"/>
+</svg>

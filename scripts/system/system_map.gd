@@ -4,9 +4,11 @@ extends Control
 ## ship. Pick a place and the ship flies there (picked). M or Esc closes it.
 
 signal picked(id: String)
+signal closed  ## Back pressed
 
 const Style = preload("res://scripts/ui/style.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const MapView = preload("res://scripts/system/map_view.gd")
 
 const PICK_PIXELS := 22.0
 const MARGIN := 0.43  # of the shorter side: the furthest wormhole's distance from the centre
@@ -15,6 +17,8 @@ var system := {}
 ## Where the ship is now (a Callable giving a Vector3), and where it's going ("" if nowhere).
 var ship_at: Callable
 var destination := ""
+var back: Button
+var view := MapView.new()  # zoomed, turned and moved by the player
 var _places := []
 var _hover := ""
 var _heading: Label
@@ -28,8 +32,19 @@ func _ready() -> void:
 	_heading = Style.label("", 26, Style.ACCENT)
 	_heading.position = Vector2(48, 36)
 	add_child(_heading)
-	var hint := Style.label("Click a place to fly there.   M or Esc: close.", 15, Style.MUTED)
+	var hint := Style.label("Click a place to fly there.   Wheel: zoom   Drag: move   Right-drag: turn   M or Esc: close.", 15, Style.MUTED)
 	hint.position = Vector2(48, 76)
+	for line: Label in [_heading, hint]:  # (one line each, with no width of their own: wrapping squeezed them to a letter a line)
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+	back = Style.button("Back  (Esc)", 18, 170)
+	back.name = "Back"
+	back.set_anchors_preset(Control.PRESET_TOP_RIGHT)  # (the top right corner, whatever the window's size)
+	back.offset_left = -218
+	back.offset_right = -48
+	back.offset_top = 36
+	back.offset_bottom = 80
+	back.pressed.connect(closed.emit)
+	add_child(back)
 	add_child(hint)
 
 
@@ -37,18 +52,20 @@ func _ready() -> void:
 func show_system(sys: Dictionary) -> void:
 	system = sys
 	_places = Galaxy.places(sys)
+	view.reset()
 	_heading.text = "System map: %s" % str(sys.get("name", ""))
 	queue_redraw()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if visible:
+		view.handle_pad(delta, size / 2.0)
 		queue_redraw()
 
 
 ## Where a point in the system is drawn.
 func to_screen(at: Vector3) -> Vector2:
-	return size / 2.0 + Vector2(at.x, at.z) * _scale()
+	return view.apply(size / 2.0, Vector2(at.x, at.z) * _scale())
 
 
 ## The place drawn nearest a point on the map, if it's close enough to pick; "" if none.
@@ -64,12 +81,15 @@ func place_at(point: Vector2) -> String:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
+	if view.handle(event, size / 2.0):
+		accept_event()
+		queue_redraw()
+	elif event is InputEventMouseMotion:
 		var now := place_at((event as InputEventMouseMotion).position)
 		if now != _hover:
 			_hover = now
 			queue_redraw()
-	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+	elif event is InputEventMouseButton and not event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var id := place_at((event as InputEventMouseButton).position)
 		if id != "":
 			accept_event()
@@ -80,13 +100,14 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.015, 0.04, 0.88))
 	if system.is_empty():
 		return
-	var centre := size / 2.0
+	var centre := to_screen(Vector3.ZERO)
 	var font := get_theme_default_font()
 	for body in system["planets"]:
-		draw_arc(centre, float(body["orbit"]) * _scale(), 0, TAU, 96, Color(Style.EDGE, 0.45), 1.0, true)
+		draw_arc(centre, float(body["orbit"]) * _scale() * view.zoom, 0, TAU, 96, Color(Style.EDGE, 0.45), 1.0, true)
 	var belt: Dictionary = system.get("belt", {})
 	if not belt.is_empty():
-		draw_arc(centre, float(belt["orbit"]) * _scale(), 0, TAU, 128, Color(0.6, 0.55, 0.5, 0.25), maxf(float(belt["width"]) * _scale(), 3.0), true)
+		var across := _scale() * view.zoom
+		draw_arc(centre, float(belt["orbit"]) * across, 0, TAU, 128, Color(0.6, 0.55, 0.5, 0.25), maxf(float(belt["width"]) * across, 3.0), true)
 	var companion: Dictionary = system.get("companion", {})
 	if not companion.is_empty():
 		var off := Vector3(cos(float(companion["angle"])), 0, sin(float(companion["angle"]))) * float(companion["distance"])

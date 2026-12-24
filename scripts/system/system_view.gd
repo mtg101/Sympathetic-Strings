@@ -31,6 +31,7 @@ var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var trip: Flight
 var status: Label
+var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
 var toast: Label
 var _bob := 0.0
 var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
@@ -168,6 +169,8 @@ func say(words: String) -> void:
 func _show_map(which: Control, on: bool) -> void:
 	system_map.visible = which == system_map and on
 	galaxy_map.visible = which == galaxy_map and on
+	for part in hud:
+		part.visible = not (system_map.visible or galaxy_map.visible)
 	if system_map.visible:
 		system_map.destination = trip.destination if trip != null else ""
 		system_map.show_system(system)
@@ -321,8 +324,10 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var top := Style.panel(14)
+	top.name = "Status"
 	top.position = Vector2(28, 24)
 	layer.add_child(top)
+	hud.append(top)
 	var col := VBoxContainer.new()
 	top.add_child(col)
 	col.add_child(Style.label(str(system["name"]), 28, Style.ACCENT))
@@ -335,6 +340,7 @@ func _build_ui() -> void:
 	buttons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	layer.add_child(buttons)
+	hud.append(buttons)
 	for b in [["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
 			["Galaxy map  (G)", func() -> void: _show_map(galaxy_map, not galaxy_map.visible)],
 			["Menu  (Esc)", func() -> void: menu.open()]]:
@@ -358,9 +364,11 @@ func _build_ui() -> void:
 	system_map.ship_at = func() -> Vector3: return ship.position
 	layer.add_child(system_map)
 	system_map.picked.connect(_on_place_picked)
+	system_map.closed.connect(_show_map.bind(null, false))
 	galaxy_map = GalaxyMap.new()
 	layer.add_child(galaxy_map)
 	galaxy_map.picked.connect(_on_system_picked)
+	galaxy_map.closed.connect(_show_map.bind(null, false))
 
 	menu = GameMenu.new()
 	menu.build("system")

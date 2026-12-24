@@ -1,7 +1,7 @@
 extends Control
 ## The Esc menu, as WAISAD's and KTBT's: "Paused", then what fits where it's opened (on the title
-## screen: Resume, Options, Quit game; in the yard: Resume, Options, Back to the games; in a system:
-## Resume, Options, Back to the games, Save and quit), and the options on a page of their own, in
+## screen: Resume, Options, Quit; in the yard: Resume, Options, Back to title; in a system:
+## Resume, Options, Save and quit to title, Save and quit to desktop), and the options on a page of their own, in
 ## groups, with Back. Keys, mouse or a pad (Godot's own ui_ actions: arrows or the d-pad move, Enter
 ## or A presses, Esc or B goes back). In a system it pauses the game while it's open.
 
@@ -56,11 +56,12 @@ func build(where: String) -> void:
 	resume = _big("Resume", close)
 	options = _big("Options", show_options.bind(true))
 	if mode == "title":
-		_big("Quit game", func() -> void: quit_pressed.emit())
+		_big("Quit", func() -> void: quit_pressed.emit())
 	else:
-		_big("Back to the games", func() -> void: back_to_games.emit())
+		var leave := "Save and quit to title" if mode == "system" else "Back to title"  # (the yard has no game yet to save)
+		_big(leave, func() -> void: back_to_games.emit())
 	if mode == "system":
-		_big("Save and quit", func() -> void: quit_pressed.emit())
+		_big("Save and quit to desktop", func() -> void: quit_pressed.emit())
 
 	options_page = VBoxContainer.new()
 	options_page.add_theme_constant_override("separation", 10)

@@ -8,7 +8,7 @@ const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
 const SCREEN := Rect2(0, 0, 1600, 900)
-const TALL := 80.0  # no one-line field or button should be taller than this (New game, the biggest, is 70)
+const TALL := 80.0  # no one-line field or button should be taller than this (New journey, the biggest, is 70)
 const FOLDER := "user://test_layout_saves/"
 
 
@@ -110,3 +110,36 @@ func test_the_system_screen_fits() -> void:
 	view.menu.open()
 	await get_tree().process_frame
 	assert_array(problems(view)).is_empty()
+
+
+func test_the_maps_fit() -> void:
+	Game.new_game({"name": "Moth"}, 5)
+	var view: Node = await _scene("res://scenes/system.tscn")
+	for which: Control in [view.system_map, view.galaxy_map]:
+		view._show_map(which, true)
+		await get_tree().process_frame
+		assert_array(problems(view)).is_empty()
+		view._show_map(which, false)
+
+
+func test_each_map_has_a_back_button_in_its_top_right_corner() -> void:
+	Game.new_game({"name": "Moth"}, 5)
+	var view: Node = await _scene("res://scenes/system.tscn")
+	for which: Control in [view.system_map, view.galaxy_map]:
+		view._show_map(which, true)
+		await get_tree().process_frame
+		var box: Rect2 = which.back.get_global_rect()
+		assert_float(box.end.x).is_greater(SCREEN.size.x - 100)
+		assert_float(box.position.y).is_less(100)
+		which.back.pressed.emit()
+		assert_bool(which.visible).is_false()
+
+
+func test_an_open_map_hides_the_status_panel_under_its_title() -> void:
+	Game.new_game({"name": "Moth"}, 5)
+	var view: Node = await _scene("res://scenes/system.tscn")
+	var status: Control = view.find_child("Status", true, false)
+	view._show_map(view.system_map, true)
+	assert_bool(status.visible).is_false()
+	view._show_map(null, false)
+	assert_bool(status.visible).is_true()

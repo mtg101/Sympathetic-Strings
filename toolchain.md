@@ -28,6 +28,8 @@ The models and tools shared with WAISAD are the same installs: nothing needs dow
 5. **VS Code:** put `{"godotTools.editorPath.godot4": "<Godot's .exe>", "godotTools.lsp.headless": true}` in `.vscode/settings.json` (this PC's own). F5 then plays the game (assets imported first, `tools/import.bat`); "Straight into a system" opens a test galaxy that's never saved.
 6. **Check:** `python tools/run_tests.py` should end PASSED.
 
+**When a run goes wrong:** Godot's own log of each run (script errors and all) is in `%APPDATA%\Godot\app_userdata\Sympathetic Strings\logs`, the newest 30 kept (`project.godot`; the default 5 lost a played run among a test run's); the game's own run log is `logs/run_*.jsonl`.
+
 ## The repo and GitHub
 
 - **Repo:** [mtg101/Sympathetic-Strings](https://github.com/mtg101/Sympathetic-Strings), public. Wiki and projects off; issues on.

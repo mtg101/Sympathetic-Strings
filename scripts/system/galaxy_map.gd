@@ -5,9 +5,11 @@ extends Control
 ## G or Esc closes it.
 
 signal picked(id: String)
+signal closed  ## Back pressed
 
 const Style = preload("res://scripts/ui/style.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const MapView = preload("res://scripts/system/map_view.gd")
 
 const SPACING := 1.0  # pixels per unit of the galaxy map's own positions
 const LINE := 120.0  # how long an untaken wormhole's line is drawn
@@ -15,6 +17,8 @@ const PICK_PIXELS := 24.0
 
 var galaxy := {}
 var here := ""
+var back: Button
+var view := MapView.new()  # zoomed, turned and moved by the player
 var _hover := ""
 var _heading: Label
 
@@ -27,8 +31,20 @@ func _ready() -> void:
 	_heading = Style.label("Galaxy map", 26, Style.ACCENT)
 	_heading.position = Vector2(48, 36)
 	add_child(_heading)
-	var hint := Style.label("The systems you know, and the wormholes out of them. One not yet taken leads to a blank.   G or Esc: close.", 15, Style.MUTED)
+	var hint := Style.label("The systems you know, and the wormholes out of them. One not yet taken leads to a blank.   "
+			+ "Wheel: zoom   Drag: move   Right-drag: turn   G or Esc: close.", 15, Style.MUTED)
 	hint.position = Vector2(48, 76)
+	for line: Label in [_heading, hint]:  # (one line each, with no width of their own: wrapping squeezed them to a letter a line)
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+	back = Style.button("Back  (Esc)", 18, 170)
+	back.name = "Back"
+	back.set_anchors_preset(Control.PRESET_TOP_RIGHT)  # (the top right corner, whatever the window's size)
+	back.offset_left = -218
+	back.offset_right = -48
+	back.offset_top = 36
+	back.offset_bottom = 80
+	back.pressed.connect(closed.emit)
+	add_child(back)
 	add_child(hint)
 
 
@@ -36,14 +52,20 @@ func _ready() -> void:
 func show_galaxy(whole: Dictionary, current: String) -> void:
 	galaxy = whole
 	here = current
+	view.reset()
 	queue_redraw()
 
 
 ## Where a known system is drawn.
 func to_screen(id: String) -> Vector2:
+	return view.apply(size / 2.0, _offset(id))
+
+
+## A system's place on the map, unzoomed, from the one the ship's in.
+func _offset(id: String) -> Vector2:
 	var at: Array = galaxy["systems"][id]["at"]
 	var centre_at: Array = galaxy["systems"][here]["at"]
-	return size / 2.0 + Vector2(float(at[0]) - float(centre_at[0]), float(at[1]) - float(centre_at[1])) * SPACING
+	return Vector2(float(at[0]) - float(centre_at[0]), float(at[1]) - float(centre_at[1])) * SPACING
 
 
 ## The known system drawn nearest a point, if close enough to pick; "" if none.
@@ -56,16 +78,24 @@ func system_at(point: Vector2) -> String:
 
 ## Where the blank at the end of an untaken wormhole's line is drawn.
 func blank_for(id: String, hole: Dictionary) -> Vector2:
-	return to_screen(id) + Vector2(cos(float(hole["angle"])), sin(float(hole["angle"]))) * LINE
+	return view.apply(size / 2.0, _offset(id) + Vector2(cos(float(hole["angle"])), sin(float(hole["angle"]))) * LINE)
+
+
+func _process(delta: float) -> void:
+	if visible and view.handle_pad(delta, size / 2.0):
+		queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
+	if view.handle(event, size / 2.0):
+		accept_event()
+		queue_redraw()
+	elif event is InputEventMouseMotion:
 		var now := system_at((event as InputEventMouseMotion).position)
 		if now != _hover:
 			_hover = now
 			queue_redraw()
-	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+	elif event is InputEventMouseButton and not event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var id := system_at((event as InputEventMouseButton).position)
 		if id != "":
 			accept_event()

@@ -1,9 +1,10 @@
 extends Node3D
 ## The title screen, laid out as KTBT's: the name top left; what the game is, lower left; lower right,
-## New game over Your games (the latest few, a ship and where it's got to each, the rest on hover),
-## and All games ▸ growing that panel into every game with its full details, to open or delete
-## (two clicks, so a stray one can't lose a game). Behind it, the starfield and the generic ship
-## turning slowly (drag to look round it, the wheel to zoom). Esc opens the menu (Resume, Options, Quit game), or closes All games first.
+## New journey over Your journeys (the latest few, a ship and where it's got to each, the rest on hover),
+## and All journeys ▸ growing that panel into every journey, two lines each (its whole sheet on hover),
+## to open or delete (two clicks, so a stray one can't lose a journey). Behind it, the starfield and the generic ship
+## turning slowly (drag to look round it, the wheel to zoom). Esc opens the menu (Resume, Options, Quit), or closes All journeys first.
+## (Saved journeys are "games" in the code and the save files; the player only ever sees "journeys".)
 
 const Style = preload("res://scripts/ui/style.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
@@ -18,7 +19,7 @@ const RunLog = preload("res://scripts/util/run_log.gd")
 const RECENT := 5  # games on the title screen itself (the rest: All games)
 const CORNER := 48.0
 const SMALL := Vector2(460, 0)
-const BIG := Vector2(900, 640)
+const BIG := Vector2(900, 520)  # (its top clear of the tagline under the name)
 const DELETE_SECONDS := 4.0  # how long a first click on Delete waits for the second
 const PITCH := "Describe a spaceship and it's built for you. Together you travel through wormholes into systems nobody has seen, each with its own music, and something there has broken it. Put it right and the way onward opens."
 const HOW_IT_PLAYS := [
@@ -75,10 +76,10 @@ func fill() -> void:
 	for child in recent.get_children() + all_list.get_children():
 		child.get_parent().remove_child(child)
 		child.queue_free()
-	all_button.text = "All games (%d) ▸" % games.size() if not all_scroll.visible else "◂ Back"
+	all_button.text = "All journeys (%d) ▸" % games.size() if not all_scroll.visible else "◂ Back"
 	all_button.visible = not games.is_empty()
 	if games.is_empty():
-		var none := Style.label("No games yet. Start a new one: you'll describe your ship in the yard, then set off.", 17, Style.MUTED)
+		var none := Style.label("No journeys yet. Start a new one: you'll describe your ship in the yard, then set off.", 17, Style.MUTED)
 		none.name = "NoGames"
 		none.custom_minimum_size = Vector2(SMALL.x - 32, 0)
 		recent.add_child(none)
@@ -93,7 +94,7 @@ func fill() -> void:
 func show_all(on: bool) -> void:
 	all_scroll.visible = on
 	recent.visible = not on
-	games_heading.text = "All games" if on else "Your games"
+	games_heading.text = "All journeys" if on else "Your journeys"
 	games_panel.custom_minimum_size = BIG if on else SMALL
 	new_button.visible = not on
 	fill()
@@ -148,15 +149,16 @@ func _recent_button(game: Dictionary, index: int) -> Button:
 func _all_row(game: Dictionary) -> PanelContainer:
 	var row := Style.panel(12)
 	row.name = "Game_" + str(game["id"])
+	row.tooltip_text = GameCard.details(game)  # (the whole ship sheet on hover; the row itself kept short)
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 14)
+	line.add_theme_constant_override("separation", 10)
 	row.add_child(line)
-	var words := Style.label(GameCard.details(game), 15)
+	var words := Style.label(GameCard.summary(game), 16)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.mouse_filter = Control.MOUSE_FILTER_PASS
 	line.add_child(words)
-	var buttons := VBoxContainer.new()
-	line.add_child(buttons)
-	var open := Style.button("Open", 17, 170)
+	var buttons := line  # (Open and Delete side by side, so a row is two lines tall)
+	var open := Style.button("Open", 17, 120)
 	open.name = "Open"
 	open.pressed.connect(open_game.bind(str(game["id"])))
 	buttons.add_child(open)
@@ -211,10 +213,10 @@ func _build_ui() -> void:
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	right.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(right)
-	new_button = Style.button("New game", 28)
+	new_button = Style.button("New journey", 28)
 	new_button.name = "NewGame"
 	new_button.custom_minimum_size = Vector2(SMALL.x, 70)
-	new_button.tooltip_text = "Describe a new ship in the yard, then set off into a new galaxy: every game's is different."
+	new_button.tooltip_text = "Describe a new ship in the yard, then set off into a new galaxy: every journey's is different."
 	new_button.pressed.connect(func() -> void: Game.to_yard())
 	right.add_child(new_button)
 	games_panel = Style.panel()
@@ -224,7 +226,7 @@ func _build_ui() -> void:
 	var games_col := VBoxContainer.new()
 	games_col.add_theme_constant_override("separation", 6)
 	games_panel.add_child(games_col)
-	games_heading = Style.label("Your games", 22, Style.ACCENT)
+	games_heading = Style.label("Your journeys", 22, Style.ACCENT)
 	games_col.add_child(games_heading)
 	recent = VBoxContainer.new()
 	recent.name = "Recent"
@@ -240,7 +242,7 @@ func _build_ui() -> void:
 	all_list.add_theme_constant_override("separation", 8)
 	all_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all_scroll.add_child(all_list)
-	all_button = Style.button("All games ▸", 17)
+	all_button = Style.button("All journeys ▸", 17)
 	all_button.name = "AllButton"
 	all_button.flat = true
 	all_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT

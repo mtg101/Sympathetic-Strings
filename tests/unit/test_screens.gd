@@ -52,7 +52,7 @@ func test_the_title_screen_lists_the_latest_games_and_all_of_them() -> void:
 		_saved("Ship%d" % i, i)
 	var title := _scene("res://scenes/title.tscn")
 	assert_int(title.recent.get_child_count()).is_equal(5)
-	assert_str(title.all_button.text).is_equal("All games (7) ▸")
+	assert_str(title.all_button.text).is_equal("All journeys (7) ▸")
 	title.show_all(true)
 	await get_tree().process_frame
 	assert_int(title.all_list.get_child_count()).is_equal(7)

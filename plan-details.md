@@ -20,11 +20,13 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 - The ship view: built; how close and far it goes, and whether it eases back behind the ship on its own, settled by playing.
 - The system map: built; still to do, a thing still being made shown by name and kind (when things are made).
+- Names overlap where places line up: on the system map near the star (Home I and II), and the names over places in space (seen in the first pictures, 24 Dec). Spread or fade them when the maps are next worked on.
+- Both maps zoom, turn and move (`map_view.gd`), fresh each time they open.
 - The galaxy map: built; still to do, picking a known system autopilots there through the systems between (with jumping).
 
 ## Games, saves and options
 
-- Built: the games list, autosave (on every arrival and on closing; after each jump, situation and refit as they come), the Esc menu with sound and view options.
+- Built: the journeys list ("games" in the code), autosave (on every arrival and on closing; after each jump, situation and refit as they come), the Esc menu with sound and view options.
 - Still to do: a voice group in the options, with the ship's voice; and when the save's version first changes, an older save read and upgraded, not refused (as KTBT's `save_upgrades.gd`).
 
 ## The systems

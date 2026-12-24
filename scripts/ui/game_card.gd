@@ -1,6 +1,6 @@
 extends RefCounted
 ## A saved game told in words, for the title screen: a line for the short list, and its full details
-## for the hover and "All games".
+## for the hover.
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
@@ -23,7 +23,12 @@ static func short(game: Dictionary) -> String:
 	return "%s\n%s" % [ship_name(game), progress(game)]
 
 
-## Everything worth knowing about a game, for its hover and "All games".
+## All journeys' two lines: the ship, then where it's got to and when it was last played.
+static func summary(game: Dictionary) -> String:
+	return "%s\n%s · played %s" % [ship_name(game), progress(game), day(int(game.get("last_played", 0)))]
+
+
+## Everything worth knowing about a journey, for its hover.
 static func details(game: Dictionary) -> String:
 	var ship: Dictionary = game.get("ship", {})
 	var sheet: Dictionary = ship.get("sheet", {})

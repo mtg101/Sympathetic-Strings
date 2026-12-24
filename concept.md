@@ -48,10 +48,10 @@ You can autopilot back through any system you know. A trip out and back home is 
 
 As in KTBT and WAISAD (Russell, 23 Dec 2026):
 
-- **A game is one galaxy and its ship,** with every voyage taken in it. The opening screen lists the games: carry one on, start a new one (a new ship in the yard, a new galaxy), or delete one, which asks first.
+- **A journey is one galaxy and its ship,** with every voyage taken in it; the player sees "journeys", never "games" (Russell, 24 Dec 2026; the code and save files still say game). The opening screen lists the journeys, each in two lines (the ship, where it's got to and when it was last played; the whole sheet on hover): carry one on, start a new one (a new ship in the yard, a new galaxy), or delete one, which asks first.
 - **Autosave, always.** No save button and no "your progress will be lost": the game saves after each jump, each situation, each refit and when the window closes. Close it at any time and next time it carries on.
 - **The format:** one human-readable JSON file per game in Godot's `user://saves/`, with what was made for it (pictures, models, themes) kept beside it, so a game reloads without making anything again. Deleting a game deletes those too; a voyage's published log is a page of its own, so it stays.
-- **Esc** pauses: Resume, Options, Back to the games, Save and quit. **Options** on a page of their own, in groups (sound, voice, the view), with the keys and pad help at the foot; the menus work with keys, mouse or a pad.
+- **Esc** pauses: Resume, Options, then in a system Save and quit to title and Save and quit to desktop (in the yard Back to title, on the title screen Quit). **Options** on a page of their own, in groups (sound, voice, the view), with the keys and pad help at the foot; the menus work with keys, mouse or a pad.
 
 ## The ship
 

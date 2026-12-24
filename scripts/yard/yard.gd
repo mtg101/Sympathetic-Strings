@@ -173,7 +173,7 @@ func _build_ui() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
-	var back := Style.button("Back to the games", 18)
+	var back := Style.button("Back to title", 18)
 	back.pressed.connect(func() -> void: Game.to_title())
 	buttons.add_child(back)
 	var clear := Style.button("Clear all", 18)

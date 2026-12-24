@@ -16,9 +16,9 @@ func _menu(where: String) -> GameMenu:
 
 
 func test_the_menu_has_what_fits_where_its_opened() -> void:
-	assert_array(_menu("title").choices()).is_equal(["Resume", "Options", "Quit game"])
-	assert_array(_menu("yard").choices()).is_equal(["Resume", "Options", "Back to the games"])
-	assert_array(_menu("system").choices()).is_equal(["Resume", "Options", "Back to the games", "Save and quit"])
+	assert_array(_menu("title").choices()).is_equal(["Resume", "Options", "Quit"])
+	assert_array(_menu("yard").choices()).is_equal(["Resume", "Options", "Back to title"])
+	assert_array(_menu("system").choices()).is_equal(["Resume", "Options", "Save and quit to title", "Save and quit to desktop"])
 
 
 func test_options_open_on_their_own_page_and_back() -> void:
