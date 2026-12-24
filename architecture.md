@@ -14,7 +14,9 @@ Nothing of the game is built yet: the first proofs are text and music try-outs. 
 From the concept; each line moves to "What's built" with its detail when it is.
 
 - **Stages, one heavy job each:** the yard, the jump, flight, a situation, autopilot home. Each stage has the graphics card to itself.
-- **Layers for a system,** each told about the ones before: star, theme, planets, extras, situation, parts of the theme. Code rolls each layer's dice; the AI makes sense of them.
+- **Layers for a system,** each told about the ones before: star, sky, theme, planets, extras, situation, parts of the theme. The sky is a shader drawn from settings the AI chooses, so it costs no card time. Code rolls each layer's dice; the AI makes sense of them.
+- **The view and the maps:** a third-person camera round the ship; a system map and a galaxy map drawn from what code knows, used to choose where the ship goes.
+- **Games and saves:** one JSON file per game (a galaxy, its seed and its ship) in `user://saves/`, written after each jump, situation and refit; what was made kept beside it. An Esc menu with options, from WAISAD's.
 - **Facts in code:** damage, passengers, what's solved, which parts of the theme are back, the map. The AI chooses and narrates.
 - **The fake AI** answers from fixtures in the tests, so everything runs on GitHub with no card.
 

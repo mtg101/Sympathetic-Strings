@@ -14,8 +14,8 @@ Your ship keeps the log. When you get home, the voyage becomes a web page you ca
 
 A personal exploration, built with Claude Code, following on from [When All Is Said and Done](https://github.com/mtg101/WAISAD). Progress is in the [devlog](https://mtg101.github.io/Sympathetic-Strings/).
 
-- **Now** (23 Dec 2026): the concept is being refined, and the project is set up (tests on GitHub, the plan and its checks). Nothing playable yet.
-- **Next:** the first proofs, cheap and in text and sound before anything is drawn: twenty systems written by the AI, three linked systems played in text, ten themes matched by ear.
+- **Now** (23 Dec 2026): the concept is refined, and the project is set up (tests on GitHub, the plan and its checks). Nothing playable yet.
+- **Next:** the first proofs, cheap and in text and sound before anything is drawn: twenty systems written by the AI, ten themes matched by ear, three linked systems played in text.
 
 ## The documents
 

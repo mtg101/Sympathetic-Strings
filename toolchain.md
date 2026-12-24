@@ -31,7 +31,7 @@ The models and tools shared with WAISAD are the same installs: nothing needs dow
 
 - **Repo:** [mtg101/Sympathetic-Strings](https://github.com/mtg101/Sympathetic-Strings), public. Wiki and projects off; issues on.
 - **Licences:** code under GPL-3.0 ([LICENSE](LICENSE)); documentation and original creative work under CC BY-SA 4.0 ([LICENSE-ASSETS.md](LICENSE-ASSETS.md)).
-- **Security, all of GitHub's free protections on** (23 Dec 2026): Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting, and code scanning's default setup (CodeQL, which scans the Python tools and the workflow; GDScript isn't a language it knows). Secret scanning's generic patterns and validity checks aren't free, so they're off.
+- **Security, all of GitHub's free protections on** (23 Dec 2026): Dependabot alerts and security updates, secret scanning and push protection, private vulnerability reporting, and code scanning's default setup (CodeQL, which finds the Python tools and gdUnit4's few C# files to scan; GDScript isn't a language it knows). Secret scanning's generic patterns and validity checks aren't free, so they're off.
 - **Dependabot** (`.github/dependabot.yml`) opens one grouped pull request a week each for GitHub Actions and the Python tools; these are the only pull requests (see CLAUDE.md for how they're handled).
 - **Tests on GitHub:** `.github/workflows/tests.yml`, on every push to `main` and on Dependabot's pull requests. Godot's version there is pinned to the same as the PC's.
 - **Devlog:** GitHub Pages from `docs/` on `main`, at https://mtg101.github.io/Sympathetic-Strings/.

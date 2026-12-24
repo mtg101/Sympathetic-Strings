@@ -25,13 +25,33 @@ So here:
 ## The loop
 
 1. **Arrive.** The system's theme plays, but it's thin and has parts missing.
-2. **Look round.** Fly between the star, planets, moons, belts and stations.
+2. **Look round.** Choose where to go (the star, planets, moons, belts, stations) and the ship flies itself there.
 3. **Find out what's going on,** and deal with it in your own words.
 4. **The music comes back,** a part at a time.
-5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear.
+5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear: the one time you fly by hand.
 6. **Jump.** The ship writes its log, and the next system is made.
 
+**Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. Steering by hand is kept for the wormhole, where it's the game.
+
 You can autopilot back through any system you know. A trip out and back home is **one voyage, and one published log**. The ship and the map carry on into the next voyage.
+
+## The view and the maps
+
+(Russell, 23 Dec 2026.)
+
+- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship is always finished (it was made in the yard), so looking closely never shows anything half-made.
+- **The system map** shows the star, planets, moons, belts, stations and the wormholes, laid out by code. Pick something on it and the ship flies there. Something still being made is shown as what it is, named, before it can be seen close.
+- **The galaxy map** shows the systems you know and the wormholes joining them. Pick a known system and the ship autopilots there through the systems on the way. Each wormhole not yet taken is a line to a blank: nothing about what's beyond until you're near it and its theme leaks through (decided 23 Dec 2026).
+- Both maps draw only what code already knows (the map belongs to code), so they cost nothing to make and are never out of step with the game.
+
+## Games, saves and options
+
+As in KTBT and WAISAD (Russell, 23 Dec 2026):
+
+- **A game is one galaxy and its ship,** with every voyage taken in it. The opening screen lists the games: carry one on, start a new one (a new ship in the yard, a new galaxy), or delete one, which asks first.
+- **Autosave, always.** No save button and no "your progress will be lost": the game saves after each jump, each situation, each refit and when the window closes. Close it at any time and next time it carries on.
+- **The format:** one human-readable JSON file per game in Godot's `user://saves/`, with what was made for it (pictures, models, themes) kept beside it, so a game reloads without making anything again. Deleting a game deletes those too; a voyage's published log is a page of its own, so it stays.
+- **Esc** pauses: Resume, Options, Back to the games, Save and quit. **Options** on a page of their own, in groups (sound, voice, the view), with the keys and pad help at the foot; the menus work with keys, mouse or a pad.
 
 ## The ship
 
@@ -44,6 +64,8 @@ The player writes it in plain text, and that text is always kept as the original
 | Features, up to four, each with a drawback | A greenhouse, but it needs sunlight |
 | Wormhole effect | Tears space like wet paper |
 | Hum | Low, with a groan in it |
+
+**When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
 **The yard.** The painter makes four pictures, the player picks one, and it's made into a 3D model.
 
@@ -60,24 +82,37 @@ Code rolls the dice and the AI makes sense of the result. Small models repeat th
 
 Each layer is told about the ones before:
 
-1. **Star:** name, type, look
-2. **Theme:** the music, from the star and a mood
-3. **Planets:** type, any life, look, sometimes a special name
-4. **Extras:** moons, asteroid belts, stations, obelisks, other ships
-5. **Situation:** what's gone wrong, using what's already there
-6. **Parts of the theme:** which places hold them, and what brings each one back
+1. **Star:** name, type, look; sometimes two
+2. **Sky:** what's seen far off, from the star and a mood (below)
+3. **Theme:** the music, from the star and a mood
+4. **Planets:** type, any life, look, sometimes a special name
+5. **Extras:** moons, asteroid belts, comets, stations, obelisks, other ships
+6. **Situation:** what's gone wrong, using what's already there
+7. **Parts of the theme:** which places hold them, and what brings each one back
 
 > *Example.* A dim red star. An ocean world whose creatures sing. An obelisk in orbit. The singing stopped when the obelisk arrived, and without it the wormhole is shut.
 
 What's made is kept. Go back and it's the same place, with the same tune.
 
+**The sky.** What's seen at a distance, around every system:
+
+- **Far off, all round:** background stars coloured by temperature, a few bright; the galaxy's band, a glowing strip with dark dust lanes; nebulae (glowing red gas, blue lit dust, dark clouds that blot out the stars behind, small rings left by dying stars); star clusters; other galaxies as faint smudges.
+- **In the system, at a distance:** a second sun in a binary; planets as bright points, some with rings; comets, their tails pointing away from the star; the asteroid belt as a faint band, and a dust glow along the plane the planets orbit in.
+- **Rare, a system's headline:** a pulsar flashing on a steady beat (its radio signal, as sound, really is a rhythm: a system whose broken music has a heartbeat); a black hole, with a glowing disc and the stars around it bent; a supernova's glowing threads, or a star about to go; and near a wormhole, its light and the next system's star.
+
+It's brighter than real space (decided 23 Dec 2026), which by eye is nearly black, but holds only real kinds of thing: worth looking at, still believable, and something definite for the AI to describe. It's all one galaxy: its band lies the same way from every system, shifted a little by where the system is on the map, so the player has a sense of direction.
+
+Code rolls what's in the sky: how thick the stars are, where the band lies, none to two nebulae, perhaps a cluster or a galaxy, and now and then a rare object. The AI names it and sets its colours and shape from the star and the mood. It's drawn by a shader from those settings, as the wormhole effect is, so a sky costs almost nothing, never needs the card, and is there the moment you arrive. A rare object is one of the system's odd ingredients: it can be what the situation is about, not just scenery.
+
 **The map** belongs to code: how many wormholes a system has, which are dead ends, and which loop back to somewhere known.
+
+**The galaxy is made as it's discovered** (Russell, 23 Dec 2026). Nothing exists until a wormhole leads to it, and each new game has its own seed, so every play is a different galaxy. Within one game, what's been made is kept for good.
 
 ## Situations
 
-You type or say what you try. The AI judges it against the ship sheet and the facts of the system, and picks from a few outcomes: it works, it works at a cost, or it goes wrong. Then it tells what happened. A whaler with a greenhouse has different options from a nervous racing yacht.
+You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with a greenhouse has different options from a nervous racing yacht.
 
-- **Code keeps the facts:** damage, passengers, what's solved, which parts of the theme are back. The AI chooses and narrates; it doesn't do the bookkeeping.
+- **Code keeps the facts:** damage, passengers, what's solved, which parts of the theme are back. The AI judges and narrates; it doesn't do the bookkeeping.
 - **Never stuck.** If things go badly the part still comes back, but sour. The way opens, and the log remembers how.
 
 ## Music and sound
@@ -85,7 +120,7 @@ You type or say what you try. The AI judges it against the ship sheet and the fa
 **The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and the wormhole generator opens it by playing the right tune.
 
 **Themes**
-- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue.
+- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting are tried side by side in the themes proof: frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest).
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.
 
@@ -118,6 +153,7 @@ What things cost, from WAISAD's timings on a 12 GB card:
 
 | Thing | Made as | Time |
 |---|---|---|
+| Sky | A shader, from settings the AI chooses | Almost nothing |
 | Star, planet, moon | A sphere with a painted surface | About 5 s |
 | Asteroid belt | A few rocks, reused | Almost nothing |
 | Station or ship | Picture, then 3D model | About 6 s rough, 40 to 100 s whole |
