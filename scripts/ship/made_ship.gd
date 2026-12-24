@@ -3,9 +3,11 @@ extends Node3D
 ## file (Shaper.load_model), fitted to the ship's length and centred, wearing one of three looks drawn
 ## by code (golden rule 3: the AI paints and shapes, code dresses): as painted (the model's own),
 ## weathered, or clean. Offers the default ship's calls (set_thrust, thrust), so flying it is the same.
-## swap() puts the whole model in where the rough one was.
+## Made with no file yet (launched before its whole shape's done), it shows the default ship as a pale
+## outline (rule 2: something there, plainly not their ship yet); swap() puts the whole model in its place.
 
 const Shaper = preload("res://scripts/ai/shaper.gd")
+const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 
 const LOOKS := ["painted", "weathered", "clean"]
 const LOOK_WORDS := {"painted": "As painted", "weathered": "Weathered", "clean": "Clean"}
@@ -24,10 +26,16 @@ func _init(model_path: String = "", wearing: String = "painted") -> void:
 	look = wearing if wearing in LOOKS else "painted"
 	if model_path != "":
 		swap(model_path)
+	if _model == null:
+		var waiting := GenericShip.new()
+		waiting.outline(true)
+		_model = waiting
+		_model.name = "Waiting"
+		add_child(_model)
 
 
-## Shows the model in this file (the whole one in place of the rough). False if it can't be read: the
-## ship keeps what it had.
+## Shows the model in this file (in place of the outline, or of an older journey's rough shape). False if
+## it can't be read: the ship keeps what it had.
 func swap(model_path: String) -> bool:
 	var model := Shaper.load_model(model_path)
 	if model == null:
@@ -47,8 +55,8 @@ func swap(model_path: String) -> bool:
 ## Dresses the model in one of the three looks.
 func wear(wearing: String) -> void:
 	look = wearing if wearing in LOOKS else "painted"
-	if _model == null:
-		return
+	if _model == null or path == "":
+		return  # (the outline waiting for the shape keeps its pale look)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = null if look == "painted" else _dressed(mesh, look)
 
@@ -61,6 +69,7 @@ static func _dressed(mesh: MeshInstance3D, wearing: String) -> StandardMaterial3
 		made.albedo_texture = (own as BaseMaterial3D).albedo_texture
 		made.albedo_color = (own as BaseMaterial3D).albedo_color
 		made.vertex_color_use_as_albedo = (own as BaseMaterial3D).vertex_color_use_as_albedo  # (a rough shape's colours are on its corners)
+		made.vertex_color_is_srgb = (own as BaseMaterial3D).vertex_color_is_srgb
 	if wearing == "weathered":
 		made.albedo_color = made.albedo_color.darkened(0.3).lerp(Color(0.45, 0.35, 0.25), 0.2)
 		made.roughness = 0.95

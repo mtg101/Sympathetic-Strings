@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The yard's pictures stage (pictures_stage.gd), on the fake painter: four painted one at a time from
+## The yard's pictures stage (pictures_stage.gd), on the fake painter: five painted one at a time from
 ## the words alone (no sketch), the first picked till the player picks; a change repaints only the
 ## picked one, from itself, its words kept; at most one change waits per picture; the same words keep
 ## the set, changed words paint a new one; stopped mid-asking, nothing's left waiting.
@@ -29,23 +29,23 @@ func after_test() -> void:
 	DirAccess.remove_absolute(FOLDER)
 
 
-func test_four_pictures_are_painted_from_the_words_alone_the_first_picked() -> void:
+func test_five_pictures_are_painted_from_the_words_alone_the_first_picked() -> void:
 	var asked_before: int = _painter().asked.size()
 	yard.find_child("PaintShip", true, false).pressed.emit()
 	await _painted()
 	var pictures: Node = yard.strip.pictures
 	assert_str(yard.strip.stage).is_equal("pictures")
 	var asks: Array = _painter().asked.slice(asked_before)
-	assert_int(asks.size()).is_equal(4)
+	assert_int(asks.size()).is_equal(5)
 	for ask: Dictionary in asks:
 		assert_str(ask["prompt"]).contains("An old whaler of patched copper").contains("bright green background")
 		assert_str(ask["reference"]).is_empty()
-	for i in 4:
+	for i in 5:
 		assert_bool(FileAccess.file_exists(pictures.paths[i])).is_true()
 		assert_object(pictures.tiles[i].icon).is_not_null()
 	assert_int(pictures.chosen).is_equal(0)
 	assert_bool(pictures.tiles[0].button_pressed).is_true()
-	assert_str(yard.strip.status.text).contains("Click the picture closest to your ship")  # (not left at "Painting picture 4 of 4")
+	assert_str(yard.strip.status.text).contains("Click the picture closest to your ship")  # (not left at "Painting picture 5 of 5")
 
 
 func test_picking_a_picture() -> void:
@@ -112,7 +112,7 @@ func test_the_same_words_keep_the_set_new_words_paint_a_new_one() -> void:
 	yard.description.text = "A black cube covered in machinery"
 	yard.find_child("PaintAgain", true, false).pressed.emit()
 	await _painted()
-	assert_int(_painter().asked.size()).is_equal(asked_before + 4)
+	assert_int(_painter().asked.size()).is_equal(asked_before + yard.strip.pictures.PICTURES)
 	assert_str(_painter().asked[-1]["prompt"]).contains("A black cube covered in machinery")
 
 
@@ -160,13 +160,13 @@ func test_the_picture_looked_at_is_shown_large_while_choosing() -> void:
 	pictures.tiles[2].mouse_exited.emit()
 	assert_bool(yard.preview.texture.get_image().get_data() == hovered.get_data()).is_false()  # (back to the picked one)
 	yard.find_child("ToShape", true, false).pressed.emit()
-	assert_bool(yard.preview.visible).is_false()
-	assert_bool(yard.ship.visible).is_true()
+	assert_bool(yard.preview.visible).is_true()  # (the picked picture stays on show while its shape's made: test_shape)
+	assert_bool(yard.ship.visible).is_false()
 
 
-func test_the_four_fake_pictures_are_plainly_different() -> void:
+func test_the_five_fake_pictures_are_plainly_different() -> void:
 	var first := FakePainter.draw("a ship", 1, "")
-	for seed_n in [2, 3, 4]:
+	for seed_n in [2, 3, 4, 5]:
 		assert_bool(FakePainter.draw("a ship", seed_n, "").get_data() == first.get_data()).is_false()
 
 

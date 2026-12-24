@@ -20,7 +20,7 @@ func before_test() -> void:
 func after_test() -> void:
 	for game in SaveStore.list_games():
 		SaveStore.delete_game(str(game["id"]))
-	SaveStore.folder = "user://saves/"
+	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 	Game.current = {}
 	get_tree().paused = false
 

@@ -50,6 +50,7 @@ func _init() -> void:
 	_shown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_shown.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_shown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_shown.size_flags_vertical = Control.SIZE_FILL  # (the box's whole height, so a tall one's words start at its top: Russell, 24 Dec)
 	_shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shown.add_theme_font_size_override("font_size", 16)
 	add_child(_shown)
@@ -107,6 +108,15 @@ func close() -> void:
 	if is_open():
 		editor.get_parent().remove_child(editor)
 	_refresh()
+
+
+## A click anywhere outside the open field closes it (Russell, 24 Dec: clicking empty space took no focus,
+## so it stayed open till another field was clicked).
+func _input(event: InputEvent) -> void:
+	if not is_open() or not (event is InputEventMouseButton and event.pressed):
+		return
+	if not editor.get_global_rect().has_point((event as InputEventMouseButton).position):
+		editor.release_focus()  # (closes it: focus_exited)
 
 
 func _gui_input(event: InputEvent) -> void:

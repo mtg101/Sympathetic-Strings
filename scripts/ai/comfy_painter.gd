@@ -2,7 +2,7 @@ extends "res://scripts/ai/painter.gd"
 # gdlint: disable=max-line-length, max-returns
 ## The real painter: FLUX.2 Klein 4B in ComfyUI (tools/made/klein_api.json: Klein and its text encoder
 ## at 4 bits through ComfyUI-GGUF, 384 px, 2 steps), cut down from WAISAD's scene_maker.gd. ComfyUI is
-## started with no window as the game starts (and warmed up: Makers.warm_up), if it isn't answering
+## started with no window as the game starts (Makers.start_up), if it isn't answering
 ## already, and stopped when the game ends (only if this game started it). Beside the 9B on the card, its models are moved off
 ## after each picture (24 Dec: kept loaded, the card filled and 1.3 GB spilled into ordinary memory).
 ##
@@ -26,19 +26,12 @@ const SWITCHES := ["--disable-dynamic-vram", "--disable-pinned-memory", "--reser
 ## How long ComfyUI may take to start, and a picture to come.
 const START_SECONDS := 180
 const PAINT_SECONDS := 300
-## The warm-up picture's width and height (pixels).
-const WARM_UP_SIZE := 64
 
 ## Why it can't paint ("" while it can): ComfyUI couldn't be found or started.
 var broken := ""
 var _pid := 0
 var _starting := false
 var _stops := 0
-var _warming := false
-
-
-func _init() -> void:
-	wants_warm_up = true  # (its first job reads Klein and its encoder off the disk: 17.5 s in the game, 24 Dec)
 
 
 func describe() -> String:
@@ -51,9 +44,7 @@ func is_starting() -> bool:
 
 
 func loading() -> String:
-	if _starting:
-		return "Starting the painter"
-	return "Warming up the painter" if _warming else ""
+	return "Starting the painter" if _starting else ""
 
 
 ## ComfyUI answering, started if need be: "" when it is, else why not. Called as the game starts
@@ -72,13 +63,6 @@ func get_ready() -> String:
 
 
 func paint(ask_for: Dictionary, out_path: String) -> Dictionary:
-	_warming = bool(ask_for.get("warm_up", false))
-	var made := await _paint(ask_for, out_path)
-	_warming = false
-	return made
-
-
-func _paint(ask_for: Dictionary, out_path: String) -> Dictionary:
 	var started := Time.get_ticks_msec()
 	var was := _stops
 	var why := await get_ready()
@@ -90,9 +74,6 @@ func _paint(ask_for: Dictionary, out_path: String) -> Dictionary:
 	flow["76"]["inputs"]["value"] = str(ask_for.get("prompt", ""))
 	flow["77:86"]["inputs"]["noise_seed"] = int(ask_for.get("seed", 1))
 	flow["78"]["inputs"]["filename_prefix"] = "strings_yard"
-	if _warming:
-		flow["77:84"]["inputs"]["value"] = WARM_UP_SIZE  # (a tiny picture: every model loaded, little painting)
-		flow["77:85"]["inputs"]["value"] = WARM_UP_SIZE
 	var sent := await _ask(HTTPClient.METHOD_POST, COMFY + "/prompt", JSON.stringify({"prompt": whole_numbers(flow)}), 30.0)
 	var queued: Variant = JSON.parse_string(sent["body"].get_string_from_utf8()) if sent["ok"] else null
 	if not queued is Dictionary or not queued.has("prompt_id"):

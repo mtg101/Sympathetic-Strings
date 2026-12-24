@@ -46,6 +46,39 @@ func test_it_opens_over_the_screen_and_closes_keeping_the_words() -> void:
 	assert_str(field.text).is_equal("Whale-song pipes that can sing a lost part back")
 
 
+func test_a_click_outside_the_open_field_closes_it_keeping_the_words() -> void:
+	var field := _field_in_a_layer(60)
+	await get_tree().process_frame
+	field.open()
+	await get_tree().process_frame
+	field.editor.text = "Patched copper"
+	field.editor.text_changed.emit()
+	var inside := InputEventMouseButton.new()
+	inside.button_index = MOUSE_BUTTON_LEFT
+	inside.pressed = true
+	inside.position = field.editor.get_global_rect().get_center()
+	field._input(inside)
+	assert_bool(field.is_open()).is_true()  # (a click inside keeps editing)
+	var outside := inside.duplicate() as InputEventMouseButton
+	outside.position = field.editor.get_global_rect().end + Vector2(50, 50)
+	field._input(outside)
+	await get_tree().process_frame
+	assert_bool(field.is_open()).is_false()
+	assert_str(field.text).is_equal("Patched copper")
+
+
+func test_a_tall_fields_words_start_at_its_top() -> void:
+	var field := _field_in_a_layer(200)
+	field.rest_lines = 4
+	field.text = "An old whaling ship, refitted for the stars."
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var shown: Label = field.get_node("Shown")
+	assert_int(shown.vertical_alignment).is_equal(VERTICAL_ALIGNMENT_TOP)
+	assert_float(shown.position.y).is_less(10.0)  # (not centred in the box)
+	assert_float(shown.size.y).is_greater(field.size.y * 0.8)
+
+
 func test_the_count_warns_near_the_limit() -> void:
 	var field := _field_in_a_layer(10)
 	await get_tree().process_frame

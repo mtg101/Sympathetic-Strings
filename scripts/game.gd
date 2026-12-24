@@ -6,6 +6,7 @@ extends Node
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const Settings = preload("res://scripts/settings.gd")
+const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 const Hovers = preload("res://scripts/ui/hovers.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const ShipHum = preload("res://scripts/sound/ship_hum.gd")
@@ -15,7 +16,7 @@ const ShipWorks = preload("res://scripts/ai/ship_works.gd")
 const LoadingBadge = preload("res://scripts/ui/loading_badge.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
-const TripoSRShaper = preload("res://scripts/ai/triposr_shaper.gd")
+const TrellisShaper = preload("res://scripts/ai/trellis_shaper.gd")
 
 const TITLE := "res://scenes/title.tscn"
 const YARD := "res://scenes/yard.tscn"
@@ -52,14 +53,16 @@ var _launched_behind := false
 
 
 func _ready() -> void:
+	if under_test():
+		use_test_folders()
 	get_tree().auto_accept_quit = false  # (closing the window saves first: _notification)
 	Settings.apply()
 	add_child(Hovers.new())  # (every hover drawn as the game's own card)
 	makers = Makers.new()
 	add_child(makers)
 	if wants_real_makers():
-		makers.use(OllamaWords.new(), ComfyPainter.new(), TripoSRShaper.new())  # (the whole shape TRELLIS.2's, in the painter's ComfyUI)
-		makers.call_deferred("warm_up")  # (ComfyUI started and its first slow picture painted from the title screen: done before anyone paints, rule 2)
+		makers.use(OllamaWords.new(), ComfyPainter.new(), TrellisShaper.new())  # (TRELLIS.2, in the painter's ComfyUI)
+		makers.call_deferred("start_up")  # (ComfyUI and the shape server started from the title screen, before anyone paints: rule 2)
 	add_child(LoadingBadge.new())  # (a model loading, shown on every screen)
 	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe()})
 	ship_works = ShipWorks.new()
@@ -81,6 +84,23 @@ func _ready() -> void:
 
 
 ## Whether the real models make things (the 9B and Klein): played, yes; the tests (headless, gdUnit),
+## Whether this is a test run (gdUnit's runner).
+static func under_test() -> bool:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.contains("GdUnitCmdTool"):
+			return true
+	return false
+
+
+## A test run keeps its saves, yard pictures and settings in a folder of its own: the game shares
+## user:// with the tests, and a test run while Russell played deleted his yard's pictures (24 Dec).
+static func use_test_folders() -> void:
+	SaveStore.home = "user://test/saves/"
+	SaveStore.folder = SaveStore.home
+	PicturesStage.home = "user://test/yard/"
+	Settings.use_file("user://test/settings.cfg")
+
+
 ## GitHub's pictures (--shot=) and anything started with --fake keep the stand-ins, so they never need
 ## the graphics card or Ollama.
 static func wants_real_makers() -> bool:

@@ -2,7 +2,7 @@ extends "res://scripts/ai/painter.gd"
 ## The fake painter: a placeholder picture drawn in code, a ship's outline on a dark ground, so the
 ## yard's pictures stage runs with no graphics card. The same ask always gives the same picture: its
 ## colour from the reference's (the picture being changed) if there is one, else from the
-## words; its form (winged, round, boxy, a needle) and proportions from the seed, so four pictures of
+## words; its form (winged, round, boxy, a needle) and proportions from the seed, so the pictures of
 ## one ship are plainly different, as the real painter's seeds are. Takes its time
 ## (fake_time.gd).
 

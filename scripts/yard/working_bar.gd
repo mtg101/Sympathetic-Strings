@@ -50,12 +50,8 @@ func _exit_tree() -> void:
 
 ## A job's name in the player's words.
 static func words_for(what: String) -> String:
-	if what == "warm-up":
-		return "Warming up the painter"
 	if what == PicturePrompt.TITLE:
 		return "Reading your words"
-	if what == Shaper.ROUGH + " shape":
-		return "Making its rough 3D shape"
 	if what == Shaper.WHOLE + " shape":
 		return "Making it whole from every side"
 	if what.begins_with("picture "):

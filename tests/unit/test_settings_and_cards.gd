@@ -17,7 +17,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	Settings.use_file("user://settings.cfg")
+	Settings.use_file("user://test/settings.cfg")  # (the test run's own: Game.use_test_folders)
 	Settings.apply()
 
 

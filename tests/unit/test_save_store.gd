@@ -15,7 +15,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	_clear()
-	SaveStore.folder = "user://saves/"
+	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 
 
 func _clear() -> void:
@@ -97,3 +97,11 @@ func test_deleting_a_game_takes_what_was_made_for_it_too() -> void:
 func test_deleting_never_reaches_outside_the_saves() -> void:
 	assert_bool(SaveStore.delete_game("../settings")).is_false()
 	assert_bool(SaveStore.delete_game("")).is_false()
+
+
+func test_a_test_run_never_touches_the_players_own_folders() -> void:
+	# (a test run while Russell played deleted his yard's pictures, 24 Dec: the game and the tests share user://)
+	assert_bool(Game.under_test()).is_true()
+	assert_str(SaveStore.home).starts_with("user://test/")
+	assert_str(preload("res://scripts/yard/pictures_stage.gd").home).starts_with("user://test/")
+	assert_str(preload("res://scripts/settings.gd").kept_file()).starts_with("user://test/")

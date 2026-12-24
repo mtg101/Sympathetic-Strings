@@ -2,7 +2,7 @@ extends PanelContainer
 # gdlint: disable=max-line-length
 ## The yard's ship builder (concept: "The yard"), the strip under the ship: its stages in a row
 ## (Pictures, Shape) and the one at hand below. The player's name and words come first, in the panel on
-## the left, and the ship is made from those words alone: "Paint my ship" has four pictures painted
+## the left, and the ship is made from those words alone: "Paint my ship" has five pictures painted
 ## from them (pictures_stage.gd), and Next: shape makes the picked one a 3D model (shape_stage.gd).
 ## Until a model's made the yard shows the default ship, as an outline once painting's begun (rule 2:
 ## never a blank; never the player's ship till it's theirs).
@@ -20,7 +20,7 @@ const ShapeStage = preload("res://scripts/yard/shape_stage.gd")
 const WorkingBar = preload("res://scripts/yard/working_bar.gd")
 
 const STAGES := ["Pictures", "Shape"]
-const START_NOTE := "Your ship is made from your own words: four pictures painted from them, then the one you pick made into its 3D shape. Write about it on the left, then paint it. Or launch as it is, in the yard's own ship."
+const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape. Write about it on the left, then paint it. Or launch as it is, in the yard's own ship."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
@@ -67,7 +67,7 @@ func _init() -> void:
 	column.add_child(_start_box)
 	paint_button = Style.button("Paint my ship", 20, 240)
 	paint_button.name = "PaintShip"
-	Style.tip(paint_button, "Have four pictures of your ship painted from your own words.")
+	Style.tip(paint_button, "Have five pictures of your ship painted from your own words.")
 	paint_button.pressed.connect(go_to_pictures)
 	_start_box.add_child(paint_button)
 
@@ -94,7 +94,7 @@ func _init() -> void:
 	to_shape = Style.button("Next: shape ›", 16)
 	to_shape.name = "ToShape"
 	to_shape.disabled = true
-	Style.tip(to_shape, "Make the picked picture your ship's 3D shape: rough first, then whole.")
+	Style.tip(to_shape, "Make the picked picture your ship's 3D shape, whole from every side: about a minute.")
 	to_shape.pressed.connect(go_to_shape)
 	back_row.add_child(to_shape)
 	pictures.picked.connect(func(_path: String) -> void: to_shape.disabled = false)
@@ -107,7 +107,9 @@ func _init() -> void:
 	shape.says.connect(func(words: String) -> void: status.text = words)
 	shape.model_ready.connect(func(path: String) -> void:
 		model_path = path
-		model_changed.emit(path, shape.look))
+		model_changed.emit(path, shape.look)
+		if stage == "shape":
+			preview.emit(""))  # (the picture gives way to the ship it made)
 	shape.look_picked.connect(func(look: String) -> void:
 		if model_path != "":
 			model_changed.emit(model_path, look))
@@ -138,7 +140,7 @@ func go_to_pictures() -> void:
 		model_changed.emit("", "")
 
 
-## On to the shape: the picked picture made a rough shape, then whole.
+## On to the shape: the picked picture made whole (shown large till it is).
 func go_to_shape() -> void:
 	if pictures.chosen < 0:
 		return
@@ -146,24 +148,31 @@ func go_to_shape() -> void:
 	_show_stage()
 	var i := pictures.chosen
 	shape.start(pictures.paths[i], pictures.folder, "%s#%d" % [pictures.paths[i], (pictures.changes[i] as Array).size()])
-	if Game.ship_works.rough == "" and model_path != "":
-		model_path = ""  # (a different picture: the old model gives way to the outline while the new one's made)
+	if Game.ship_works.whole == "" and model_path != "":
+		model_path = ""  # (a different picture: the old model gives way while the new one's made)
 		model_changed.emit("", "")
+	_show_stage()  # (the picture shown large till its shape comes)
 
 
-## The made model shown, for the ship: {picture, rough, whole, look}, or {} if the default ship is
-## shown (or the model made is for a different picture than the one shown).
+## The model for the ship: {picture, whole ("" while it's made), look}, or {} if no picture's been shaped
+## (or the shape being made is for a different picture than the one shown). Launched before it's whole,
+## the journey flies an outline till it is.
 func model() -> Dictionary:
-	if model_path == "" or Game.ship_works.rough == "" or Game.ship_works.key != shape.watching():
+	if Game.ship_works.key == "" or Game.ship_works.key != shape.watching():
 		return {}
-	return {"picture": Game.ship_works.picture, "rough": Game.ship_works.rough, "whole": Game.ship_works.whole, "look": shape.look}
+	return {"picture": Game.ship_works.picture, "whole": Game.ship_works.whole, "look": shape.look}
 
 
 func _show_stage() -> void:
 	_start_box.visible = stage == ""
 	_pictures_box.visible = stage == "pictures"
 	_shape_box.visible = stage == "shape"
-	preview.emit(pictures.looked_at() if stage == "pictures" else "")
+	var large := ""
+	if stage == "pictures":
+		large = pictures.looked_at()
+	elif stage == "shape" and model_path == "" and pictures.chosen >= 0:
+		large = pictures.paths[pictures.chosen]
+	preview.emit(large)
 	for i in _stage_labels.size():
 		var at: bool = stage == str(STAGES[i]).to_lower()
 		_stage_labels[i].add_theme_color_override("font_color", Style.ACCENT if at else Style.MUTED)

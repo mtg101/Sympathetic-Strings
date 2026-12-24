@@ -4,7 +4,7 @@ extends Node3D
 ## in view at once, each named on its left: the ship's name, the player's own words for it (kept as
 ## the original: golden rule 4), and the ship sheet's fields, filled in by hand until the AI reads
 ## them from the words. They start filled with the concept's example ship, ready to launch or change;
-## Clear all empties them. The ship turns slowly beside them, the default one till the player's is
+## Start from fills them with one of six ready-written ships (starting_ships.gd); Clear all empties them. The ship turns slowly beside them, the default one till the player's is
 ## made; drag to look round it, the wheel to zoom (the mouse over the fields is the fields'). Under it,
 ## the builder strip (builder_strip.gd) makes the ship from the words in stages. Launch starts the
 ## game: a new galaxy, saved, with the ship as it's shown.
@@ -13,6 +13,8 @@ const Style = preload("res://scripts/ui/style.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const ShipLights = preload("res://scripts/ship/ship_lights.gd")
+const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 
@@ -29,14 +31,8 @@ const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and
 const PANEL_WIDTH := 760.0
 ## How big the picture looked at is shown while choosing (above the strip, over the ship).
 const PREVIEW := 420.0
-const EXAMPLE := {
-	"name": "The Patient Whaler",
-	"description": "An old whaling ship, refitted for the stars: patched copper and green glass. It grumbles about everything, but it would never leave you behind.",
-	"personality": "Gloomy, fond of you, hums when nervous",
-	"wormhole_effect": "Tears space like wet paper",
-	"hum": "Low, with a groan in it",
-	"keynote": ["Whale-song pipes that can sing a lost part back", "they only know sad songs"],  # (Russell: tied to the music)
-}
+## The yard starts with the first ship to start from (the concept's example).
+const EXAMPLE: Dictionary = StartingShips.SHIPS[0]
 const FIELDS := ShipSheet.FIELDS
 
 ## The picture looked at while choosing, shown large above the strip.
@@ -52,6 +48,7 @@ var fields := {}
 var keynote: WordsField  # the one thing that makes this ship (concept: Resonances)
 var keynote_cost: WordsField
 var launch: Button
+var start_from: OptionButton
 var strip: BuilderStrip
 var _launching := false
 
@@ -67,8 +64,7 @@ func _ready() -> void:
 	camera.target = ship
 	camera.distance = 9.0
 	camera.drift = 0.15
-	camera.h_offset = -3.6  # (the ship to the right of the fields)
-	camera.v_offset = -1.4  # (and above the builder strip)
+	camera.offset_share = Vector2(-0.4, -0.155)  # (the ship to the right of the fields and above the builder strip, at any zoom)
 	add_child(camera)
 	Game.ship_works.stop()  # (a new ship: nothing shaped yet)
 	_build_ui()
@@ -80,7 +76,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _launching:
-		return  # (the whole model carries on being made: the journey flies the rough one till then)
+		return  # (the whole model carries on being made: the journey flies an outline till then)
 	Game.ship_works.stop()
 	Game.makers.stop()  # (nothing still being made for a yard that's gone)
 
@@ -89,6 +85,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not menu.is_open():
 		get_viewport().set_input_as_handled()
 		menu.open()
+
+
+## One of the ships to start from, chosen from the list (its first entry, the list's name, isn't one).
+func _start_from(index: int) -> void:
+	if index >= 1 and index <= StartingShips.SHIPS.size():
+		fill(StartingShips.SHIPS[index - 1])
+		RunLog.write("start_from", {"ship": StartingShips.SHIPS[index - 1]["name"]})
+	start_from.select(0)
 
 
 ## Fills the fields from a ship laid out as EXAMPLE is ({} empties them all).
@@ -105,7 +109,7 @@ func fill(from: Dictionary) -> void:
 
 ## The ship as the fields have it: {name, description (the player's own words), sheet (with its
 ## keynote), resonances (none yet), model (its 3D
-## model's files and look, if one's shown: {picture, rough, whole ("" till done), look}), and picture
+## model's files and look, once a picture's being shaped: {picture, whole ("" till done), look}), and picture
 ## (the one picked and the player's words for its changes, if one was: {path, changes})}.
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
@@ -258,6 +262,16 @@ func _build_ui() -> void:
 	Style.tip(clear, "Empty every field, to write your own ship from nothing.")
 	clear.pressed.connect(fill.bind({}))
 	buttons.add_child(clear)
+	start_from = OptionButton.new()
+	start_from.name = "StartFrom"
+	start_from.add_theme_font_size_override("font_size", 18)
+	start_from.add_item("Start from…")
+	start_from.set_item_disabled(0, true)
+	for offered: Dictionary in StartingShips.SHIPS:
+		start_from.add_item(str(offered["name"]))
+	Style.tip(start_from, "Fill every field with a ready-written ship, yours to change before you paint it.")
+	start_from.item_selected.connect(_start_from)
+	buttons.add_child(start_from)
 	var push := Control.new()
 	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(push)

@@ -13,8 +13,10 @@ const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const REQUIRED := ["id", "seed", "ship", "galaxy", "where"]
 
-## Where saves live. Tests point this somewhere else so they never touch real games.
-static var folder := "user://saves/"
+## Where saves live (home), and where they're read and written now: tests point folder somewhere else,
+## and a test run moves home too (Game.use_test_folders), so they never touch real games.
+static var home := "user://saves/"
+static var folder := home
 
 
 ## A brand new game, not yet saved: the ship from the yard, the galaxy from galaxy.gd.

@@ -1,11 +1,10 @@
 extends VBoxContainer
 ## The yard's shape stage (concept: "The yard", third stage), in the builder strip: the picked picture
-## made a rough 3D shape, then whole from every side behind it (Game.ship_works, so the whole one
-## carries on after launch), and one of three looks drawn by code to pick. The rough shape is shown as
-## soon as it's made; launching before the whole one's done flies the rough shape until it takes its
-## place (rule 2).
+## made whole from every side (TRELLIS.2, on Game.ship_works, so it carries on after launch), and one of
+## three looks drawn by code to pick meanwhile. The picked picture is shown while it's made (the strip's
+## preview); launching before it's done flies a pale outline until the whole shape takes its place (rule 2).
 
-## A model to show: its file (the rough, then the whole).
+## A model to show: its file (the whole shape; an older journey's rough one).
 signal model_ready(path: String)
 ## The look picked.
 signal look_picked(look: String)
@@ -15,6 +14,9 @@ signal says(words: String)
 const Style = preload("res://scripts/ui/style.gd")
 const MadeShip = preload("res://scripts/ship/made_ship.gd")
 const Shaper = preload("res://scripts/ai/shaper.gd")
+
+## What the status line says while the shape's made.
+const MAKING := "Making your ship whole from the picture, about a minute: pick its look meanwhile, or launch now and it'll be finished in flight."
 
 ## The look picked.
 var look := "painted"
@@ -52,14 +54,12 @@ func _ready() -> void:
 func start(picture: String, folder: String, key: String) -> void:
 	_watching = key
 	Game.ship_works.make(picture, folder, key)
+	for button: Button in look_buttons.values():
+		button.disabled = false  # (the look's picked meanwhile: it's code's, worn the moment the shape comes)
 	if Game.ship_works.whole != "":
 		_on_shaped(Shaper.WHOLE, Game.ship_works.whole)
-	elif Game.ship_works.rough != "":
-		_on_shaped(Shaper.ROUGH, Game.ship_works.rough)
 	else:
-		for button: Button in look_buttons.values():
-			button.disabled = true
-		says.emit("Making its rough shape from the picture…")
+		says.emit(MAKING)
 
 
 ## Which painting it's shaping ("" none yet).
@@ -77,16 +77,11 @@ func pick_look(wearing: String) -> void:
 func _on_shaped(stage: String, path: String) -> void:
 	if Game.ship_works.key != _watching or not is_visible_in_tree():
 		return
-	for button: Button in look_buttons.values():
-		button.disabled = false
 	model_ready.emit(path)
-	if stage == Shaper.ROUGH:
-		says.emit("Its rough shape. Now it's made whole from every side, about 45 s: pick its look meanwhile, or launch now and it'll be finished in flight.")
-	else:
-		says.emit("Your ship, whole. Pick its look, then launch.")
+	says.emit("Your ship, whole. Pick its look, then launch." if stage == Shaper.WHOLE else MAKING)
 
 
 func _on_failed(stage: String, error: String) -> void:
 	if Game.ship_works.key != _watching:
 		return
-	says.emit("Its %s shape couldn't be made (%s). Launch with what's there, or pick another picture." % [stage, error])
+	says.emit("Its %s shape couldn't be made (%s). Back to the pictures and on to its shape again to try once more, or pick another picture." % [stage, error])

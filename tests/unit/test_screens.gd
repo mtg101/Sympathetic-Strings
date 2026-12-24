@@ -17,7 +17,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	_clear()
-	SaveStore.folder = "user://saves/"
+	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 	Game.current = {}
 	get_tree().paused = false
 
@@ -72,6 +72,26 @@ func test_deleting_a_game_takes_two_clicks() -> void:
 	assert_dict(SaveStore.load_game(str(game["id"]))).is_not_empty()
 	delete.pressed.emit()
 	assert_dict(SaveStore.load_game(str(game["id"]))).is_empty()
+
+
+func test_each_ship_to_start_from_fills_the_yard_in_one_choice_the_players_to_change() -> void:
+	var yard := _scene("res://scenes/yard.tscn")
+	var start: OptionButton = yard.find_child("StartFrom", true, false)
+	var ships: Array = preload("res://scripts/ship/starting_ships.gd").SHIPS
+	assert_int(ships.size()).is_equal(6)
+	assert_int(start.item_count).is_equal(7)  # (its own name first, not a ship)
+	for i in ships.size():
+		start.select(i + 1)
+		start.item_selected.emit(i + 1)
+		var ship: Dictionary = yard.ship_from_fields()
+		assert_str(ship["name"]).is_equal(str(ships[i]["name"]))
+		assert_str(ship["description"]).is_equal(str(ships[i]["description"]))
+		assert_str(ship["sheet"]["hum"]).is_equal(str(ships[i]["hum"]))
+		assert_str(ship["sheet"]["keynote"]["cost"]).is_equal(str(ships[i]["keynote"][1]))
+		assert_bool(yard.launch.disabled).is_false()
+		assert_int(start.selected).is_equal(0)  # (ready to choose again)
+	yard.description.text = "Pearl, but gold."
+	assert_str(yard.ship_from_fields()["description"]).is_equal("Pearl, but gold.")  # (the player's to change)
 
 
 func test_the_yard_makes_a_ship_from_its_fields() -> void:

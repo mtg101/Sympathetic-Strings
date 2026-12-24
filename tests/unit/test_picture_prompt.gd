@@ -31,7 +31,7 @@ func after_test() -> void:
 	Game.makers.stop()
 	for game in SaveStore.list_games():
 		SaveStore.delete_game(str(game["id"]))
-	SaveStore.folder = "user://saves/"
+	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 	Game.current = {}
 	if DirAccess.dir_exists_absolute(FOLDER):
 		for file in DirAccess.get_files_at(FOLDER):

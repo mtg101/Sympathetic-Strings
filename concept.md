@@ -39,7 +39,7 @@ You can autopilot back through any system you know. A trip out and back home is 
 
 (Russell, 23 Dec 2026.)
 
-- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship was made in the yard, so looking closely shows what was chosen there; if its whole model wasn't done at launch, the rough shape flies until the whole one takes its place in the first flight. Six views to pick from, by button or C (Russell, 24 Dec 2026): Free (the player's own), Chase, Cinematic, Fly-by, Wide and Over the shoulder (looking the way the ship points); touching the view hands it back to Free.
+- **The normal view is your ship, from outside,** third person. The player moves the view round it, and zooms in and out: right up to the hull, or far enough out to see the ship small against the system. The ship was made in the yard, so looking closely shows what was chosen there; if its whole model wasn't done at launch, an outline flies until the whole one takes its place in the first flight. Six views to pick from, by button or C (Russell, 24 Dec 2026): Free (the player's own), Chase, Cinematic, Fly-by, Wide and Over the shoulder (looking the way the ship points); touching the view hands it back to Free.
 - **The system map** shows the star, planets, moons, belts, stations and the wormholes, laid out by code. Pick something on it and the ship flies there. Something still being made is shown as what it is, named, before it can be seen close.
 - **The galaxy map** shows the systems you know and the wormholes joining them. Pick a known system and the ship autopilots there through the systems on the way. Each wormhole not yet taken is a line to a blank: nothing about what's beyond until you're near it and its theme leaks through (decided 23 Dec 2026).
 - Both maps draw only what code already knows (the map belongs to code), so they cost nothing to make and are never out of step with the game.
@@ -80,7 +80,7 @@ The player writes it in plain text, and that text is always kept as the original
 2. **Pictures:** the painter's prompt is the player's description exactly as written, in a frame code writes (hovering in mid-air, so a ship described like a boat is still off the water, seen at eye level, on a flat background of one bright colour so the ship cuts out cleanly: WAISAD's lessons); the words model only picks the background colour, from code's list, so it's nowhere on the ship (a smaller question than rewriting the words, which could lose them: rule 4). The painter makes four from it, one at a time, each shown as it comes. Nothing else guides the painting, so nothing can contradict the words. The player picks one, and can ask for a change to it in words (only that one is painted again, one at a time; no limit on how many, Russell, 24 Dec 2026: each is the player's own ask, so nothing builds up).
 3. **Shape:** the picked picture is made a rough 3D shape at once, then whole from every side behind it, with its colours. The player picks one of three looks code draws from it (as painted, weathered, clean).
 - **The screen** (Russell, 24 Dec 2026): the name and the player's own words come first, then the stages run in a strip under the ship, with the sheet and keynote open to change throughout. The sheet stays typed by hand in this first yard; the AI reading the words into it comes after.
-- **Never waiting** (rule 2): until the first picture comes (about 20 s the first time, while the models load) the ship shows as a plain outline; while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with the rough shape and the whole one takes its place in the first flight.
+- **Never waiting** (rule 2): until the first picture comes (about 20 s the first time, while Klein loads) the ship shows as a plain outline; while the whole shape's made (about a minute) the picked picture shows; while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with an outline and the whole one takes its place in the first flight.
 - **Facts stay with code** (rule 3): how big the made ship is, and where its back is, code measures from the model itself.
 
 **Animation, simple first:**
@@ -182,7 +182,7 @@ One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60,
 
 - **Engine:** Godot, GDScript.
 - **Storyteller:** `qwen3.5:9b` through Ollama, untrained.
-- **Pictures and models:** FLUX.2 Klein, TripoSR, then TRELLIS.2.
+- **Pictures and models:** FLUX.2 Klein, then TRELLIS.2 (TripoSR's quick rough shape was tried and taken out, 24 Dec: a stand-in that then changes is a distraction when you're crafting your ship; the picked picture shows while TRELLIS.2 works).
 - **Music:** ACE-Step 1.5 (MIT licence), its own code and base model (lego makes each part its own track). Tried 25 Dec 2026.
 - **Voice:** Kokoro on the processor, so the ship can talk while the card is busy. whisper.cpp for speaking to it.
 - **Brought over from WAISAD:** the picture-to-3D pipeline, the storybook, voice, the fake AI for tests, logging everything, the dashboard.

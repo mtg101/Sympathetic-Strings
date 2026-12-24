@@ -1,17 +1,16 @@
 extends Node
 ## The makers (Game's child: Game.makers): the words model, the painter and the shaper, and the
 ## graphics card they share. One heavy job at a time (concept: "Why it's shaped this way"): a job
-## waits its turn. The words model, the painter and the rough shaper are kept on the card together
-## once loaded (the jump timing: the jump fits in 60 s only with them kept, llm-tuning.md); the whole
-## shaper needs the card to itself, so it lets them go, and they load again after it. Everything asked and answered goes in the run log.
+## waits its turn. The painter is kept on the card between pictures once loaded; the words model and
+## the whole shaper each need the card to itself, so each lets the others go, and they load again after it. Everything asked and answered goes in the run log.
 ## The fakes for now (fake_words.gd, fake_painter.gd, fake_shaper.gd); the real models come in after
 ## the jump timing, behind the same calls.
 ##
 ##   var reply := await Game.makers.ask("picture background", messages, schema)   # {ok, text, data, error, ms}
 ##   var made := await Game.makers.paint("picture 2", ask, path)      # {ok, path, error, ms}
-##   var shape := await Game.makers.shape(Shaper.ROUGH, picture, path)
+##   var shape := await Game.makers.shape(Shaper.WHOLE, picture, path)
 
-## A job has started on the card: which model ("words", "painter", "rough", "whole") and what for.
+## A job has started on the card: which model ("words", "painter", "whole") and what for.
 signal started(card: String, what: String)
 ## A job is done (ok or not).
 signal finished(card: String, what: String, ok: bool)
@@ -26,13 +25,14 @@ const FakeWords = preload("res://scripts/ai/fake_words.gd")
 const FakePainter = preload("res://scripts/ai/fake_painter.gd")
 const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
 ## The most jobs waiting their turn (golden rule 1: the queue always empties). The yard asks for at most
-## one question, four pictures and two shapes at once; past this an ask is refused at once (FULL).
-const MAX_WAITING := 8
+## one question, five pictures and one shape at once; past this an ask is refused at once (FULL).
+const MAX_WAITING := 7
 const FULL := "too many jobs waiting"
 ## The models kept on the card together; any other one has it to itself. Not the words model beside the
 ## painter: in the game (24 Dec), the 9B (6.3 GB with its context) and Klein didn't fit beside Godot and
-## the desktop, and spilled into ordinary memory, a picture taking minutes.
-const KEPT := ["painter", Shaper.ROUGH]
+## the desktop, and spilled into ordinary memory, a picture taking minutes. (TripoSR's rough shaper shared
+## with the painter till it left the yard, 24 Dec.)
+const KEPT := ["painter"]
 
 var words: Words
 var painter: Painter
@@ -69,14 +69,13 @@ func busy() -> bool:
 	return _busy
 
 
-## The painter's slow first job done now, on a tiny throwaway picture, if it has one (the real one: its
-## models read off the disk), so the player's first picture isn't slow. Called as the game starts; a
-## job, so a picture asked for meanwhile waits its turn behind it.
-func warm_up() -> void:
-	if shaper.has_method("get_ready"):
-		shaper.call("get_ready")  # (the rough shaper's server loading meanwhile, not a job: it rests off the card when another model's turn comes)
-	if painter.wants_warm_up:
-		await paint("warm-up", {"prompt": "A spaceship.", "seed": 1, "reference": "", "warm_up": true}, "user://warm_up.png")
+## The real makers' servers started (ComfyUI, the shape server), if they have them: not jobs, nothing
+## painted or loaded on the card. Called as the game starts. (A throwaway warm-up picture was painted
+## here till Russell, 24 Dec: it seldom saved time, and cost it for anyone loading a ship from a save.)
+func start_up() -> void:
+	for maker: Node in [painter, shaper]:
+		if maker.has_method("get_ready"):
+			maker.call("get_ready")
 
 
 ## What's loading or starting now, each maker's own word ("Starting the painter"), for the loading badge.
@@ -121,7 +120,7 @@ func paint(what: String, ask_for: Dictionary, out_path: String) -> Dictionary:
 	return made
 
 
-## A model made from a picture to out_path; stage Shaper.ROUGH or Shaper.WHOLE (each its own model on the card).
+## A model made from a picture to out_path: stage Shaper.WHOLE (TRELLIS.2, the card to itself).
 func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	var refused: String = await _turn(stage, stage + " shape")
 	if refused != "":

@@ -1,12 +1,13 @@
 extends Node
 ## The ship works (Game's child: Game.ship_works): makes the player's ship's 3D model from its picked
-## picture (concept: "The yard", third stage), a rough shape first, then the whole one behind it, on
-## the makers. Kept on Game, not the yard, so the whole model carries on being made after launch: the
-## journey flies the rough shape until the whole one takes its place (rule 2). One ship at a time: a
-## new one stops the one before (rule 1). Once launched (for_game), a whole model finished in flight
+## picture (concept: "The yard", third stage): its whole shape (TRELLIS.2), on the makers. Kept on Game,
+## not the yard, so the whole model carries on being made after launch: the journey flies a pale outline
+## until the whole one takes its place (rule 2). One ship at a time: a new one stops the one before
+## (rule 1). (A rough shape came first till TripoSR left the yard, 24 Dec: a journey saved with one still
+## flies it till its whole one's made.) Once launched (for_game), a whole model finished in flight
 ## is kept beside that journey's save and saved into it, whether or not it's still open.
 
-## A shape is ready: stage Shaper.ROUGH or WHOLE, and its file.
+## A shape is ready: stage Shaper.WHOLE (or ROUGH, from an older save), and its file.
 signal shaped(stage: String, path: String)
 ## A shape couldn't be made (the ship keeps what it has).
 signal failed(stage: String, error: String)
@@ -15,7 +16,8 @@ const Shaper = preload("res://scripts/ai/shaper.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 
-## The picture being shaped ("" none), which painting of it (key), and the files made so far for it.
+## The picture being shaped ("" none), which painting of it (key), and the files made so far for it (rough:
+## only an older journey's, reloaded).
 var picture := ""
 var key := ""
 var rough := ""
@@ -31,7 +33,7 @@ func _init() -> void:
 	name = "ShipWorks"
 
 
-## Starts a ship's shapes from its picture, into folder (rough.glb, then whole.glb). key says which
+## Starts a ship's shape from its picture, into folder (whole.glb). key says which
 ## painting of the picture it is: the same one already being shaped or done is left as it is.
 func make(from_picture: String, folder: String, painting: String = "") -> void:
 	var asked := painting if painting != "" else from_picture
@@ -41,10 +43,10 @@ func make(from_picture: String, folder: String, painting: String = "") -> void:
 	picture = from_picture
 	key = asked
 	_run += 1
-	_make(_run, folder, [Shaper.ROUGH, Shaper.WHOLE])
+	_make(_run, folder, [Shaper.WHOLE])
 
 
-## A journey reloaded with only its rough shape (its whole one lost to a quit or a new ship): its
+## A journey reloaded without its whole shape (lost to a quit or a new ship): its
 ## whole one made again from its kept picture, kept and saved into it. "" once it's started, else
 ## why not: no kept picture, or another journey's whole model still being made (never stopped for
 ## this one: this one waits for its next load).

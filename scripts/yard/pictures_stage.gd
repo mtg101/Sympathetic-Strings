@@ -1,6 +1,6 @@
 extends VBoxContainer
 # gdlint: disable=max-line-length
-## The yard's pictures stage (concept: "The yard", second stage), in the builder strip: four pictures
+## The yard's pictures stage (concept: "The yard", second stage), in the builder strip: five pictures
 ## of the ship painted one at a time from the player's words alone (picture_prompt.gd: code's frame
 ## round the words as written, the words model picking only the background colour), each shown in its
 ## tile as it comes. The player picks one, and can ask in words
@@ -22,13 +22,15 @@ const WordsField = preload("res://scripts/ui/words_field.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 
 ## How many pictures (code's count: golden rule 1).
-const PICTURES := 4
+const PICTURES := 5  # (five fill the strip: Russell, 24 Dec)
 const TILE := 112.0
 ## The most letters a change can be asked in (as the sheet's fields: what the painter is fed stays small).
 const CHANGE_LIMIT := 120
 
 ## Where the pictures go while the ship's being built (to be moved beside the save at launch: the saving job).
-var folder := "user://yard/"
+## The yard's own folder (a test run moves it: Game.use_test_folders), and this stage's.
+static var home := "user://yard/"
+var folder := home
 ## The picture files, "" for one not painted yet.
 var paths: Array = []
 ## Which one is picked (-1 none).
@@ -94,7 +96,7 @@ func _init() -> void:
 	_reset()
 
 
-## A new set of four from these words; the set before stops, and any model being made from it. The
+## A new set of five from these words; the set before stops, and any model being made from it. The
 ## same words as the set painted, or being painted, keep it (nothing's painted again unasked); with a
 ## picture that failed, only that one's painted again (the others, and their changes, kept). True if
 ## a new set was started.
@@ -117,7 +119,7 @@ func paint_set(description: String, looks: String) -> bool:
 	return true
 
 
-## The background asked for, then the four painted (the set may be replaced meanwhile).
+## The background asked for, then the five painted (the set may be replaced meanwhile).
 func _ask_and_paint(description: String, looks: String, this_set: int) -> void:
 	says.emit("Getting ready to paint your ship… Fill in the sheet on the left meanwhile.")
 	var reply: Dictionary = await Game.makers.ask(PicturePrompt.TITLE, PicturePrompt.question(description, looks), PicturePrompt.schema())

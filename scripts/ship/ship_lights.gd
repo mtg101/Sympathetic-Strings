@@ -14,7 +14,7 @@ const LAYER := 1 << 9
 ## Each light's strength, in the yard (its only light) and in flight (beside the star's).
 const YARD := {"key": 1.3, "fill": 0.45, "rim": 1.0}
 const FLIGHT := {"key": 0.9, "fill": 0.35, "rim": 0.8}
-## How often the ship's meshes are marked again (a whole model swapped in for the rough one).
+## How often the ship's meshes are marked again (a whole model swapped in for the outline).
 const MARK_SECONDS := 0.5
 
 var ship: Node3D

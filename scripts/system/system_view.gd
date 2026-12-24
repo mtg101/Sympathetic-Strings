@@ -74,30 +74,35 @@ func _ready() -> void:
 	RunLog.write("system", {"id": system["id"], "name": system["name"], "at": game["where"]["at"]})
 
 
-## The ship as the yard made it: its model if one was made (the whole one, or the rough one till the
-## whole one's done, swapped in when it is), else the default ship (built from its blocks, if saved with them).
+## The ship as the yard made it: its whole model if it's done; while it's still being made, a pale outline
+## (or an older journey's rough shape) till it's swapped in; else the default ship (built from its blocks,
+## if saved with them).
 func make_ship(from: Dictionary) -> Node3D:
 	var made: Dictionary = from.get("model", {})
-	var file := str(made.get("whole", ""))
-	if file == "":
-		file = str(made.get("rough", ""))
-	if file != "":
+	var whole := str(made.get("whole", ""))
+	var file := whole if whole != "" else str(made.get("rough", ""))
+	if file != "" or str(made.get("picture", "")) != "":
 		var model := MadeShip.new(file, str(made.get("look", "painted")))
-		if model.path == file:
-			if str(made.get("whole", "")) == "":
+		if file == "" or model.path == file:
+			if whole == "":
 				var making := Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", ""))
 				var why_not := "" if making else Game.ship_works.resume_whole(game)  # (lost to a quit or a new ship: made again)
 				if why_not == "":
 					Game.ship_works.shaped.connect(_on_whole_made)
 					Game.ship_works.failed.connect(_on_whole_failed)
 				else:
-					_say_later.call_deferred("Your ship flies its rough shape for now: its whole one can't be made yet (%s)." % why_not)
+					_say_later.call_deferred("Your ship flies %s for now: its whole shape can't be made yet (%s)." % [_flies(model), why_not])
 			return model
 		model.free()
 	return GenericShip.new(from.get("blocks", {}))
 
 
-## The whole model, done in flight (kept and saved by the ship works), takes the rough one's place.
+## What a ship still waiting for its whole shape flies as.
+static func _flies(model: Node3D) -> String:
+	return "as an outline" if model is MadeShip and (model as MadeShip).path == "" else "its rough shape"
+
+
+## The whole model, done in flight (kept and saved by the ship works), takes the outline's place.
 func _on_whole_made(stage: String, path: String) -> void:
 	if stage != Shaper.WHOLE or not (ship is MadeShip):
 		return
@@ -108,7 +113,7 @@ func _on_whole_made(stage: String, path: String) -> void:
 
 func _on_whole_failed(stage: String, error: String) -> void:
 	if stage == Shaper.WHOLE:
-		say("Your ship's whole shape couldn't be made (%s): it flies its rough one." % error)
+		say("Your ship's whole shape couldn't be made (%s): it flies %s." % [error, _flies(ship)])
 
 
 func _say_later(words: String) -> void:

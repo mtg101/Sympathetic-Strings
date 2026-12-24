@@ -4,8 +4,9 @@ extends "res://scripts/ai/shaper.gd"
 ## structure, shape and colours stages, remeshed to 20,000 faces and painted on its corners), cut down
 ## from WAISAD's scene_whole.gd. ComfyUI is the painter's (started with no window at the title screen:
 ## comfy_painter.gd); the picture's handed over through ComfyUI's input folder and the shape it saves is
-## put in TripoSR's form by the shape server's /whole (its colours as the game draws them, turned to face as
-## its rough shape does: TRELLIS.2 sets it square but not facing the view).
+## finished by the shape server's /whole: its colours as the game draws them, and turned nose first from the
+## picture (TRELLIS.2 sets a thing square but at any quarter turn: its outline and colours fitted to the
+## picture's, the nose the end toward the viewer, as Klein paints a ship from its front three-quarters).
 ## It has the card to itself (about 45 s with its load); unload moves its models off the card.
 
 const RunLog = preload("res://scripts/util/run_log.gd")
@@ -21,8 +22,6 @@ const MADE := "strings_whole"
 const UP_SECONDS := 180
 const WHOLE_SECONDS := 600
 
-## The rough shape made from the same picture ("" none): the whole one's turned to face as it does.
-var rough := ""
 var _stops := 0
 var _making := 0
 
@@ -58,7 +57,7 @@ func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	DirAccess.remove_absolute(handed)
 	if done.has("error"):
 		return _failed(str(done["error"]), started)
-	return await _finish(comfy, stem, out_path, started)
+	return await _finish(comfy, stem, picture_path, out_path, started)
 
 
 ## ComfyUI's answer for this job once it's done ({"error"} if it failed, was stopped or took too long).
@@ -78,8 +77,8 @@ func _wait(id: String, was: int, started: int) -> Dictionary:
 	return {"error": "no whole shape in %d s" % WHOLE_SECONDS}
 
 
-## The shape ComfyUI saved, put in TripoSR's form at out_path by the shape server, ComfyUI's copy removed.
-func _finish(comfy: String, stem: String, out_path: String, started: int) -> Dictionary:
+## The shape ComfyUI saved, finished at out_path by the shape server (turned from its picture), ComfyUI's copy removed.
+func _finish(comfy: String, stem: String, picture_path: String, out_path: String, started: int) -> Dictionary:
 	var folder := comfy.path_join("ComfyUI/output").path_join(MADE)
 	var newest := ""
 	for file in DirAccess.get_files_at(folder):
@@ -88,13 +87,13 @@ func _finish(comfy: String, stem: String, out_path: String, started: int) -> Dic
 	if newest == "":
 		return _failed("TRELLIS.2 saved no shape", started)
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
-	var asked := await _ask(HTTPClient.METHOD_POST, SHAPES + "/whole", JSON.stringify({"made": folder.path_join(newest), "out": ProjectSettings.globalize_path(out_path), "rough": ProjectSettings.globalize_path(rough) if rough != "" else ""}), 60.0)
+	var asked := await _ask(HTTPClient.METHOD_POST, SHAPES + "/whole", JSON.stringify({"made": folder.path_join(newest), "out": ProjectSettings.globalize_path(out_path), "picture": ProjectSettings.globalize_path(picture_path)}), 60.0)
 	DirAccess.remove_absolute(folder.path_join(newest))
 	var reply: Variant = JSON.parse_string(asked["body"].get_string_from_utf8()) if asked["ok"] else null
 	if not (reply is Dictionary and reply.get("ok", false)):
 		var said: String = str(reply.get("error", "")) if reply is Dictionary else str(asked["error"])
 		return _failed("the whole shape couldn't be finished (%s)" % said, started)
-	RunLog.write("whole_made", {"faces": reply.get("faces", 0), "turn": reply.get("turn", 0), "margin": reply.get("margin", 0), "seconds": (Time.get_ticks_msec() - started) / 1000.0})
+	RunLog.write("whole_made", {"faces": reply.get("faces", 0), "turn": reply.get("turn", 0), "margin": reply.get("margin", 0), "from": reply.get("from", ""), "view_turn": reply.get("view_turn", 0), "view_tilt": reply.get("view_tilt", 0), "outline_fit": reply.get("outline_fit", 0), "perspective_margin": reply.get("perspective_margin", -1), "seconds": (Time.get_ticks_msec() - started) / 1000.0})
 	return {"ok": true, "path": out_path, "error": "", "ms": Time.get_ticks_msec() - started}
 
 

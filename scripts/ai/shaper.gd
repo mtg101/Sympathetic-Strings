@@ -1,10 +1,10 @@
 extends Node
-## What every shaper offers: a 3D model made from a picture, written to a GLB file. Two stages: a
-## rough shape (TripoSR, seconds) and the whole model (TRELLIS.2, a minute or more), each its own
-## model on the card. FakeShaper makes stand-ins in code; the real ones come in after the jump timing.
-## Asked through Makers (makers.gd).
+## What every shaper offers: a 3D model made from a picture, written to a GLB file: the whole model
+## (TRELLIS.2, a minute or more, the card to itself). ROUGH names the stage TripoSR made before it left the
+## yard (24 Dec): older saves still hold one, and the fake still makes it for the tests that try it.
+## FakeShaper makes stand-ins in code. Asked through Makers (makers.gd).
 ##
-##   var made := await shaper.shape(Shaper.ROUGH, "user://yard/picture_2.png", "user://yard/rough.glb")
+##   var made := await shaper.shape(Shaper.WHOLE, "user://yard/picture_2.png", "user://yard/whole.glb")
 ##   # {ok, path, error, ms}
 
 const STOPPED := "stopped"
@@ -44,7 +44,7 @@ static func load_model(path: String) -> Node3D:
 	return model
 
 
-## A model whose file brings no materials of its own (TripoSR's shapes, coloured on their corners) wears
+## A model whose file brings no materials of its own (the finished whole shapes, coloured on their corners) wears
 ## its corners' colours: Godot gives it a plain white material that ignores them (found live, 24 Dec).
 static func _colour_corners(model: Node3D) -> void:
 	for found: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -60,7 +60,9 @@ static func _colour_corners(model: Node3D) -> void:
 				wears = StandardMaterial3D.new()
 				mesh.surface_set_material(surface, wears)
 			wears.vertex_color_use_as_albedo = true
+			wears.vertex_color_is_srgb = true  # (stored as painted, sRGB, as WAISAD's; read as light they showed pale: the black Hive grey, Russell, 24 Dec)
 			wears.roughness = 0.8
+			wears.metallic_specular = 0.25  # (its colours have no shine of their own: Godot's 0.5 put a grey sheen on black)
 
 
 ## stage: ROUGH or WHOLE; the model is made from the picture alone, as the real ones make it.

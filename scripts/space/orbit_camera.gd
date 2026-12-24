@@ -37,6 +37,10 @@ var target: Node3D
 var yaw := 0.6
 var pitch := -0.25
 var distance := 12.0
+## The view's sideways and up shift as a share of its distance (h_offset, v_offset kept in step), so the
+## target stays at the same place on the screen however far it's zoomed (the yard: beside its fields;
+## a fixed shift slid the ship behind them when zoomed out, Russell, 24 Dec). Zero: no shift.
+var offset_share := Vector2.ZERO
 ## Radians a second the view drifts round once it's been left alone (0: it stays put).
 var drift := 0.0
 ## Which view (VIEWS); set_view() to change it.
@@ -176,6 +180,9 @@ func _process(delta: float) -> void:
 	_shown_yaw = lerpf(_shown_yaw, yaw, t)
 	_shown_pitch = lerpf(_shown_pitch, pitch, t)
 	_shown_distance = lerpf(_shown_distance, distance, t)
+	if offset_share != Vector2.ZERO:
+		h_offset = offset_share.x * _shown_distance
+		v_offset = offset_share.y * _shown_distance
 	_place()
 
 

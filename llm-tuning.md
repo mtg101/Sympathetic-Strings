@@ -46,6 +46,19 @@ The same five ships and seeds with `tools/shape_try.py --frame code`: the painte
 
 **Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
 
+## 2026-12-24: Painting the whole shape from more pictures, and facing it from the picture
+
+Three tries at better colour on TRELLIS.2's shapes (try scripts outside the repo, odd-shapes set):
+- **MV-Adapter** (SDXL painting six views fitted to the shape): too big. SDXL loaded at 8.2 GB, then spilled into ordinary memory painting and Windows stuttered; squeezing it would starve the other models (Russell: dropped).
+- **One picture projected** onto the shape (about 3 s a ship): front corners only, and the picture's background bled in round the outline (an edge band ignored helped, not enough).
+- **Four sides from Klein**, given the ship's picture as a reference (three separate views, or one 1536x384 turnaround sheet at about one picture's cost): Klein kept the look but often ignored the angle asked for; corners covered rose (whale 38% to 73% with the sheet), but every painted side brought its background in. TRELLIS.2's own colours (unlit base colour, no background) were the cleanest of all (Russell). Kept as they are; the background's taken out at the picture instead (cut out on a dark plain background, next).
+
+Facing from the picture (the shape server's `/whole`, replacing the turn fitted to TripoSR's rough shape): TRELLIS.2's shape fitted to the picture's cut-out over turn and tilt, near-ties (within 0.03) settled by where its colourful corners land in the picture, a long ship's front three-quarters told from back by a perspective view. Plain colour matching got the needle wrong (a leftover green shadow in the cut counted as a match); matching only colourful landmarks to the nearest picture pixel of a like colour got both needle runs right (blue engine at the back, margin 0.89). The whale came out tail first by outline alone (and by the old rough-shape fit) until the perspective check: both runs then head first, checked from above. 0.7 to 3 s a ship. Cube and sphere have no nose to find; their turns are a guess either way.
+
+## 2026-12-24: The Hive, whole, nothing like its picture
+
+Russell's Hive (24 Dec): its rough shape (TripoSR) black with green, like the picture; its whole one (TRELLIS.2) "a crushed car". Its corner colours in the file: 0.008 on average (sRGB, 0-1), the rough's 0.096, no green at all. TRELLIS.2 run again on that picture straight in ComfyUI (WAISAD's recipe): 0.0008 in linear light, 0.010 as painted, no green, so it's TRELLIS.2's own answer, not the game's path; on the odd-shapes cube picture the same recipe kept green on 39% of its corners. So TRELLIS.2 loses a picture's small bright details on some pictures and not others, and its smoothed, cut-down surface reads crumpled; TripoSR's colours are the picture's own pixels. Which looks more like the picture, across ships, isn't measured: Russell settled it by taking TripoSR out of the yard (24 Dec).
+
 ## 2026-12-24: TRELLIS.2's baked textures against its corner colours (one round)
 
 `tools/texture_try.py --label baked-1`: five odd ships (the whaler's picture was gone from the yard by then), each made whole both ways on the same picture: WAISAD's corners (PaintMesh) and baked (UnwrapMesh, BakeTextureFromVoxel at 1024 px from the dense mesh, ApplyTextureToMesh). Measured on 20,000 points spread evenly on the surface against the picture's own ship (0-1):

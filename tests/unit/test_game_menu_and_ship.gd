@@ -72,7 +72,7 @@ func test_dragging_down_lifts_the_view_over_the_ship_unless_swapped() -> void:
 	view.turn(0.0, 20.0)
 	assert_float(view.pitch).is_greater(was)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.kept_file()))
-	Settings.use_file("user://settings.cfg")
+	Settings.use_file("user://test/settings.cfg")  # (the test run's own: Game.use_test_folders)
 
 
 func test_the_zoom_speed_option_speeds_up_the_wheel() -> void:
@@ -86,4 +86,4 @@ func test_the_zoom_speed_option_speeds_up_the_wheel() -> void:
 	view.zoom_steps(OrbitCamera.WHEEL_ZOOM, 1.0)
 	assert_float(view.distance).is_equal_approx(22.5, 0.01)  # (twice the speed: two notches' worth)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.kept_file()))
-	Settings.use_file("user://settings.cfg")
+	Settings.use_file("user://test/settings.cfg")  # (the test run's own: Game.use_test_folders)

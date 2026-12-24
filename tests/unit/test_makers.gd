@@ -69,14 +69,19 @@ func test_one_job_on_the_card_at_a_time_and_the_words_model_lets_the_painter_hav
 	assert_bool((makers.painter as FakePainter).loaded).is_true()
 
 
-func test_the_painter_and_the_rough_shaper_kept_together() -> void:
+func test_the_painter_is_kept_between_pictures_and_comes_back_after_the_shaper() -> void:
 	var picture := FOLDER + "ship.png"
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	FakePainter.draw("a ship", 1, "").save_png(picture)
+	var since := RunLog.read_all().size()
 	await makers.paint("picture", {"prompt": "a ship"}, FOLDER + "p.png")
-	await makers.shape(Shaper.ROUGH, picture, FOLDER + "rough.glb")
+	await makers.paint("picture", {"prompt": "a ship", "seed": 2}, FOLDER + "q.png")
+	var switches := RunLog.read_all().slice(since).filter(func(line: Dictionary) -> bool: return line["event"] == "ai_card" and line["to"] == "painter")
+	assert_int(switches.size()).is_equal(1)  # (loaded once, kept for the second)
+	await makers.shape(Shaper.WHOLE, picture, FOLDER + "whole.glb")
+	await makers.paint("picture", {"prompt": "a ship", "seed": 3}, FOLDER + "r.png")
 	assert_bool((makers.painter as FakePainter).loaded).is_true()
-	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.ROUGH)
+	assert_str((makers.shaper as FakeShaper).loaded).is_equal("")  # (TRELLIS.2 let go for the painter)
 
 
 func test_the_whole_shaper_has_the_card_to_itself() -> void:
@@ -91,18 +96,6 @@ func test_the_whole_shaper_has_the_card_to_itself() -> void:
 	await makers.ask("test", [], SCHEMA)
 	assert_bool((makers.words as FakeWords).loaded).is_true()  # (loaded again after it)
 	assert_str((makers.shaper as FakeShaper).loaded).is_equal("")
-
-
-func test_the_shapers_two_stages_are_two_models_on_the_card() -> void:
-	var picture := FOLDER + "ship.png"
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	FakePainter.draw("a ship", 1, "").save_png(picture)
-	await makers.shape(Shaper.ROUGH, picture, FOLDER + "rough.glb")
-	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.ROUGH)
-	await makers.shape(Shaper.WHOLE, picture, FOLDER + "whole.glb")
-	assert_str((makers.shaper as FakeShaper).loaded).is_equal(Shaper.WHOLE)
-	var switches := RunLog.read_all().filter(func(line: Dictionary) -> bool: return line["event"] == "ai_card" and line["to"] == Shaper.WHOLE)
-	assert_bool(switches.is_empty()).is_false()
 
 
 func test_a_picture_is_a_png_the_same_ask_the_same_picture() -> void:
@@ -129,7 +122,7 @@ func test_models_are_glb_files_read_back_with_their_meshes() -> void:
 	var picture := FOLDER + "ship.png"
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	FakePainter.draw("a ship", 1, "").save_png(picture)
-	for stage in [Shaper.ROUGH, Shaper.WHOLE]:
+	for stage in [Shaper.WHOLE]:
 		var made: Dictionary = await makers.shape(stage, picture, FOLDER + stage + ".glb")
 		assert_bool(made["ok"]).is_true()
 		var model := Shaper.load_model(made["path"])
@@ -219,16 +212,12 @@ func test_the_loading_badge_says_the_ship_is_being_made_whole_after_launch() -> 
 	badge.refresh()
 
 
-func test_a_painter_with_a_slow_first_job_is_warmed_up_on_a_tiny_picture() -> void:
-	await makers.warm_up()
-	assert_array((makers.painter as FakePainter).asked).is_empty()  # (the fake has no slow first job)
-	makers.painter.wants_warm_up = true
-	await makers.warm_up()
-	var asks: Array = (makers.painter as FakePainter).asked
-	assert_int(asks.size()).is_equal(1)
-	assert_bool(asks[0]["warm_up"]).is_true()
-	var warmed := RunLog.read_all().filter(func(line: Dictionary) -> bool: return line["event"] == "ai_ask" and line.get("what", "") == "warm-up")
-	assert_bool(warmed.is_empty()).is_false()
+func test_starting_up_paints_nothing_and_takes_no_turn_on_the_card() -> void:
+	makers.start_up()
+	await await_millis(100)
+	assert_array((makers.painter as FakePainter).asked).is_empty()  # (no warm-up picture: Russell, 24 Dec)
+	assert_bool(makers.busy()).is_false()
+	assert_str(makers.card).is_equal("")
 
 
 func test_a_shape_with_colours_on_its_corners_and_no_material_wears_them() -> void:
@@ -246,4 +235,5 @@ func test_a_shape_with_colours_on_its_corners_and_no_material_wears_them() -> vo
 	var wears := shown.mesh.surface_get_material(0) as StandardMaterial3D
 	assert_object(wears).is_not_null()
 	assert_bool(wears.vertex_color_use_as_albedo).is_true()
+	assert_bool(wears.vertex_color_is_srgb).is_true()  # (stored as painted: read as light, the black Hive showed grey)
 	model.free()

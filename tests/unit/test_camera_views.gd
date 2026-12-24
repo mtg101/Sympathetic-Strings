@@ -15,10 +15,10 @@ func before_test() -> void:
 
 func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.kept_file()))
-	Settings.use_file("user://settings.cfg")
+	Settings.use_file("user://test/settings.cfg")  # (the test run's own: Game.use_test_folders)
 	for game in SaveStore.list_games():
 		SaveStore.delete_game(str(game["id"]))
-	SaveStore.folder = "user://saves/"
+	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 	Game.current = {}
 
 
@@ -90,3 +90,21 @@ func test_shoulder_looks_the_way_the_ship_points() -> void:
 		camera._process(1.0 / 30.0)
 	var looking := -camera.global_basis.z
 	assert_float(looking.dot(Vector3.FORWARD)).is_greater(0.9)  # (the ship faces -z, and so does the view)
+
+
+func test_the_yards_shift_grows_with_the_zoom_so_the_ship_keeps_its_place() -> void:
+	var target: Node3D = auto_free(Node3D.new())
+	add_child(target)
+	var camera: OrbitCamera = auto_free(OrbitCamera.new())
+	camera.target = target
+	camera.offset_share = Vector2(-0.4, -0.155)
+	camera.distance = 9.0
+	add_child(camera)
+	camera.snap()
+	camera._process(0.016)
+	var near := Vector2(camera.h_offset, camera.v_offset)
+	camera.distance = 27.0
+	camera.snap()
+	camera._process(0.016)
+	assert_vector(Vector2(camera.h_offset, camera.v_offset)).is_equal_approx(near * 3.0, Vector2(0.01, 0.01))  # (three times as far, three times the shift)
+	assert_float(near.x).is_equal_approx(-3.6, 0.01)  # (the yard's look at its starting zoom, as before)
