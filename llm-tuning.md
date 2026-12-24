@@ -18,6 +18,20 @@ Outside the jump: the next system's theme (45 s of music) on ACE-Step 1.5 turbo,
 
 **What it means:** the making fits in 60 s even at the dice's most (7 planets), but only with the models kept loaded: the loads, not the asking, were what ran over. So the game loads the 9B, Klein and TripoSR once, in the yard before the first jump, and keeps them; the theme and the whole models (ACE-Step, TRELLIS.2) take turns on the card in the system, outside the jump. Not yet measured: the game's own drawing on the card beside them (these runs had no Godot window), and whether ACE-Step or TRELLIS.2 pushes the kept models off.
 
+## 2026-12-24: Odd shapes from the words alone
+
+`tools/shape_try.py` (then `tools/shape_sheet.py` for the sheet, four sides each, from a little above): five ships no block kit could make, each described as a player might, the 9B (`qwen3.5:9b`, the jump timing's `PICTURE_ASK` and `SHIP_FRAME`: front three-quarters at eye level, a flat background of one bright colour) writing the painter's prompt from the words alone; Klein 4B painting two seeds of each (ComfyUI, the game's switches, Klein moved off the card after each); TripoSR (WAISAD's shape server) shaping both; TRELLIS.2 making seed 1 whole. Pass mark: 4 of the 5 read as their shape from the front and the side.
+
+| Ship | Pictures (2) | TripoSR rough (2) | TRELLIS.2 whole |
+|---|---|---|---|
+| A black cube covered in machinery | both a cube | both a cube | a cube, nearly black (the green glow lost); 84 s with its load |
+| A silver sphere, a ring of windows | both spheres | both wrong: a helmet-like shell | a sphere, faceted, the band of windows kept; 41 s |
+| A thin white needle, one blue engine | both needles | both wrong: a flat slab in the background's red (its cut-out lost) | a needle, the blue engine at the back; 16 s |
+| A ring, four spokes to a hub | wheels (five spokes, not four) | both a wheel | a wheel, a strut through the hub; 22 s |
+| A ship shaped like a whale | both whales | a whale (seed 1), a lumpy whale head (seed 2) | a whale, fins and tail; 16 s |
+
+**Passed: 5 of 5 whole.** The 9B's prompts kept the player's words and added the frame (0.7 to 0.9 s each loaded, 20 s with its load). Klein: 5 s for each new prompt's first picture and 2.7 s for its second (31 s with its load), with Klein moved off the card each time; the jump timing's 1.3 s was with it kept loaded. TripoSR: under 2 s, but 2 of 5 wrong on thin and round shapes. TRELLIS.2: 16 to 41 s loaded, 84 s with its load; the shapes held from every side. Counts are only roughly kept (four spokes painted as five): fine for looks, and code never takes facts from a picture. Pictures and sheet in `reports/shape_try/odd-1/` (not in git).
+
 ## 2026-12-24: Themes on ACE-Step 1.5, told apart and split
 
 `tools/theme_try.py` made five 45-second themes on ACE-Step 1.5 turbo (ComfyUI's template: 8 steps, the 0.6B and 1.7B text encoders, instrumental), from five stars and moods worded by hand (red dwarf, mournful; blue giant, triumphant; yellow star, hopeful; pulsar, tense; white dwarf, eerie). 45 s for the first with its load, then 19 to 20 s each. Each was split into low, middle and high parts by filters (200 Hz and 2 kHz) and by Demucs stems (htdemucs: bass, the rest, drums; 1.1 s a theme on the card). Records and the sounds in `reports/theme_try/night-1/`.
