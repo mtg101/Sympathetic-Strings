@@ -19,11 +19,18 @@ const TIMES := {
 
 ## Every fake's times multiplied by this: 0 in tests (a frame each), 1 in the game.
 static var scale := 1.0
+## Seconds for a step, in place of its time and the scale (tests: a slow whole model with the rest at once).
+static var overrides := {}
 
 
-## Waits seconds (scaled; at least a frame). False if stopped meanwhile: stopped() is true.
-static func pause(node: Node, seconds: float, stopped: Callable) -> bool:
-	var until := Time.get_ticks_msec() + int(seconds * scale * 1000.0)
+## How long a step of TIMES takes now.
+static func seconds(step: String) -> float:
+	return float(overrides[step]) if overrides.has(step) else float(TIMES[step]) * scale
+
+
+## Waits for a step of TIMES (at least a frame). False if stopped meanwhile: stopped() is true.
+static func pause(node: Node, step: String, stopped: Callable) -> bool:
+	var until := Time.get_ticks_msec() + int(seconds(step) * 1000.0)
 	await node.get_tree().process_frame
 	while Time.get_ticks_msec() < until and not stopped.call():
 		await node.get_tree().process_frame

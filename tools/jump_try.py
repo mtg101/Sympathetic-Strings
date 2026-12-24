@@ -166,7 +166,10 @@ def whole(picture: Path, path: Path) -> float:
     return time.time() - t0
 
 
-def theme(path: Path, seed: int) -> float:
+THEME_TAGS = "ambient space music, slow, mournful, deep strings and a lonely glass harmonica over a low drone, instrumental"
+
+
+def theme(path: Path, seed: int, tags: str = THEME_TAGS, bpm: int = 70, key: str = "D minor", seconds: float = THEME_SECONDS) -> float:
     """ACE-Step 1.5 turbo, as ComfyUI's own template has it (audio_ace_step_1_5_split.json), instrumental."""
     flow = {
         "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": "acestep_v1.5_turbo.safetensors", "weight_dtype": "default"}},
@@ -175,11 +178,11 @@ def theme(path: Path, seed: int) -> float:
         "vae": {"class_type": "VAELoader", "inputs": {"vae_name": "ace_1.5_vae.safetensors"}},
         "shift": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["unet", 0], "shift": 3}},
         "text": {"class_type": "TextEncodeAceStepAudio1.5", "inputs": {
-            "clip": ["clip", 0], "tags": "ambient space music, slow, mournful, deep strings and a lonely glass harmonica over a low drone, instrumental",
-            "lyrics": "[Instrumental]", "seed": seed, "bpm": 70, "duration": THEME_SECONDS, "timesignature": "4", "language": "en",
-            "keyscale": "D minor", "generate_audio_codes": True, "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}},
+            "clip": ["clip", 0], "tags": tags,
+            "lyrics": "[Instrumental]", "seed": seed, "bpm": bpm, "duration": seconds, "timesignature": "4", "language": "en",
+            "keyscale": key, "generate_audio_codes": True, "cfg_scale": 2.0, "temperature": 0.85, "top_p": 0.9, "top_k": 0, "min_p": 0.0}},
         "neg": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["text", 0]}},
-        "empty": {"class_type": "EmptyAceStep1.5LatentAudio", "inputs": {"seconds": THEME_SECONDS, "batch_size": 1}},
+        "empty": {"class_type": "EmptyAceStep1.5LatentAudio", "inputs": {"seconds": seconds, "batch_size": 1}},
         "sample": {"class_type": "KSampler", "inputs": {"model": ["shift", 0], "positive": ["text", 0], "negative": ["neg", 0], "latent_image": ["empty", 0],
                                                         "seed": seed, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "decode": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["sample", 0], "vae": ["vae", 0]}},

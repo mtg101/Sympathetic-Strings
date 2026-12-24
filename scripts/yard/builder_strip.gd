@@ -6,22 +6,26 @@ extends PanelContainer
 ## on the words model (Game.makers). The default blocks are there and can be tweaked at once, so the
 ## reading never keeps the player waiting on a blank (rule 2); if they've tweaked meanwhile, the
 ## reading doesn't overwrite it. Picking a layout or moving a slider changes the ship (blocks_changed).
-## Next: pictures moves to the pictures stage (pictures_stage.gd), painted from the words and blocks.
+## Next: pictures moves to the pictures stage (pictures_stage.gd), painted from the words and blocks;
+## Next: shape to the shape stage (shape_stage.gd), the picked picture made a 3D model.
 
 ## The blocks changed (picked or tweaked): the ship is rebuilt from this layout.
 signal blocks_changed(layout: Dictionary)
+## A made model to show in place of the blocks (its file and look); "" back to the blocks.
+signal model_changed(path: String, look: String)
 
 const Style = preload("res://scripts/ui/style.gd")
 const Blocks = preload("res://scripts/ship/blocks.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
+const ShapeStage = preload("res://scripts/yard/shape_stage.gd")
 
 const STAGES := ["Blocks", "Pictures", "Shape"]
 const START_NOTE := "Your ship is built from your own words, in stages: blocks, then pictures, then its shape. Write about it on the left, then build it. Or launch as it is, in the yard's own blocks."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
-## The stage at hand: "" (not started), "blocks" or "pictures".
+## The stage at hand: "" (not started), "blocks", "pictures" or "shape".
 var stage := ""
 ## The layouts read from the words ([] until read).
 var layouts: Array = []
@@ -31,6 +35,10 @@ var build_button: Button
 var read_again: Button
 var to_pictures: Button
 var pictures: PicturesStage
+var to_shape: Button
+var shape: ShapeStage
+## The made model shown ("" the blocks): its file.
+var model_path := ""
 var status: Label
 var layout_buttons: Array[Button] = []
 var sliders := {}
@@ -39,6 +47,7 @@ var _stage_labels: Array[Label] = []
 var _start_box: VBoxContainer
 var _blocks_box: VBoxContainer
 var _pictures_box: VBoxContainer
+var _shape_box: VBoxContainer
 var _reading := false
 ## Whether the player has tweaked since the reading was asked for (then it doesn't overwrite their blocks).
 var _tweaked := false
@@ -155,6 +164,38 @@ func _init() -> void:
 		status.text = "Tweak the blocks, then on to the pictures again."
 		_show_stage())
 	back_row.add_child(to_blocks)
+	var push_shape := Control.new()
+	push_shape.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_row.add_child(push_shape)
+	to_shape = Style.button("Next: shape ›", 16)
+	to_shape.name = "ToShape"
+	to_shape.disabled = true
+	Style.tip(to_shape, "Make the picked picture your ship's 3D shape: rough first, then whole.")
+	to_shape.pressed.connect(go_to_shape)
+	back_row.add_child(to_shape)
+	pictures.picked.connect(func(_path: String) -> void: to_shape.disabled = false)
+
+	_shape_box = VBoxContainer.new()
+	_shape_box.add_theme_constant_override("separation", 6)
+	_shape_box.visible = false
+	column.add_child(_shape_box)
+	shape = ShapeStage.new()
+	shape.says.connect(func(words: String) -> void: status.text = words)
+	shape.model_ready.connect(func(path: String) -> void:
+		model_path = path
+		model_changed.emit(path, shape.look))
+	shape.look_picked.connect(func(look: String) -> void:
+		if model_path != "":
+			model_changed.emit(model_path, look))
+	_shape_box.add_child(shape)
+	var shape_back := Style.button("‹ Pictures", 15)
+	shape_back.name = "ToPicturesBack"
+	Style.tip(shape_back, "Back to the pictures. Pick or change one and it's shaped again.")
+	shape_back.pressed.connect(func() -> void:
+		stage = "pictures"
+		status.text = "Pick a picture, or ask for a change, then on to its shape again."
+		_show_stage())
+	_shape_box.add_child(shape_back)
 	_show_layout()
 	_show_stage()
 
@@ -204,6 +245,23 @@ func go_to_pictures() -> void:
 	pictures.paint_set(str(words["description"]), str(words["looks"]), layout)
 
 
+## On to the shape: the picked picture made a rough shape, then whole.
+func go_to_shape() -> void:
+	if pictures.chosen < 0:
+		return
+	stage = "shape"
+	_show_stage()
+	var i := pictures.chosen
+	shape.start(pictures.paths[i], pictures.folder, "%s#%d" % [pictures.paths[i], (pictures.changes[i] as Array).size()])
+
+
+## The made model as it stands, for the ship: {picture, rough, whole, look}, or {} if none's made.
+func model() -> Dictionary:
+	if Game.ship_works.rough == "":
+		return {}
+	return {"picture": Game.ship_works.picture, "rough": Game.ship_works.rough, "whole": Game.ship_works.whole, "look": shape.look}
+
+
 ## Whether the words are being read now.
 func busy_reading() -> bool:
 	return _reading
@@ -247,6 +305,10 @@ func _show_stage() -> void:
 	_start_box.visible = stage == ""
 	_blocks_box.visible = stage == "blocks"
 	_pictures_box.visible = stage == "pictures"
+	_shape_box.visible = stage == "shape"
+	if stage == "blocks" and model_path != "":
+		model_path = ""
+		model_changed.emit("", "")  # (the blocks shown again, to tweak)
 	for i in _stage_labels.size():
 		var at: bool = stage == str(STAGES[i]).to_lower()
 		_stage_labels[i].add_theme_color_override("font_color", Style.ACCENT if at else Style.MUTED)

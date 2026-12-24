@@ -18,6 +18,30 @@ Outside the jump: the next system's theme (45 s of music) on ACE-Step 1.5 turbo,
 
 **What it means:** the making fits in 60 s even at the dice's most (7 planets), but only with the models kept loaded: the loads, not the asking, were what ran over. So the game loads the 9B, Klein and TripoSR once, in the yard before the first jump, and keeps them; the theme and the whole models (ACE-Step, TRELLIS.2) take turns on the card in the system, outside the jump. Not yet measured: the game's own drawing on the card beside them (these runs had no Godot window), and whether ACE-Step or TRELLIS.2 pushes the kept models off.
 
+## 2026-12-24: Themes on ACE-Step 1.5, told apart and split
+
+`tools/theme_try.py` made five 45-second themes on ACE-Step 1.5 turbo (ComfyUI's template: 8 steps, the 0.6B and 1.7B text encoders, instrumental), from five stars and moods worded by hand (red dwarf, mournful; blue giant, triumphant; yellow star, hopeful; pulsar, tense; white dwarf, eerie). 45 s for the first with its load, then 19 to 20 s each. Each was split into low, middle and high parts by filters (200 Hz and 2 kHz) and by Demucs stems (htdemucs: bass, the rest, drums; 1.1 s a theme on the card). Records and the sounds in `reports/theme_try/night-1/`.
+
+- **Told apart:** each theme's fingerprint (loudness in 24 bands, how much it moves, the 12 notes' share) is further from every other theme's (0.134 to 0.405) than from its own other half (at most 0.123). The closest pair, the blue giant and the pulsar (0.134), are both fast and driving: words that differ in speed and instruments, not only mood, keep themes apart.
+- **What a part carries** (averaged over the five; harmony and rhythm are the part against the whole theme, 1 the same):
+
+| Split | Part | Energy | Harmony | Rhythm |
+|---|---|---|---|---|
+| Filters | low / middle / high | 0.59 / 0.36 / 0.02 | 0.91 / 0.78 / 0.44 | 0.75 / 0.83 / 0.82 |
+| Stems | low / middle / high | 0.14 / 0.47 / 0.36 | 0.82 / 0.78 / 0.88 | 0.35 / 0.67 / 0.83 |
+
+Every part matched its own theme better than the other four, by either split; but a part is cut from its own theme in step with it, so that's expected, and weak evidence. The useful difference is the energy: filters leave a high part that's barely there, stems share the theme out. **What it means:** stems lead for the puzzle; Russell's ears decide whether a part sounds like its theme coming back.
+
+## 2026-12-24: The situation, in text, first look
+
+`tools/situation_try.py`: code rolls a system (star, an odd ingredient, which part of the theme is lost) and keeps the facts (steps back, trouble, tries); `qwen3.5:9b` sets the scene, judges each attempt good, fair or poor (temperature 0.2), and tells what happened, held to code's roll (temperature 0.7); three good steps bring the part back, six tries at most. Played three times with the 9B as the player (temperature 0.9), the yard's example ship. Transcripts in `reports/situation_try/night-1/`. No change measured yet: this is the "before".
+
+- **Judged:** 7 good, 3 fair, 0 poor in 10 attempts (a small sample: enough to see a lean, not to measure one); the same attempt twice in a row was judged good both times. Leans "good", as the plan feared (the 9B as the player writes fair ideas, but not that fair).
+- **The teller broke rule 4** once: the ship's words say "an engineer who talks to the engines"; after a cost, the teller had him unable to talk to the machinery for good. Costs it told were permanent and grew (a cracked pipe, a lost voice, then another), though code only said "at a cost".
+- **The telling:** echoes the attempt word for word as its first sentence; once repeated the previous telling whole; says "the dice say it works" and "2 of 3 steps now" (the asking gave it those words); drifts between I, you and we; opened the wormhole before the part was back.
+
+**What it means** (fixed in the asking, measured before and after, once Russell has played it): the judge needs examples of each mark and the repeat to count against; the cost needs to be code's (what it hits, rolled from the sheet, and how long it lasts), told rather than invented; the teller must not be handed the bookkeeping's words.
+
 <!-- Template for an entry:
 
 ## YYYY-MM-DD: What was changed

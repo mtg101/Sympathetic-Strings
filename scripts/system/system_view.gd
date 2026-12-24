@@ -12,6 +12,8 @@ const SaveStore = preload("res://scripts/save/save_store.gd")
 const Flight = preload("res://scripts/space/flight.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
+const MadeShip = preload("res://scripts/ship/made_ship.gd")
+const Shaper = preload("res://scripts/ai/shaper.gd")
 const ParkingOrbit = preload("res://scripts/space/parking_orbit.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
@@ -51,7 +53,7 @@ func _ready() -> void:
 	system = Game.system()
 	_build_space()
 	Game.hum.use(Game.ShipHum.for_ship(game.get("ship", {})))  # (its own hum once made; the generic one till then)
-	ship = GenericShip.new(game.get("ship", {}).get("blocks", {}))  # (in its blocks from the yard)
+	ship = make_ship(game.get("ship", {}))
 	add_child(ship)
 	ship.position = parked_at(str(game["where"]["at"]))
 	_join_orbit()
@@ -68,6 +70,34 @@ func _ready() -> void:
 		elif arg == "--open=galaxy_map":
 			_show_map.call_deferred(galaxy_map, true)
 	RunLog.write("system", {"id": system["id"], "name": system["name"], "at": game["where"]["at"]})
+
+
+## The ship as the yard made it: its model if one was made (the whole one, or the rough one till the
+## whole one's done, swapped in when it is), else its blocks.
+func make_ship(from: Dictionary) -> Node3D:
+	var made: Dictionary = from.get("model", {})
+	var file := str(made.get("whole", ""))
+	if file == "":
+		file = str(made.get("rough", ""))
+	if file != "":
+		var model := MadeShip.new(file, str(made.get("look", "painted")))
+		if model.path == file:
+			if str(made.get("whole", "")) == "" and Game.ship_works.busy():
+				Game.ship_works.shaped.connect(_on_whole_made)
+			return model
+		model.free()
+	return GenericShip.new(from.get("blocks", {}))
+
+
+## The whole model, done in flight, takes the rough one's place, and the game remembers it.
+func _on_whole_made(stage: String, path: String) -> void:
+	if stage != Shaper.WHOLE or not (ship is MadeShip):
+		return
+	var kept := SaveStore.keep_made(str(game["id"]), path)  # (beside the save, as the rest)
+	(ship as MadeShip).swap(kept)
+	game["ship"]["model"]["whole"] = kept
+	Game.save()
+	RunLog.write("whole_in_flight", {"path": path})
 
 
 ## Where the ship waits by a place: on its sunward side, clear of it by its size.

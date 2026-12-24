@@ -30,6 +30,7 @@
 
 # Python (gdtoolkit virtualenv)
 .venv/
+.venv-audio/
 __pycache__/
 
 # OS and editor junk

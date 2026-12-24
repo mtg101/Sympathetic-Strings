@@ -18,6 +18,8 @@ const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const WordsField = preload("res://scripts/ui/words_field.gd")
 const BuilderStrip = preload("res://scripts/yard/builder_strip.gd")
+const MadeShip = preload("res://scripts/ship/made_ship.gd")
+const SaveStore = preload("res://scripts/save/save_store.gd")
 const LABEL_WIDTH := 190.0
 ## The keynote explained where it's first met (Russell: it needs explaining in the yard, not only on hover).
 const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and what it costs. When you try something "
@@ -35,7 +37,8 @@ const EXAMPLE := {
 }
 const FIELDS := ShipSheet.FIELDS
 
-var ship: GenericShip
+## The ship shown: in blocks (GenericShip), or as made (MadeShip).
+var ship: Node3D
 var camera: OrbitCamera
 var menu: GameMenu
 var name_field: WordsField
@@ -45,6 +48,7 @@ var keynote: WordsField  # the one thing that makes this ship (concept: Resonanc
 var keynote_cost: WordsField
 var launch: Button
 var strip: BuilderStrip
+var _launching := false
 
 
 func _ready() -> void:
@@ -64,12 +68,16 @@ func _ready() -> void:
 	camera.h_offset = -3.6  # (the ship to the right of the fields)
 	camera.v_offset = -1.4  # (and above the builder strip)
 	add_child(camera)
+	Game.ship_works.stop()  # (a new ship: nothing shaped yet)
 	_build_ui()
 	strip.pictures.clear_folder()  # (a new ship: nothing painted yet)
 	fill(EXAMPLE)
 
 
 func _exit_tree() -> void:
+	if _launching:
+		return  # (the whole model carries on being made: the journey flies the rough one till then)
+	Game.ship_works.stop()
 	Game.makers.stop()  # (nothing still being made for a yard that's gone)
 
 
@@ -92,22 +100,61 @@ func fill(from: Dictionary) -> void:
 
 
 ## The ship as the fields have it: {name, description (the player's own words), sheet (with its
-## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd)}.
+## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd), and model (its
+## 3D model's files and look, if one's been made: {picture, rough, whole ("" till done), look})}.
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
 	for field in FIELDS:
 		sheet[field[0]] = (fields[field[0]] as WordsField).text.strip_edges()
 	var what := keynote.text.strip_edges()
 	sheet["keynote"] = {"what": what, "cost": keynote_cost.text.strip_edges()} if what != "" else {}
-	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": [],
+	var ship_now := {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": [],
 		"blocks": strip.layout.duplicate()}
+	var made := strip.model()
+	if not made.is_empty():
+		ship_now["model"] = made
+	return ship_now
+
+
+## The yard's made files (picture, models) copied beside the game's save, so building another ship
+## never touches this one's (a whole model still being made is kept when it's done: system_view.gd).
+static func keep_made(game: Dictionary) -> void:
+	var made: Dictionary = game["ship"].get("model", {})
+	if made.is_empty():
+		return
+	for key in ["picture", "rough", "whole"]:
+		made[key] = SaveStore.keep_made(str(game["id"]), str(made[key]))
+	Game.save()
+
+
+## Shows the made model from this file in this look ("" the blocks again).
+func show_ship(path: String, look: String) -> void:
+	if path == "":
+		_put_ship(GenericShip.new(strip.layout))
+	elif ship is MadeShip and (ship as MadeShip).path == path:
+		(ship as MadeShip).wear(look)
+	else:
+		var made := MadeShip.new(path, look)
+		if made.path == path:
+			_put_ship(made)
+		else:
+			made.free()
+
+
+func _put_ship(new_ship: Node3D) -> void:
+	ship.queue_free()
+	ship = new_ship
+	add_child(ship)
+	camera.target = ship
 
 
 ## Launch: a new game with this ship, into its first system.
 func launch_ship() -> void:
 	if name_field.text.strip_edges() == "":
 		return
-	Game.new_game(ship_from_fields())
+	_launching = true
+	var game := Game.new_game(ship_from_fields())
+	keep_made(game)
 	Game.to_system()
 
 
@@ -203,7 +250,10 @@ func _build_ui() -> void:
 	strip.offset_bottom = -30
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": (fields["looks"] as WordsField).text}
-	strip.blocks_changed.connect(func(layout: Dictionary) -> void: ship.build(layout))
+	strip.blocks_changed.connect(func(layout: Dictionary) -> void:
+		if ship is GenericShip:
+			(ship as GenericShip).build(layout))
+	strip.model_changed.connect(show_ship)
 	layer.add_child(strip)
 
 	menu = GameMenu.new()

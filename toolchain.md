@@ -24,9 +24,10 @@ The models and tools shared with WAISAD are the same installs: nothing needs dow
 1. **Godot:** install 4.7.2 (standard) and put the full path of its console `.exe` in `tools/godot_path.txt` (one line; this PC's own, not in git).
 2. **Ollama:** install it, then `ollama pull qwen3.5:9b`.
 3. **Python tools:** `python -m venv .venv`, then `.venv\Scripts\pip install -r tools/requirements.txt`.
-4. **Git LFS:** `git lfs install` once per PC.
-5. **VS Code:** put `{"godotTools.editorPath.godot4": "<Godot's .exe>", "godotTools.lsp.headless": true}` in `.vscode/settings.json` (this PC's own). F5 then plays the game (assets imported first, `tools/import.bat`); "Straight into a system" opens a test galaxy that's never saved.
-6. **Check:** `python tools/run_tests.py` should end PASSED.
+4. **The audio try-out** (only for `tools/theme_try.py`): its own Python, `.venv-audio` (not in git): `py -3.14 -m venv .venv-audio`, then `.venv-audio\Scripts\pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu130` and `.venv-audio\Scripts\pip install numpy scipy soundfile demucs` (about 3 GB; Demucs fetches its htdemucs weights, about 80 MB, on first use).
+5. **Git LFS:** `git lfs install` once per PC.
+6. **VS Code:** put `{"godotTools.editorPath.godot4": "<Godot's .exe>", "godotTools.lsp.headless": true}` in `.vscode/settings.json` (this PC's own). F5 then plays the game (assets imported first, `tools/import.bat`); "Straight into a system" opens a test galaxy that's never saved.
+7. **Check:** `python tools/run_tests.py` should end PASSED.
 
 **When a run goes wrong:** Godot's own log of each run (script errors and all) is in `%APPDATA%\Godot\app_userdata\Sympathetic Strings\logs`, the newest 30 kept (`project.godot`; the default 5 lost a played run among a test run's); the game's own run log is `logs/run_*.jsonl`.
 

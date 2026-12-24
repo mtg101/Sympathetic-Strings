@@ -134,7 +134,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 **The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and the wormhole generator opens it by playing the right tune.
 
 **Themes**
-- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting are tried side by side when the music comes in: frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest).
+- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting were tried side by side (24 Dec 2026): frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest). Stems lead by the numbers (filters leave the high part nearly silent); Russell's ears decide.
 - **The ship's own theme inside each system's music,** if ACE-Step can be asked for it (Russell, 24 Dec 2026: wanted, not essential): tried when the music comes into the game, and dropped without fuss if it can't.
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.

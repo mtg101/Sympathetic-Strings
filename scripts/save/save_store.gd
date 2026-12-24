@@ -113,6 +113,19 @@ static func made_folder(id: String) -> String:
 	return folder.path_join(id + "_made")
 
 
+## A file made for a game (a picture, a model) copied into its made folder, keeping its name: the
+## copy's path, or the path as it was if it couldn't be copied ("" stays "").
+static func keep_made(id: String, path: String) -> String:
+	if path == "" or not FileAccess.file_exists(path):
+		return path
+	var into := made_folder(id)
+	DirAccess.make_dir_recursive_absolute(into)
+	var kept := into.path_join(path.get_file())
+	if path == kept or DirAccess.copy_absolute(path, kept) == OK:
+		return kept
+	return path
+
+
 static func _remove_tree(path: String) -> void:
 	if not DirAccess.dir_exists_absolute(path):
 		return
