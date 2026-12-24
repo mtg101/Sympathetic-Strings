@@ -82,8 +82,14 @@ func make_ship(from: Dictionary) -> Node3D:
 	if file != "":
 		var model := MadeShip.new(file, str(made.get("look", "painted")))
 		if model.path == file:
-			if str(made.get("whole", "")) == "" and Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", "")):
-				Game.ship_works.shaped.connect(_on_whole_made)
+			if str(made.get("whole", "")) == "":
+				var making := Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", ""))
+				var why_not := "" if making else Game.ship_works.resume_whole(game)  # (lost to a quit or a new ship: made again)
+				if why_not == "":
+					Game.ship_works.shaped.connect(_on_whole_made)
+					Game.ship_works.failed.connect(_on_whole_failed)
+				else:
+					_say_later.call_deferred("Your ship flies its rough shape for now: its whole one can't be made yet (%s)." % why_not)
 			return model
 		model.free()
 	return GenericShip.new(from.get("blocks", {}))
@@ -95,6 +101,16 @@ func _on_whole_made(stage: String, path: String) -> void:
 		return
 	(ship as MadeShip).swap(path)
 	RunLog.write("whole_in_flight", {"path": path})
+
+
+func _on_whole_failed(stage: String, error: String) -> void:
+	if stage == Shaper.WHOLE:
+		say("Your ship's whole shape couldn't be made (%s): it flies its rough one." % error)
+
+
+func _say_later(words: String) -> void:
+	if toast != null:
+		say(words)
 
 
 ## Where the ship waits by a place: on its sunward side, clear of it by its size.

@@ -12,6 +12,7 @@ const MadeShip = preload("res://scripts/ship/made_ship.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const Shaper = preload("res://scripts/ai/shaper.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
+const Blocks = preload("res://scripts/ship/blocks.gd")
 const YARD := preload("res://scenes/yard.tscn")
 const SYSTEM := preload("res://scenes/system.tscn")
 const FOLDER := "user://test_shape/"
@@ -163,3 +164,52 @@ func _until(done: Callable) -> void:
 	await get_tree().process_frame
 	while not done.call() and Time.get_ticks_msec() - since < 5000:
 		await get_tree().process_frame
+
+
+func test_launching_at_once_flies_the_yards_own_blocks() -> void:
+	var ship: Dictionary = yard.ship_from_fields()
+	assert_dict(ship["blocks"]).is_equal(Blocks.DEFAULT)
+	assert_bool(ship.has("model") or ship.has("picture")).is_false()
+
+
+func test_launching_at_the_pictures_keeps_the_picture_and_the_words_for_its_changes() -> void:
+	yard.strip.go_to_pictures()
+	await _until(func() -> bool: return not yard.strip.pictures.busy())
+	yard.strip.pictures.ask_change("more barnacles")
+	await _until(func() -> bool: return not yard.strip.pictures.busy())
+	var game := Game.new_game(yard.ship_from_fields(), 5)
+	yard.keep_made(game)
+	var picked: Dictionary = SaveStore.load_game(str(game["id"]))["ship"]["picture"]
+	assert_str(picked["path"]).is_equal(SaveStore.made_folder(str(game["id"])).path_join("picture_1.png"))
+	assert_bool(FileAccess.file_exists(picked["path"])).is_true()
+	assert_array(picked["changes"]).is_equal(["more barnacles"])
+	assert_bool(SaveStore.load_game(str(game["id"])).get("ship", {}).has("model")).is_false()  # (blocks shown: blocks flown)
+
+
+func test_a_journey_reloaded_with_only_its_rough_shape_makes_its_whole_one_again() -> void:
+	FakeTime.overrides = {"whole": 0.4}
+	await _to_shape()
+	await _until(func() -> bool: return Game.ship_works.rough != "")
+	var game := Game.new_game(yard.ship_from_fields(), 6)
+	yard.keep_made(game)
+	Game.ship_works.stop()  # (lost: the player quit, or built another ship)
+	yard.free()
+	FakeTime.overrides = {}
+	Game.current = SaveStore.load_game(str(game["id"]))
+	var system: Node = auto_free(SYSTEM.instantiate())
+	add_child(system)
+	var kept := SaveStore.made_folder(str(game["id"])).path_join("whole.glb")
+	await _until(func() -> bool: return (system.ship as MadeShip).path == kept)
+	assert_str((system.ship as MadeShip).path).is_equal(kept)
+	assert_str(SaveStore.load_game(str(game["id"]))["ship"]["model"]["whole"]).is_equal(kept)
+
+
+func test_a_remake_never_stops_another_journeys_whole_model() -> void:
+	FakeTime.overrides = {"whole": 0.4}
+	Game.ship_works.make(_a_picture(), FOLDER, "a")
+	Game.ship_works.for_game = "journey-a"
+	var other := {"id": "journey-b", "ship": {"model": {"picture": FOLDER + "picture.png", "rough": "", "whole": ""}}}
+	assert_str(Game.ship_works.resume_whole(other)).contains("another ship")
+	assert_bool(Game.ship_works.busy()).is_true()
+	assert_str(Game.ship_works.for_game).is_equal("journey-a")
+	assert_str(Game.ship_works.resume_whole({"id": "journey-c", "ship": {"model": {"picture": "user://nowhere.png"}}})).contains("picture")

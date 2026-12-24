@@ -41,7 +41,32 @@ func make(from_picture: String, folder: String, painting: String = "") -> void:
 	picture = from_picture
 	key = asked
 	_run += 1
-	_make(_run, folder)
+	_make(_run, folder, [Shaper.ROUGH, Shaper.WHOLE])
+
+
+## A journey reloaded with only its rough shape (its whole one lost to a quit or a new ship): its
+## whole one made again from its kept picture, kept and saved into it. "" once it's started, else
+## why not: no kept picture, or another journey's whole model still being made (never stopped for
+## this one: this one waits for its next load).
+func resume_whole(game: Dictionary) -> String:
+	var made: Dictionary = game.get("ship", {}).get("model", {})
+	var from := str(made.get("picture", ""))
+	var why := ""
+	if from == "" or not FileAccess.file_exists(from):
+		why = "its picture wasn't kept"
+	elif _working and for_game != str(game.get("id", "")):
+		why = "another ship's is still being made"
+	RunLog.write("resume_whole", {"game": game.get("id", ""), "why_not": why})
+	if why != "":
+		return why
+	stop()
+	picture = from
+	key = from
+	rough = str(made.get("rough", ""))
+	for_game = str(game.get("id", ""))
+	_run += 1
+	_make(_run, SaveStore.made_folder(for_game), [Shaper.WHOLE])
+	return ""
 
 
 ## Whether a shape's being made now.
@@ -79,10 +104,10 @@ func _keep(path: String) -> String:
 	return kept
 
 
-func _make(run: int, folder: String) -> void:
+func _make(run: int, folder: String, stages: Array) -> void:
 	_working = true
-	RunLog.write("ship_shape", {"picture": picture})
-	for stage in [Shaper.ROUGH, Shaper.WHOLE]:
+	RunLog.write("ship_shape", {"picture": picture, "stages": stages})
+	for stage: String in stages:
 		var made: Dictionary = await Game.makers.shape(stage, picture, folder.path_join(stage + ".glb"))
 		if run != _run:
 			return

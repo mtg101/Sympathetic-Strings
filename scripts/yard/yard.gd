@@ -100,8 +100,9 @@ func fill(from: Dictionary) -> void:
 
 
 ## The ship as the fields have it: {name, description (the player's own words), sheet (with its
-## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd), and model (its
-## 3D model's files and look, if one's been made: {picture, rough, whole ("" till done), look})}.
+## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd), model (its 3D
+## model's files and look, if one's shown: {picture, rough, whole ("" till done), look}), and picture
+## (the one picked and the player's words for its changes, if one was: {path, changes})}.
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
 	for field in FIELDS:
@@ -113,17 +114,23 @@ func ship_from_fields() -> Dictionary:
 	var made := strip.model()
 	if not made.is_empty():
 		ship_now["model"] = made
+	var chosen := strip.pictures.chosen
+	if chosen >= 0 and strip.pictures.paths[chosen] != "":  # (the picture picked and the player's words for its changes, kept as written)
+		ship_now["picture"] = {"path": strip.pictures.paths[chosen], "changes": (strip.pictures.changes[chosen] as Array).duplicate()}
 	return ship_now
 
 
 ## The yard's made files (picture, models) copied beside the game's save, so building another ship
 ## never touches this one's (a whole model still being made is kept when it's done: system_view.gd).
 static func keep_made(game: Dictionary) -> void:
+	var id := str(game["id"])
 	var made: Dictionary = game["ship"].get("model", {})
-	if made.is_empty():
-		return
 	for key in ["picture", "rough", "whole"]:
-		made[key] = SaveStore.keep_made(str(game["id"]), str(made[key]))
+		if made.has(key):
+			made[key] = SaveStore.keep_made(id, str(made[key]))
+	var picked: Dictionary = game["ship"].get("picture", {})
+	if picked.has("path"):
+		picked["path"] = SaveStore.keep_made(id, str(picked["path"]))
 	Game.save()
 
 
