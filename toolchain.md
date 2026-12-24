@@ -7,7 +7,7 @@ The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how
 | Godot | Engine and editor (GDScript) | 4.7.2, **standard** build (not .NET) |
 | Ollama | Runs the local models over HTTP (127.0.0.1:11434) | Latest |
 | `qwen3.5:9b` | The storyteller, untrained (golden rule 5) | through Ollama |
-| ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. To be tried in the themes proof | setting up when it's next |
+| ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. To be tried in the jump's timing | setting up when it's next |
 | ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD | when the yard is next |
 | Kokoro 82M | The ship's voice, on the processor so the card stays free | when the voice is next |
 | whisper.cpp | Speaking to the ship | when the voice is next |
@@ -15,7 +15,7 @@ The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how
 | gdtoolkit | `gdlint` | pinned in `tools/requirements.txt` (Dependabot keeps it current) |
 | Git and Git LFS | Version control; LFS for models, music and other big files | Git LFS 3.x |
 | GitHub CLI (`gh`) | Dependabot merges, reading runs, repo settings | `C:\Program Files\GitHub CLI\gh.exe` |
-| VS Code | Editing, tasks | with the Godot Tools extension |
+| VS Code | Editing, tasks, F5 to play | with the Godot Tools extension, its Godot set in `.vscode/settings.json` (this PC's own, not in git) |
 
 The models and tools shared with WAISAD are the same installs: nothing needs downloading twice.
 
@@ -25,7 +25,8 @@ The models and tools shared with WAISAD are the same installs: nothing needs dow
 2. **Ollama:** install it, then `ollama pull qwen3.5:9b`.
 3. **Python tools:** `python -m venv .venv`, then `.venv\Scripts\pip install -r tools/requirements.txt`.
 4. **Git LFS:** `git lfs install` once per PC.
-5. **Check:** `python tools/run_tests.py` should end PASSED.
+5. **VS Code:** put `{"godotTools.editorPath.godot4": "<Godot's .exe>", "godotTools.lsp.headless": true}` in `.vscode/settings.json` (this PC's own). F5 then plays the game (assets imported first, `tools/import.bat`); "Straight into a system" opens a test galaxy that's never saved.
+6. **Check:** `python tools/run_tests.py` should end PASSED.
 
 ## The repo and GitHub
 

@@ -16,6 +16,22 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-24: The basic game
+
+The plan changed shape first. WAISAD spent a long time testing parts before there was a game to put them in, so the three proofs (twenty systems in text, ten themes by ear, three linked systems) are gone. In their place is a budget every part is measured against: **a wormhole jump makes the next system within 60 seconds**, the time the wormhole and the ship reading its log take. The first job was a game to put the AI into.
+
+- **The title screen,** laid out as KTBT's: the name top left, what the game is lower left, and lower right New game over the latest five games, each with its details on hover; All games grows the panel to every game, to open or delete (two clicks). The starfield behind, the ship turning slowly.
+- **The yard:** the ship's name, the player's own words for it (kept as written), and the ship sheet's fields filled in by hand for now: looks, personality and voice, up to four features each with a drawback, the wormhole effect, the hum. A generic ship made by code from plain shapes turns beside them.
+- **A system,** rolled by code's dice from the game's own seed: a star (one in five with a companion), 2 to 7 grey planets, sometimes an asteroid belt, 1 to 3 wormholes, and a sky of stars and the galaxy's band from a shader. The ship is seen from outside, the view moved round it and zoomed. The system map sends it anywhere and it flies itself, code setting the time (3 to 18 seconds) and swinging the path wide of the star; the galaxy map shows home and its wormholes as lines to blanks. Wormholes are shut for now.
+- **Saves and options:** autosave on every arrival and on closing, one JSON file a game; Esc pauses, with volume and how the view turns.
+- **Tests:** 42, headless, on the PC and on GitHub, from the saves and the dice to flying about a system by its map.
+- **Next:** a first look, since nothing's been seen drawn yet (headless runs draw nothing); then timing one jump's making on the live models.
+
+The first look found the title's ship wouldn't turn by mouse, the yard scrolled (and the wheel zoomed the ship under it), its fields didn't line up and Launch stayed grey, the view seemed upside down, and F5 opened the game behind VS Code. All fixed but the last; the yard was redone with every field in view and filled with an example ship. Two lessons:
+- **A test was writing the player's own settings.** The settings script had a function called `reload`, which is also GDScript's own (recompiling the script, resetting its static variables), so the tests' private settings file quietly became the real one: one test switched "Up and down swapped" on, which is why the view looked upside down. Renamed, and the tests now prove they use their own file.
+- **Screens can be checked without a window.** Layout tests lay each screen out headless at 1600 by 900 and look for anything off-screen, words squeezed into a letter a line (the yard's "but", the second bug seen), and fields grown too tall. And on every push GitHub now takes a picture of each screen on a virtual screen (`python tools/shots.py` fetches them).
+- **In space nothing sits still:** between trips the ship now circles whatever it's near (Russell's ask). Zooming is over twice as fast, with a Zoom speed option. 52 tests.
+
 ## 2026-12-23: The concept refined, and the sky
 
 Eight questions about the concept, each answered (all as recommended), now in [the concept](https://github.com/mtg101/Sympathetic-Strings/blob/main/concept.md):

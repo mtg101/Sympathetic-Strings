@@ -1,0 +1,175 @@
+extends Node
+## The game as a whole (the "Game" autoload): which game is open, saving it, and moving between the
+## title screen, the yard and the system. Autosave, always (concept: "Games, saves and options"):
+## the screens call save() as things happen, and closing the window saves before it quits.
+
+const SaveStore = preload("res://scripts/save/save_store.gd")
+const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const Settings = preload("res://scripts/settings.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
+
+const TITLE := "res://scenes/title.tscn"
+const YARD := "res://scenes/yard.tscn"
+const SYSTEM := "res://scenes/system.tscn"
+## The game's own keys and pad buttons, added at start (Godot's ui_* ones do the menus).
+const INPUTS := {
+	"system_map": {"key": KEY_M, "pad": JOY_BUTTON_BACK},
+	"galaxy_map": {"key": KEY_G, "pad": JOY_BUTTON_Y},
+}
+
+const SHOT_SECONDS := 4.0
+## The hidden helper's PowerShell (_to_front): Alt down, the game's window to the front, Alt up.
+const FRONT := ("$u = Add-Type -PassThru -Name W -Namespace Front -MemberDefinition '"
+	+ "[DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h);"
+	+ "[DllImport(\"user32.dll\")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);';"
+	+ " $u::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); $u::SetForegroundWindow([IntPtr]%d) | Out-Null;"
+	+ " $u::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)")
+## Started with any of these (tools/launch_quietly.py's runs), the window stays where Windows put it.
+const QUIET_ARGS := ["--behind", "--minimized", "--quiet"]
+
+## The open game ({} on the title screen). A game with "demo" set (a scene run on its own) is never saved.
+var current := {}
+
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false  # (closing the window saves first: _notification)
+	Settings.apply()
+	add_inputs()
+	RunLog.write("started", {"version": ProjectSettings.get_setting("application/config/version", "")})
+	var quiet := false
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shot="):
+			_shoot.call_deferred(arg.trim_prefix("--shot="))
+		quiet = quiet or arg in QUIET_ARGS or arg.begins_with("--shot=")
+	if not quiet and DisplayServer.get_name() != "headless":
+		_to_front.call_deferred()
+
+
+## Started by hand (F5, or the game itself), the window comes to the front. Windows only lets a
+## program take the front if the one in front started it, and F5 starts Godot from VS Code's helper
+## in the background, so asking alone is refused (and Godot can think it has the focus when it's
+## behind). So: the window is made always on top for a moment, which Windows doesn't refuse, and put
+## back (it stays in front of the others); then the focus is asked for, and if refused a hidden helper
+## does the usual trick: holds Alt down for a moment (Windows counts that as the player at the
+## keyboard), hands the front to the game's window, and lets Alt go (into the game, where it does
+## nothing). If even that's refused, the taskbar flashes. Each step is in the run log (to_front).
+func _to_front() -> void:
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
+	DisplayServer.window_move_to_foreground()
+	await get_tree().create_timer(0.6).timeout
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, false)
+	RunLog.write("to_front", {"step": "on top, then asked", "focused": DisplayServer.window_is_focused()})
+	if DisplayServer.window_is_focused() or OS.get_name() != "Windows":
+		return
+	var window := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
+	OS.create_process("powershell", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", FRONT % window])
+	await get_tree().create_timer(4.0).timeout
+	RunLog.write("to_front", {"step": "the Alt helper", "focused": DisplayServer.window_is_focused()})
+	if not DisplayServer.window_is_focused():
+		DisplayServer.window_request_attention()
+
+
+## A picture of the screen a few seconds in, saved as a PNG, then the game quits (-- --shot=<file>):
+## for looking at a screen from a run kept behind other windows (tools/launch_quietly.py --behind).
+func _shoot(file: String) -> void:
+	await get_tree().create_timer(SHOT_SECONDS).timeout
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	var saved := picture.save_png(file)
+	RunLog.write("shot", {"file": file, "error": saved})
+	get_tree().quit()
+
+
+## The game's own input actions, if they're not there yet.
+static func add_inputs() -> void:
+	for action in INPUTS:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		var key := InputEventKey.new()
+		key.physical_keycode = INPUTS[action]["key"]
+		InputMap.action_add_event(action, key)
+		var pad := InputEventJoypadButton.new()
+		pad.button_index = INPUTS[action]["pad"]
+		InputMap.action_add_event(action, pad)
+
+
+## Starts a new game with the ship from the yard: a new galaxy from a new seed (so every play is
+## different), saved at once. Returns it.
+func new_game(ship: Dictionary, game_seed := -1) -> Dictionary:
+	var used := game_seed if game_seed >= 0 else randi()
+	var galaxy := Galaxy.make(used)
+	current = SaveStore.new_game(ship, galaxy, Galaxy.start(galaxy))
+	save()
+	RunLog.write("new_game", {"id": current["id"], "seed": used, "ship": ship})
+	return current
+
+
+## Opens a saved game. False if it's gone or can't be read.
+func open_game(id: String) -> bool:
+	var game := SaveStore.load_game(id)
+	if game.is_empty():
+		RunLog.write("open_failed", {"id": id})
+		return false
+	current = game
+	save()  # (stamps it as played last)
+	RunLog.write("opened", {"id": id})
+	return true
+
+
+## Keeps the open game (nothing open, or a demo: nothing kept).
+func save() -> void:
+	if current.is_empty() or current.get("demo", false):
+		return
+	var done := SaveStore.save_game(current)
+	if done != OK:
+		push_warning("Couldn't save the game (error %d)" % done)
+		RunLog.write("save_failed", {"id": current.get("id", ""), "error": done})
+
+
+## Deletes a saved game and what was made for it.
+func delete_game(id: String) -> bool:
+	if str(current.get("id", "")) == id:
+		current = {}
+	RunLog.write("deleted", {"id": id})
+	return SaveStore.delete_game(id)
+
+
+## The open game's current system.
+func system() -> Dictionary:
+	if current.is_empty():
+		return {}
+	return current["galaxy"]["systems"].get(str(current["where"]["system"]), {})
+
+
+func to_title() -> void:
+	save()
+	current = {}
+	_go(TITLE)
+
+
+func to_yard() -> void:
+	save()
+	current = {}
+	_go(YARD)
+
+
+func to_system() -> void:
+	_go(SYSTEM)
+
+
+## Saves and ends the game.
+func quit() -> void:
+	save()
+	RunLog.write("quit", {})
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit()
+
+
+func _go(scene: String) -> void:
+	get_tree().paused = false
+	get_tree().call_deferred("change_scene_to_file", scene)

@@ -1,0 +1,369 @@
+extends Node3D
+## In a system: the open game's current system built from code's dice (galaxy.gd), with the ship
+## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
+## it all; the planets are plain grey spheres until the AI gives them looks; the belt is a ring of
+## rocks; the wormholes are rings, shut until the system's music is whole. The system map (M) and
+## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
+## trip takes (flight.gd). Esc pauses, with the options. Saved on every arrival, and on leaving.
+
+const Style = preload("res://scripts/ui/style.gd")
+const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const SaveStore = preload("res://scripts/save/save_store.gd")
+const Flight = preload("res://scripts/space/flight.gd")
+const GameMenu = preload("res://scripts/ui/game_menu.gd")
+const GenericShip = preload("res://scripts/ship/generic_ship.gd")
+const ParkingOrbit = preload("res://scripts/space/parking_orbit.gd")
+const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
+const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
+const SystemMap = preload("res://scripts/system/system_map.gd")
+const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
+const RunLog = preload("res://scripts/util/run_log.gd")
+
+const TURN := 3.0  # how quickly the ship turns to face where it's going
+const TOAST_SECONDS := 4.0
+
+var game := {}  # the open game this was built for (Game.current when it opened)
+var system := {}
+var ship: Node3D
+var camera: OrbitCamera
+var menu: GameMenu
+var system_map: SystemMap
+var galaxy_map: GalaxyMap
+var trip: Flight
+var status: Label
+var toast: Label
+var _bob := 0.0
+var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
+var _toast_left := 0.0
+
+
+func _ready() -> void:
+	if Game.current.is_empty():  # (the scene run on its own, from the editor: a game that's never saved)
+		var galaxy := Galaxy.make(1)
+		Game.current = SaveStore.new_game({"name": "A test ship"}, galaxy, Galaxy.start(galaxy))
+		Game.current["demo"] = true
+	game = Game.current
+	system = Game.system()
+	_build_space()
+	ship = GenericShip.new()
+	add_child(ship)
+	ship.position = parked_at(str(game["where"]["at"]))
+	_join_orbit()
+	ship.look_at(ship.position + ParkingOrbit.heading(_orbit_angle), Vector3.UP)
+	camera = OrbitCamera.new()
+	camera.target = ship
+	add_child(camera)
+	_build_ui()
+	_say_where()
+	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
+		if arg == "--open=system_map":
+			_show_map.call_deferred(system_map, true)
+		elif arg == "--open=galaxy_map":
+			_show_map.call_deferred(galaxy_map, true)
+	RunLog.write("system", {"id": system["id"], "name": system["name"], "at": game["where"]["at"]})
+
+
+## Where the ship waits by a place: on its sunward side, clear of it by its size.
+func parked_at(id: String) -> Vector3:
+	var p := Galaxy.place(system, id)
+	if p.is_empty():
+		p = Galaxy.place(system, "star")
+	var at: Vector3 = p["position"]
+	var outward := at.normalized() if at.length() > 0.001 else Vector3.BACK
+	var gap := float(p["radius"]) * 2.5 + 4.0
+	return at + outward * gap if p["kind"] == "star" else at - outward * gap
+
+
+## Sends the ship to a place; it flies itself, the time set by code.
+func fly_to(id: String) -> void:
+	var p := Galaxy.place(system, id)
+	if p.is_empty():
+		return
+	if trip == null and str(game["where"]["at"]) == id:
+		say("You're at %s already." % p["name"])
+		return
+	trip = Flight.plan(ship.position, p["position"], float(p["radius"]), float(system["star"]["radius"]), id)
+	game["where"]["at"] = id  # (quitting on the way arrives there next time)
+	RunLog.write("fly", {"to": id, "seconds": snappedf(trip.seconds, 0.1)})
+	_say_where()
+
+
+func _process(delta: float) -> void:
+	_bob += delta
+	if trip != null:
+		var arrived := trip.advance(delta)
+		ship.position = trip.where()
+		var facing := ship.global_transform.looking_at(ship.position + trip.heading(), Vector3.UP).basis
+		ship.basis = ship.basis.slerp(facing, clampf(TURN * delta, 0.0, 1.0)).orthonormalized()
+		ship.set_thrust(trip.thrust())
+		if arrived:
+			_arrive()
+		elif int(_bob * 4.0) % 2 == 0:
+			_say_where()
+	else:
+		_circle(delta)
+	if _toast_left > 0.0:
+		_toast_left -= delta
+		toast.modulate.a = clampf(_toast_left, 0.0, 1.0)
+
+
+## The place the ship's at, or the star.
+func _here() -> Dictionary:
+	var p := Galaxy.place(system, str(game["where"]["at"]))
+	return p if not p.is_empty() else Galaxy.place(system, "star")
+
+
+func _join_orbit() -> void:
+	_orbit_angle = ParkingOrbit.angle_of(_here()["position"], ship.position)
+
+
+## Not flying: circling the place it's at, turning smoothly from the way it came in.
+func _circle(delta: float) -> void:
+	var p := _here()
+	var radius := ParkingOrbit.radius_for(float(p["radius"]))
+	_orbit_angle = wrapf(_orbit_angle + ParkingOrbit.turned(radius, delta), -PI, PI)
+	ship.position = ParkingOrbit.point(p["position"], radius, _orbit_angle) + Vector3.UP * sin(_bob * 0.8) * 0.08
+	var facing := ship.global_transform.looking_at(ship.position + ParkingOrbit.heading(_orbit_angle), Vector3.UP).basis
+	ship.basis = ship.basis.slerp(facing, clampf(TURN * delta, 0.0, 1.0)).orthonormalized()
+
+
+func _arrive() -> void:
+	var p := Galaxy.place(system, trip.destination)
+	trip = null
+	_join_orbit()
+	ship.set_thrust(0.0)
+	Game.save()
+	RunLog.write("arrived", {"at": p["id"]})
+	if p["kind"] == "wormhole":
+		say("%s is shut. It opens when this system's music is whole." % p["name"])
+	else:
+		say("Arrived at %s." % p["name"])
+	_say_where()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if menu.is_open():
+		return
+	if event.is_action_pressed("system_map"):
+		_show_map(system_map, not system_map.visible)
+	elif event.is_action_pressed("galaxy_map"):
+		_show_map(galaxy_map, not galaxy_map.visible)
+	elif event.is_action_pressed("ui_cancel"):
+		if system_map.visible or galaxy_map.visible:
+			_show_map(null, false)
+		else:
+			menu.open()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## A short message at the foot of the screen that fades.
+func say(words: String) -> void:
+	toast.text = words
+	_toast_left = TOAST_SECONDS
+	toast.modulate.a = 1.0
+
+
+func _show_map(which: Control, on: bool) -> void:
+	system_map.visible = which == system_map and on
+	galaxy_map.visible = which == galaxy_map and on
+	if system_map.visible:
+		system_map.destination = trip.destination if trip != null else ""
+		system_map.show_system(system)
+	if galaxy_map.visible:
+		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
+
+
+func _on_place_picked(id: String) -> void:
+	_show_map(null, false)
+	fly_to(id)
+
+
+func _on_system_picked(id: String) -> void:
+	if id == str(system["id"]):
+		say("You're in %s." % system["name"])
+	else:
+		say("Autopilot to other systems comes with jumping.")
+
+
+func _say_where() -> void:
+	var star: Dictionary = system["star"]
+	var kind := "A class %s star" % star["class"]
+	if not system.get("companion", {}).is_empty():
+		kind += ", with a class %s companion" % system["companion"]["class"]
+	var doing := ""
+	if trip != null:
+		doing = "Flying to %s · %d s" % [Galaxy.place(system, trip.destination)["name"], trip.seconds_left()]
+	else:
+		doing = "At %s" % Galaxy.place(system, str(game["where"]["at"])).get("name", "?")
+	status.text = "%s\n%s" % [kind, doing]
+
+
+func _build_space() -> void:
+	var sky: Dictionary = system.get("sky", {})
+	SpaceBackdrop.add(self, Galaxy.band_for(game["galaxy"], system), float(sky.get("stars", 0.6)), float(sky.get("seed", 0.0)))
+	var star: Dictionary = system["star"]
+	_add_star(star, Vector3.ZERO, "Star")
+	var companion: Dictionary = system.get("companion", {})
+	if not companion.is_empty():
+		var off := Vector3(cos(float(companion["angle"])), 0, sin(float(companion["angle"]))) * float(companion["distance"])
+		_add_star(companion, off, "Companion")
+	for body in system["planets"]:
+		var mesh := SphereMesh.new()
+		mesh.radius = float(body["radius"])
+		mesh.height = float(body["radius"]) * 2.0
+		mesh.radial_segments = 48
+		mesh.rings = 24
+		var look := StandardMaterial3D.new()
+		var grey := float(body["grey"])
+		look.albedo_color = Color(grey, grey, grey * 1.05)
+		look.roughness = 0.9
+		var planet := MeshInstance3D.new()
+		planet.name = str(body["id"])
+		planet.mesh = mesh
+		planet.material_override = look
+		planet.position = Galaxy.position(body)
+		add_child(planet)
+		_add_label(str(body["name"]), planet.position + Vector3(0, float(body["radius"]) + 2.0, 0))
+	if not system.get("belt", {}).is_empty():
+		_add_belt(system["belt"])
+	for hole in system["wormholes"]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = float(hole["radius"]) * 0.85
+		ring.outer_radius = float(hole["radius"])
+		ring.rings = 48
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = Style.COOL
+		glow.emission_enabled = true
+		glow.emission = Style.COOL
+		glow.emission_energy_multiplier = 1.5
+		var wormhole := MeshInstance3D.new()
+		wormhole.name = str(hole["id"])
+		wormhole.mesh = ring
+		wormhole.material_override = glow
+		wormhole.position = Galaxy.position(hole)
+		add_child(wormhole)
+		wormhole.look_at(Vector3.ZERO, Vector3.UP)
+		wormhole.rotate_object_local(Vector3.RIGHT, PI / 2.0)  # (the ring faces the star)
+		_add_label(str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) + 2.0, 0))
+
+
+func _add_star(star: Dictionary, at: Vector3, called: String) -> void:
+	var colour := Galaxy.colour(str(star["colour"]))
+	var mesh := SphereMesh.new()
+	mesh.radius = float(star["radius"])
+	mesh.height = float(star["radius"]) * 2.0
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.albedo_color = colour
+	look.emission_enabled = true
+	look.emission = colour
+	look.emission_energy_multiplier = 3.0
+	var sun := MeshInstance3D.new()
+	sun.name = called
+	sun.mesh = mesh
+	sun.material_override = look
+	sun.position = at
+	add_child(sun)
+	var light := OmniLight3D.new()
+	light.light_color = colour
+	light.light_energy = 2.5 if called == "Star" else 1.2
+	light.omni_range = 4000.0
+	light.omni_attenuation = 0.4
+	light.position = at
+	add_child(light)
+
+
+func _add_belt(belt: Dictionary) -> void:
+	var rock := SphereMesh.new()
+	rock.radius = 0.6
+	rock.height = 1.0
+	rock.radial_segments = 6
+	rock.rings = 3
+	var look := StandardMaterial3D.new()
+	look.albedo_color = Color(0.45, 0.42, 0.4)
+	look.roughness = 1.0
+	rock.material = look
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = rock
+	many.instance_count = int(belt["rocks"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(system["id"]) + "/belt rocks")
+	for i in many.instance_count:
+		var angle := rng.randf() * TAU
+		var r := float(belt["orbit"]) + rng.randf_range(-1.0, 1.0) * float(belt["width"]) / 2.0
+		var turned := Basis.from_euler(Vector3(rng.randf() * TAU, rng.randf() * TAU, 0)).scaled(Vector3.ONE * rng.randf_range(0.5, 2.2))
+		many.set_instance_transform(i, Transform3D(turned, Vector3(cos(angle) * r, rng.randf_range(-1.5, 1.5), sin(angle) * r)))
+	var belt_node := MultiMeshInstance3D.new()
+	belt_node.name = "Belt"
+	belt_node.multimesh = many
+	add_child(belt_node)
+
+
+func _add_label(words: String, at: Vector3) -> void:
+	var label := Label3D.new()
+	label.text = words
+	label.position = at
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.fixed_size = true
+	label.pixel_size = 0.0012
+	label.font_size = 28
+	label.no_depth_test = true
+	label.modulate = Color(Style.MUTED, 0.85)
+	label.outline_size = 6
+	add_child(label)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var top := Style.panel(14)
+	top.position = Vector2(28, 24)
+	layer.add_child(top)
+	var col := VBoxContainer.new()
+	top.add_child(col)
+	col.add_child(Style.label(str(system["name"]), 28, Style.ACCENT))
+	status = Style.label("", 16)
+	status.custom_minimum_size = Vector2(360, 0)
+	col.add_child(status)
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	buttons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	layer.add_child(buttons)
+	for b in [["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
+			["Galaxy map  (G)", func() -> void: _show_map(galaxy_map, not galaxy_map.visible)],
+			["Menu  (Esc)", func() -> void: menu.open()]]:
+		var button := Style.button(b[0], 17)
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(b[1])
+		buttons.add_child(button)
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+
+	toast = Style.label("", 20, Style.WORDS)
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	toast.offset_left = -500
+	toast.offset_right = 500
+	toast.offset_top = -110
+	toast.offset_bottom = -70
+	toast.modulate.a = 0.0
+	layer.add_child(toast)
+
+	system_map = SystemMap.new()
+	system_map.ship_at = func() -> Vector3: return ship.position
+	layer.add_child(system_map)
+	system_map.picked.connect(_on_place_picked)
+	galaxy_map = GalaxyMap.new()
+	layer.add_child(galaxy_map)
+	galaxy_map.picked.connect(_on_system_picked)
+
+	menu = GameMenu.new()
+	menu.build("system")
+	menu.back_to_games.connect(func() -> void: Game.to_title())
+	menu.quit_pressed.connect(func() -> void: Game.quit())
+	layer.add_child(menu)

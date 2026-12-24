@@ -1,0 +1,31 @@
+{
+    // F5 plays the game through the Godot Tools extension: it starts the Godot set in this PC's
+    // .vscode/settings.json (godotTools.editorPath.godot4) with its debugger, so errors and print()
+    // show in the Debug Console. The Godot editor needn't be open. Assets are imported first.
+    // (Port 6011: WAISAD's 6010 and the editor's 6007 left free, so both can be open.)
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Play Sympathetic Strings",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "address": "127.0.0.1",
+            "port": 6011,
+            "scene": "res://scenes/title.tscn",
+            "additional_options": "",
+            "preLaunchTask": "Import assets"
+        },
+        {
+            "name": "Straight into a system (a test galaxy, never saved)",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "address": "127.0.0.1",
+            "port": 6011,
+            "scene": "res://scenes/system.tscn",
+            "additional_options": "",
+            "preLaunchTask": "Import assets"
+        }
+    ]
+}

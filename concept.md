@@ -31,7 +31,7 @@ So here:
 5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear: the one time you fly by hand.
 6. **Jump.** The ship writes its log, and the next system is made.
 
-**Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. Steering by hand is kept for the wormhole, where it's the game.
+**Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. Steering by hand is kept for the wormhole, where it's the game. In space nothing sits still: when it isn't travelling, the ship circles whatever it's near, the star, a planet or a wormhole (Russell, 24 Dec 2026).
 
 You can autopilot back through any system you know. A trip out and back home is **one voyage, and one published log**. The ship and the map carry on into the next voyage.
 
@@ -120,7 +120,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 **The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and the wormhole generator opens it by playing the right tune.
 
 **Themes**
-- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting are tried side by side in the themes proof: frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest).
+- The music model makes one complete theme for each system. **Code makes the puzzle:** it splits the theme into low, middle and high parts and brings them back one at a time. The model is never asked to hide a clue. Two ways of splitting are tried side by side when the music comes in: frequency bands (filters in code) and separated stems (Demucs: bass, drums, the rest).
 - Near a wormhole, **the next system's theme leaks through**. With two wormholes, you choose by what you hear.
 - So a system's star, mood and theme are settled before you go there, and the rest is written to match when you jump.
 
@@ -174,9 +174,9 @@ What things cost, from WAISAD's timings on a 12 GB card:
 
 The concept's seven rules (everything made has a budget; never make the player wait; code owns facts, dice and the map, AI owns words, looks and music; what the player wrote about their ship is always true; no training until the game is fun without it; test the riskiest part first; playing never calls a paid or online AI) are in [golden-rules.md](golden-rules.md), with three more from WAISAD.
 
-## First proofs and open questions
+## What's next and open questions
 
-The proofs, in order with their pass marks and stopping points, and the questions still open, are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
+The order of the work, the 60-second budget for a jump, and the questions still open are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
 
 ## Not now
 

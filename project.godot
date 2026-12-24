@@ -12,7 +12,13 @@ config_version=5
 
 config/name="Sympathetic Strings"
 config/description="Describe a spaceship and fly it through AI-made star systems, each with its own music that something has broken."
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+config/version="0.1"
+
+[autoload]
+
+Game="*res://scripts/game.gd"
 
 [debug]
 

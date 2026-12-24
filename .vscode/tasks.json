@@ -3,6 +3,16 @@
     "version": "2.0.0",
     "tasks": [
         {
+            // Godot's own import, headless, then it quits. Quick when nothing's changed (F5 runs it first).
+            "label": "Import assets",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": ["/c", "tools\\import.bat", "--no-pause"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "silent" }
+        },
+        {
             // The plan check, lint and every test, headless, with the fake AI (imports first itself).
             "label": "Run tests",
             "type": "process",

@@ -57,3 +57,30 @@ jobs:
           # all passed (found in KTBT). Pass or fail still comes from the tests; the report's kept
           # with the run (its artifacts).
           publish-report: 'false'
+
+  # A picture of each screen (the title, the yard, a system and its two maps), taken on a virtual
+  # screen with software OpenGL: no window anywhere, no graphics card. Kept with the run as
+  # "screenshots"; python tools/shots.py fetches the latest. Godot pinned as above.
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install a virtual screen and software OpenGL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libfontconfig1
+      - name: Fetch Godot
+        run: |
+          curl -sSfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.7.2-stable_linux.x86_64 godot
+          chmod +x godot
+      - name: Import
+        run: ./godot --headless --path . --import || true
+      - name: Take the pictures
+        run: GODOT=./godot bash tools/take_shots.sh shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+          retention-days: 14

@@ -2,7 +2,7 @@
 
 What's left to build for [Sympathetic Strings](concept.md).
 - **Only what's still to do goes here.** When something's built it comes out: what happened into the [devlog](docs/index.md), how it works into [architecture.md](architecture.md); a part-built item keeps only what's left.
-- **The parts' own detail** (the ship, the systems, music, situations, the log, risks) is in [plan-details.md](plan-details.md): context for when a proof points at a part, not the order.
+- **The parts' own detail** (the ship, the systems, music, situations, the log, risks) is in [plan-details.md](plan-details.md): context for when a step or a playtest points at a part, not the order.
 - Elsewhere: the model's quirks in [llm-tuning.md](llm-tuning.md), testing in [tests.md](tests.md), setup in [toolchain.md](toolchain.md), what exists now in the [README](README.md#where-it-got-to).
 
 ## Golden rules
@@ -11,18 +11,23 @@ What's left to build for [Sympathetic Strings](concept.md).
 
 ## Do next, in order
 
-**The aim:** find out cheaply whether a voyage is worth taking, in text and by ear, before anything is drawn.
+**The aim:** a game you can start, save and fly about in, made into the real game from there, never waiting: **each wormhole jump makes the next system within 60 seconds** (Russell, 24 Dec 2026), the time the wormhole and the ship reading its log take. Making things is measured against that budget, not tested at length on its own (the trap WAISAD fell into).
 
-1. **Now: twenty systems, in text.** The 9B writes 20, all layers (star, sky, theme, planets, extras, situation, parts of the theme), from code's dice, and they're read in one go. *Passes if they feel different from each other and a few make you want to visit.* **Stops after** one evening, as the concept says; if they all read alike, at most one more evening changing the asking (more or different dice, smaller questions) before rethinking.
-2. **Ten themes by ear.** Made from ten of the twenty systems, then matched back to them blind; some split into parts and brought back; each looped. *Passes if 7 of 10 or more are matched, the return of a part feels good, and the loops have no audible seam (or one code can hide with a crossfade).* Also times how long a theme takes to make, for the jump's budget. **Stops after** two evenings, setup included.
-3. **Three linked systems, played in text.** One ready-written ship, a situation in each, a log entry per jump. *Passes if you want a fourth.* **Stops after** two evenings; if it's dull after that, rethink before drawing anything.
-4. **The first thing to look at:** the yard, one jump, one system, in Godot, seen from behind the ship, with the system map to get about, saved as it goes. Then stars, planets, stations and events, in that order. Each gets its own plan, with its stopping point, when it's next.
+1. **Now: a first look at the basic game** (the title screen, the yard, a system with its maps and the Esc menu; 52 tests pass headless; what was fixed after the first look is in the [devlog](docs/index.md)). Played with F5. GitHub also takes a picture of each screen on every push (`python tools/shots.py` fetches them; [tests.md](tests.md)): good for layout, but drawn with plainer lighting than the game, so the sky's glow is judged in play. *What to check:*
+   - The sky: do the stars and the galaxy's band look like space? The star's glow, the planets' lit and dark sides, the wormhole rings, the names over each place.
+   - The view round the ship: how close and far it goes, how fast it turns and zooms (both now options), the pad's sticks and triggers.
+   - F5: does the game's window now come to the front (the third try: stay-on-top for a moment)? `to_front` in the newest `logs/run_*.jsonl` says what happened.
+   - The title screen's corners at other window sizes; All games grown; delete's two clicks. The yard, redone with every field in view.
+   - Flying: does a trip of 3 to 18 seconds feel right? Between trips the ship circles the place it's at: is 1.5 units a second right, and does joining the circle look smooth?
+   *Stops when* Russell has played it through once and answered this list; anything found after that goes into plan-details.md for when its part is next, not another round here. If F5 still opens behind after this try, it's left (launching from the editor or the taskbar works) and noted.
+2. **The jump, timed against 60 seconds.** A script does one jump's making back to back on the live models: one system's layers (star, sky, planets, extras, situation, parts of the theme) on `qwen3.5:9b`, a theme on ACE-Step, the model switches between, each step timed. The next system's theme counts against the time spent in the system before (it's made behind the wormholes ahead, as the concept has it), not the jump. *Passes if* the jump's own making fits in 60 s; if not, the slow step's asking is made smaller or fewer. **Stops after** one evening.
+3. **Then the actual game,** in the loop's order: the jump making a real system, situations, the music coming back, the log. Each gets its own plan, with its stopping point, when it's next. What to check in play as they come (from the proofs this replaced): systems that feel different from each other; themes told apart and their parts recognisable coming back (frequency bands against Demucs stems); whether a situation typed in is fun; a judge that says "good" to everything.
 
 ## Open questions
 
 Not for now; each says what will answer it.
 
 - **A longer mystery** (the themes as fragments of a larger piece that something is putting out of tune)? Parked (23 Dec 2026) until the linked systems have been played in text: whether one voyage is fun on its own decides whether a mystery is needed to carry it.
-- **Can the ship's own theme be heard inside each system's music?** After the themes proof shows what ACE-Step can be asked for.
+- **Can the ship's own theme be heard inside each system's music?** When the music comes into the game and shows what ACE-Step can be asked for.
 - **Does changing models between stages** (20 to 30 s to load, in WAISAD) fit inside a jump and an approach? Measured when the first jump is built.
 - **When a friend's ship visits,** how is its text kept safe to show and to feed to the AI? Only when the page carries the ship.

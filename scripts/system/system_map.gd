@@ -1,0 +1,127 @@
+extends Control
+## The system map (concept: "The system map"): the system from above, drawn from what code knows:
+## the orbits, the star (two in a binary), the planets, the asteroid belt, the wormholes and the
+## ship. Pick a place and the ship flies there (picked). M or Esc closes it.
+
+signal picked(id: String)
+
+const Style = preload("res://scripts/ui/style.gd")
+const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+
+const PICK_PIXELS := 22.0
+const MARGIN := 0.43  # of the shorter side: the furthest wormhole's distance from the centre
+
+var system := {}
+## Where the ship is now (a Callable giving a Vector3), and where it's going ("" if nowhere).
+var ship_at: Callable
+var destination := ""
+var _places := []
+var _hover := ""
+var _heading: Label
+
+
+func _ready() -> void:
+	name = "SystemMap"
+	visible = false
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_heading = Style.label("", 26, Style.ACCENT)
+	_heading.position = Vector2(48, 36)
+	add_child(_heading)
+	var hint := Style.label("Click a place to fly there.   M or Esc: close.", 15, Style.MUTED)
+	hint.position = Vector2(48, 76)
+	add_child(hint)
+
+
+## The system to show.
+func show_system(sys: Dictionary) -> void:
+	system = sys
+	_places = Galaxy.places(sys)
+	_heading.text = "System map: %s" % str(sys.get("name", ""))
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		queue_redraw()
+
+
+## Where a point in the system is drawn.
+func to_screen(at: Vector3) -> Vector2:
+	return size / 2.0 + Vector2(at.x, at.z) * _scale()
+
+
+## The place drawn nearest a point on the map, if it's close enough to pick; "" if none.
+func place_at(point: Vector2) -> String:
+	var best := ""
+	var nearest := PICK_PIXELS
+	for p in _places:
+		var d := point.distance_to(to_screen(p["position"]))
+		if d < nearest + _dot(p):
+			best = p["id"]
+			nearest = d - _dot(p)
+	return best
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var now := place_at((event as InputEventMouseMotion).position)
+		if now != _hover:
+			_hover = now
+			queue_redraw()
+	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var id := place_at((event as InputEventMouseButton).position)
+		if id != "":
+			accept_event()
+			picked.emit(id)
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.015, 0.04, 0.88))
+	if system.is_empty():
+		return
+	var centre := size / 2.0
+	var font := get_theme_default_font()
+	for body in system["planets"]:
+		draw_arc(centre, float(body["orbit"]) * _scale(), 0, TAU, 96, Color(Style.EDGE, 0.45), 1.0, true)
+	var belt: Dictionary = system.get("belt", {})
+	if not belt.is_empty():
+		draw_arc(centre, float(belt["orbit"]) * _scale(), 0, TAU, 128, Color(0.6, 0.55, 0.5, 0.25), maxf(float(belt["width"]) * _scale(), 3.0), true)
+	var companion: Dictionary = system.get("companion", {})
+	if not companion.is_empty():
+		var off := Vector3(cos(float(companion["angle"])), 0, sin(float(companion["angle"]))) * float(companion["distance"])
+		draw_circle(to_screen(off), 7.0, Galaxy.colour(str(companion["colour"])))
+	for p in _places:
+		var at := to_screen(p["position"])
+		var bright: bool = p["id"] == _hover or p["id"] == destination
+		match str(p["kind"]):
+			"star":
+				draw_circle(at, _dot(p), Galaxy.colour(str(system["star"]["colour"])))
+			"wormhole":
+				draw_arc(at, _dot(p), 0, TAU, 32, Style.COOL if bright else Color(Style.COOL, 0.7), 2.5, true)
+			_:
+				var grey := float(system["planets"].filter(func(b: Dictionary) -> bool: return b["id"] == p["id"])[0]["grey"])
+				draw_circle(at, _dot(p), Color(grey, grey, grey * 1.05))
+		if bright:
+			draw_arc(at, _dot(p) + 6.0, 0, TAU, 32, Style.ACCENT, 1.5, true)
+		draw_string(font, at + Vector2(_dot(p) + 8.0, 5.0), str(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Style.ACCENT if bright else Style.MUTED)
+	if ship_at.is_valid():
+		var s := to_screen(ship_at.call())
+		draw_colored_polygon(PackedVector2Array([s + Vector2(0, -9), s + Vector2(7, 7), s + Vector2(-7, 7)]), Style.ACCENT)
+
+
+## The size a place is drawn: the star biggest, planets by their size, wormholes as rings.
+func _dot(p: Dictionary) -> float:
+	match str(p["kind"]):
+		"star":
+			return 16.0
+		"wormhole":
+			return 9.0
+	return 4.0 + float(p["radius"]) * 1.1
+
+
+func _scale() -> float:
+	var furthest := 1.0
+	for p in _places:
+		furthest = maxf(furthest, (p["position"] as Vector3).length())
+	return minf(size.x, size.y) * MARGIN / furthest
