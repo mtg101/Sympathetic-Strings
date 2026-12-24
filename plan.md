@@ -12,12 +12,11 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the ship built in the yard (the second session)
 
-The player's ship made from their words alone (the blocks stage is gone: it turned every ship into a space plane). The whole flow works, words to pictures to shape, the models real and tried by Russell (24 Dec): the 9B, Klein and TRELLIS.2 (TripoSR's rough shape tried and taken out), the whole ship faced from its picture and flying nose first. This step's *Done when* is met; the jobs below are what's left.
+The player's ship made from their words alone (the blocks stage is gone: it turned every ship into a space plane). The whole flow works, words to pictures to shape, the models real and tried by Russell (24 Dec): Klein and TRELLIS.2 (TripoSR's rough shape tried and taken out; the 9B no longer asked anything there), the whole ship faced from its picture and flying nose first, its pictures cut out on black. This step's *Done when* is met; the jobs below are what's left.
 
 1. **Ships to start from** (Russell, 24 Dec: the whaler, lit, still reads as a boat, not a spaceship): the yard offers six ready-written ships (the five odd shapes and the whaler, each a name, a description and its sheet) that fill the fields, the player's to change; quicker testing, and a quick start for the player. Built (24 Dec: "Start from" beside Clear all). *Done when* Russell has built two of them through to flight.
-2. **Pictures cut out, on a dark background** (Russell, 24 Dec): Klein paints on a dark plain background (neutral light on the ship, no bright colour bleeding onto it), cut out in the same ComfyUI job (BiRefNet, already TRELLIS.2's), so the yard shows each ship on its own on the yard's backdrop. *Done when* the six ships to start from cut cleanly, the Hive (black on dark) included.
-3. **Code's animations:** engine glow at the back, a hover, banking, blinking lights. *Done when* on two real made ships the glow sits at the back and the ship hovers and banks.
-4. **The yard made smooth** (Russell, after the real models): fewer, clearer steps through painting, and the description against the sheet explained in the game. *Done when* Russell builds a ship without asking what to do next.
+2. **Code's animations:** engine glow at the back, a hover, banking, blinking lights. *Done when* on two real made ships the glow sits at the back and the ship hovers and banks.
+3. **The yard made smooth** (Russell, after the real models): fewer, clearer steps through painting, and the description against the sheet explained in the game. *Done when* Russell builds a ship without asking what to do next.
 
 *Done when* one ship goes from words to whole model on the real models and launches, the player never waiting on a blank.
 

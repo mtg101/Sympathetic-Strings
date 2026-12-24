@@ -6,7 +6,7 @@ extends Node
 ## The fakes for now (fake_words.gd, fake_painter.gd, fake_shaper.gd); the real models come in after
 ## the jump timing, behind the same calls.
 ##
-##   var reply := await Game.makers.ask("picture background", messages, schema)   # {ok, text, data, error, ms}
+##   var reply := await Game.makers.ask("a question", messages, schema)   # {ok, text, data, error, ms}
 ##   var made := await Game.makers.paint("picture 2", ask, path)      # {ok, path, error, ms}
 ##   var shape := await Game.makers.shape(Shaper.WHOLE, picture, path)
 
@@ -25,8 +25,8 @@ const FakeWords = preload("res://scripts/ai/fake_words.gd")
 const FakePainter = preload("res://scripts/ai/fake_painter.gd")
 const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
 ## The most jobs waiting their turn (golden rule 1: the queue always empties). The yard asks for at most
-## one question, five pictures and one shape at once; past this an ask is refused at once (FULL).
-const MAX_WAITING := 7
+## five pictures and one shape at once; past this an ask is refused at once (FULL).
+const MAX_WAITING := 6
 const FULL := "too many jobs waiting"
 ## The models kept on the card together; any other one has it to itself. Not the words model beside the
 ## painter: in the game (24 Dec), the 9B (6.3 GB with its context) and Klein didn't fit beside Godot and

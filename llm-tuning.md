@@ -46,6 +46,10 @@ The same five ships and seeds with `tools/shape_try.py --frame code`: the painte
 
 **Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
 
+## 2026-12-24: Pictures on a dark plain background, cut out (one round)
+
+The six ships to start from, seed 1, in the yard's frame with the bright background swapped for "plain dark grey" and for "plain black", cut out by BiRefNet in Klein's own ComfyUI job (an RGBA PNG; about 6 s a picture, as before). On dark grey Klein drew a shadow under every ship; on black, none. Every one cut cleanly on both, the Hive (black on black) included, its outline whole; the whaler's copper and green read truer than on yellow. Black kept: it's what TRELLIS.2 crops onto anyway, and the 9B's background question (a bright colour not on the ship) goes with it. Stopping point met in one round: the six cut cleanly.
+
 ## 2026-12-24: Painting the whole shape from more pictures, and facing it from the picture
 
 Three tries at better colour on TRELLIS.2's shapes (try scripts outside the repo, odd-shapes set):

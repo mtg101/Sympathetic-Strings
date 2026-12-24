@@ -1,12 +1,14 @@
 extends GdUnitTestSuite
 ## The ship's keynote and resonances: an older ship's features all kept (rule 4), an older save
-## upgraded when it's read, and the Ship panel in space showing the sheet, keynote and resonances.
+## upgraded when it's read, and the Ship panel in space showing the yard's picture, the sheet, keynote and
+## resonances.
 
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const SYSTEM := preload("res://scenes/system.tscn")
 const YARD := preload("res://scenes/yard.tscn")
+const FakePainter = preload("res://scripts/ai/fake_painter.gd")
 const FOLDER := "user://test_ship_sheet_saves/"  # (never the player's own saves)
 
 const OLD_SHIP := {"name": "Moth", "sheet": {"looks": "Grey", "features": [
@@ -73,6 +75,34 @@ func test_the_ship_panel_shows_the_sheet_keynote_and_resonances() -> void:
 	assert_object(view.ship_panel.find_child("NoResonances", true, false)).is_not_null()
 	view.ship_panel.back.pressed.emit()
 	assert_bool(view.ship_panel.visible).is_false()
+	assert_bool(view.ship_panel.picture.visible).is_false()  # (no picture: the default ship)
+
+
+func test_the_ship_panel_shows_the_picture_its_model_was_made_from() -> void:
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	var painted := FOLDER.path_join("picture_2.png")
+	var picked := FOLDER.path_join("picture_1.png")
+	FakePainter.draw("a ship", 2, "").save_png(painted)
+	FakePainter.draw("a ship", 1, "").save_png(picked)
+	var ship := {"name": "Moth", "sheet": {}, "resonances": [],
+		"model": {"picture": painted, "whole": "", "look": "painted"}, "picture": {"path": picked, "changes": []}}
+	assert_str(view_picture(ship)).is_equal(painted)  # (the model's own first)
+	ship.erase("model")
+	assert_str(view_picture(ship)).is_equal(picked)
+	Game.new_game(ship, 5)
+	var view: Node = auto_free(SYSTEM.instantiate())
+	add_child(view)
+	await get_tree().process_frame
+	view._show_map(view.ship_panel, true)
+	var shown: TextureRect = view.ship_panel.picture
+	assert_bool(shown.visible).is_true()
+	assert_bool(shown.texture.get_image().get_data() == Image.load_from_file(picked).get_data()).is_true()
+	DirAccess.remove_absolute(painted)
+	DirAccess.remove_absolute(picked)
+
+
+static func view_picture(ship: Dictionary) -> String:
+	return (load("res://scripts/system/ship_panel.gd") as GDScript).picture_path(ship)
 
 
 func test_the_keynote_is_explained_on_hover_wherever_it_appears() -> void:

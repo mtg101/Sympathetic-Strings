@@ -172,9 +172,13 @@ func test_the_ship_panel_fits() -> void:
 	Game.new_game({"name": "The Patient Whaler", "description": words,
 		"sheet": {"looks": "A converted whaler, patched copper and green glass",
 			"keynote": {"what": "Whale-song pipes that can sing a lost part back", "cost": "they only know sad songs"}},
-		"resonances": [{"what": "A tuning fork from a broken bell", "cost": "it rings when you lie", "from": "Vela"}]}, 5)
+		"resonances": [{"what": "A tuning fork from a broken bell", "cost": "it rings when you lie", "from": "Vela"}],
+		"picture": {"path": "user://test_layout_ship.png", "changes": []}}, 5)
+	(load("res://scripts/ai/fake_painter.gd") as GDScript).draw("a whaler", 1, "").save_png("user://test_layout_ship.png")
 	var view: Node = await _scene("res://scenes/system.tscn")
 	view._show_map(view.ship_panel, true)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	assert_bool(view.ship_panel.picture.visible).is_true()  # (the page fits with its picture beside it)
 	assert_array(problems(view)).is_empty()
+	DirAccess.remove_absolute("user://test_layout_ship.png")

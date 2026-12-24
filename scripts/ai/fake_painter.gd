@@ -1,5 +1,6 @@
 extends "res://scripts/ai/painter.gd"
-## The fake painter: a placeholder picture drawn in code, a ship's outline on a dark ground, so the
+## The fake painter: a placeholder picture drawn in code, a ship cut out on clear black (as the real
+## painter's come, cut out in its own job), so the
 ## yard's pictures stage runs with no graphics card. The same ask always gives the same picture: its
 ## colour from the reference's (the picture being changed) if there is one, else from the
 ## words; its form (winged, round, boxy, a needle) and proportions from the seed, so the pictures of
@@ -80,13 +81,11 @@ static func draw(prompt: String, picture_seed: int, reference: String) -> Image:
 		length = 0.85 * SIZE
 		depth = 0.06 * SIZE
 	var centre := Vector2(SIZE * 0.5, SIZE * 0.52)
-	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
+	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	for y in SIZE:
 		for x in SIZE:
 			var p := Vector2(x, y)
-			var colour := Color(0.03, 0.04, 0.09).lerp(Color(0.1, 0.08, 0.18), float(y) / SIZE)
-			if absf(y - SIZE * 0.3 - x * 0.2) < 6.0:
-				colour = colour.lightened(0.06)  # (the galaxy's band behind)
+			var colour := Color(0, 0, 0, 0)  # (cut away: clear, black beneath, as BiRefNet's cut leaves it)
 			var d := (p - centre) / Vector2(length * 0.5, depth * 0.5)
 			var wing_x := p.x - (centre.x - sweep * 0.5)
 			var in_wing := wing_x > 0.0 and wing_x < sweep + 30.0 and p.y > centre.y and p.y < centre.y + span * (1.0 - wing_x / (sweep + 30.0))
@@ -115,7 +114,7 @@ static func average_colour(path: String) -> Color:
 	for y in range(0, image.get_height(), 4):
 		for x in range(0, image.get_width(), 4):
 			var c := image.get_pixel(x, y)
-			if c.v > 0.25:
+			if c.a > 0.5 and c.v > 0.25:
 				sum += c
 				count += 1
 	if count == 0:

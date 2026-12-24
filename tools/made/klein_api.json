@@ -14,7 +14,7 @@
     "inputs": {
       "filename_prefix": "Flux2-Klein",
       "images": [
-        "77:82",
+        "join",
         0
       ]
     },
@@ -242,6 +242,59 @@
       "title": "Flux2Scheduler",
       "cnr_id": "comfy-core",
       "ver": "0.8.2"
+    }
+  },
+  "bgm": {
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "class_type": "LoadBackgroundRemovalModel",
+    "_meta": {
+      "title": "Cut-out model (BiRefNet, as TRELLIS.2's recipe)"
+    }
+  },
+  "bg": {
+    "inputs": {
+      "bg_removal_model": [
+        "bgm",
+        0
+      ],
+      "image": [
+        "77:82",
+        0
+      ]
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {
+      "title": "The ship's mask"
+    }
+  },
+  "inv": {
+    "inputs": {
+      "mask": [
+        "bg",
+        0
+      ]
+    },
+    "class_type": "InvertMask",
+    "_meta": {
+      "title": "Invert (Join takes a mask of what's clear)"
+    }
+  },
+  "join": {
+    "inputs": {
+      "image": [
+        "77:82",
+        0
+      ],
+      "alpha": [
+        "inv",
+        0
+      ]
+    },
+    "class_type": "JoinImageWithAlpha",
+    "_meta": {
+      "title": "The picture, cut out (RGBA)"
     }
   }
 }

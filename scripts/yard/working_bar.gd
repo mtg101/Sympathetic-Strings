@@ -7,7 +7,6 @@ extends HBoxContainer
 
 const Style = preload("res://scripts/ui/style.gd")
 const Shaper = preload("res://scripts/ai/shaper.gd")
-const PicturePrompt = preload("res://scripts/ship/picture_prompt.gd")
 const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 
 var bar: ProgressBar
@@ -50,8 +49,6 @@ func _exit_tree() -> void:
 
 ## A job's name in the player's words.
 static func words_for(what: String) -> String:
-	if what == PicturePrompt.TITLE:
-		return "Reading your words"
 	if what == Shaper.WHOLE + " shape":
 		return "Making it whole from every side"
 	if what.begins_with("picture "):

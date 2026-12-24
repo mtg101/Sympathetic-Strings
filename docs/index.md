@@ -16,6 +16,14 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-24: Pictures cut out, on black
+
+Every picture is now painted on plain black and cut out in the painter's own ComfyUI job (BiRefNet, the cut-out model TRELLIS.2's recipe already used, its mask joined on as the PNG's transparency), so the yard shows each ship on its own against its backdrop. Dark grey was tried beside black: on grey Klein drew a shadow under every ship, on black none, and all twelve cut cleanly, the black Hive on black included. No bright colour bleeds onto the ship now, which was the trouble with painting the whole shape from more pictures.
+
+With black always, the 9B's one question in the yard (a bright background colour that's nowhere on the ship) went too: the yard asks the words model nothing, one model fewer to load before the first picture. Stopping the painting mid-set used to be caught by that question; now the painting catches it itself, and a test caught the gap.
+
+The picture is also on the ship's page in space now (S), beside its words and sheet: Russell, as the picture's always better than what TRELLIS.2 can make of it on this card.
+
 ## 2026-12-24: TripoSR out of the yard; the ship faced from its picture
 
 The rough shape went: here the player crafts one ship, and a lumpy rough version for half a minute before the real one only distracted (Russell). Now the picked picture stays on show, large, while TRELLIS.2 makes the whole shape (about a minute, the looks pickable meanwhile), and a ship launched before it's done flies as an outline of the default ship until its shape swaps in. The shape server runs `--whole-only`, never loading TripoSR.

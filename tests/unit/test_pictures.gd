@@ -38,7 +38,7 @@ func test_five_pictures_are_painted_from_the_words_alone_the_first_picked() -> v
 	var asks: Array = _painter().asked.slice(asked_before)
 	assert_int(asks.size()).is_equal(5)
 	for ask: Dictionary in asks:
-		assert_str(ask["prompt"]).contains("An old whaler of patched copper").contains("bright green background")
+		assert_str(ask["prompt"]).contains("An old whaler of patched copper").contains("plain black background")
 		assert_str(ask["reference"]).is_empty()
 	for i in 5:
 		assert_bool(FileAccess.file_exists(pictures.paths[i])).is_true()
@@ -116,8 +116,8 @@ func test_the_same_words_keep_the_set_new_words_paint_a_new_one() -> void:
 	assert_str(_painter().asked[-1]["prompt"]).contains("A black cube covered in machinery")
 
 
-func test_painting_stopped_mid_asking_leaves_nothing_waiting_and_can_paint_again() -> void:
-	FakeTime.scale = 1.0  # (the asking takes a while)
+func test_painting_stopped_mid_set_leaves_nothing_waiting_and_can_paint_again() -> void:
+	FakeTime.scale = 1.0  # (the painting takes a while)
 	yard.strip.go_to_pictures()
 	assert_bool(yard.strip.pictures.busy()).is_true()
 	Game.makers.stop()

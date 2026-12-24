@@ -1,6 +1,7 @@
 extends Control
-## The ship's own page, in space (S, X on a pad, or the Ship button): its name, the player's own words (kept as
-## written), its sheet, its keynote and the resonances it's earned (concept: Resonances), none until
+## The ship's own page, in space (S, X on a pad, or the Ship button): the picture picked in the yard, cut out
+## (Russell, 24 Dec: the picture's always better than a model a five-year-old card can make), its name, the
+## player's own words (kept as written), its sheet, its keynote and the resonances it's earned (concept: Resonances), none until
 ## situations come. Over the system like the maps, the status panel and buttons hidden under it;
 ## Back, S or Esc closes it.
 
@@ -10,8 +11,12 @@ const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 
 const WIDTH := 860.0
+## The picture's side (the page grows by it when there's a picture).
+const PICTURE := 300.0
 
 var back: Button
+## The yard's picture of the ship (hidden when it has none).
+var picture: TextureRect
 var _column: VBoxContainer
 
 
@@ -30,11 +35,23 @@ func _ready() -> void:
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(middle)
 	var panel := Style.panel(26)
-	panel.custom_minimum_size = Vector2(WIDTH, 0)
 	middle.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	panel.add_child(row)
+	picture = TextureRect.new()
+	picture.name = "ShipPicture"
+	picture.custom_minimum_size = Vector2(PICTURE, PICTURE)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	picture.visible = false
+	Style.tip(picture, "Your ship as it was painted in the yard.", "Your ship")
+	row.add_child(picture)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 8)
-	panel.add_child(_column)
+	_column.custom_minimum_size = Vector2(WIDTH, 0)
+	row.add_child(_column)
 	back = Style.button("Back  (Esc)", 18, 170)
 	back.name = "Back"
 	back.pressed.connect(closed.emit)
@@ -51,6 +68,10 @@ func show_ship(ship: Dictionary) -> void:
 		back.get_parent().remove_child(back)
 	for child in _column.get_children():
 		child.queue_free()
+	var path := picture_path(ship)
+	var image := Image.load_from_file(path) if path != "" and FileAccess.file_exists(path) else null
+	picture.texture = ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
+	picture.visible = picture.texture != null
 	var top := HBoxContainer.new()
 	var called := Style.label(str(ship.get("name", "")).strip_edges() if str(ship.get("name", "")).strip_edges() != "" else "An unnamed ship", 30, Style.ACCENT)
 	called.name = "ShipName"
@@ -93,6 +114,16 @@ func show_ship(ship: Dictionary) -> void:
 		var line := ShipSheet.double_edged(str(each.get("what", "")), str(each.get("cost", "")))
 		var from := str(each.get("from", "")).strip_edges()
 		_column.add_child(Style.label(line + ("   (from %s)" % from if from != "" else ""), 16))
+
+
+## The ship's picture from the yard: the one its model was made from, else the one picked ("" none:
+## the default ship, or launched before a picture was painted).
+static func picture_path(ship: Dictionary) -> String:
+	var made: Dictionary = ship.get("model", {})
+	if str(made.get("picture", "")) != "":
+		return str(made["picture"])
+	var picked: Dictionary = ship.get("picture", {})
+	return str(picked.get("path", ""))
 
 
 func _heading(words: String) -> Label:

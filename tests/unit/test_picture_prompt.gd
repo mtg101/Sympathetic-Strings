@@ -1,13 +1,12 @@
 extends GdUnitTestSuite
 ## The ship made from the words alone (picture_prompt.gd, generic_ship.gd, builder_strip.gd): the
-## painter's prompt keeps the player's words as written, in code's frame; the background is one of
-## code's colours (the default when the answer's off the list); the default ship, as an outline once
+## painter's prompt keeps the player's words as written, in code's frame, always on plain black, with
+## nothing asked of the words model; the pictures come cut out; the default ship, as an outline once
 ## painting's begun; and a journey saved with the old blocks still flies them.
 
 const PicturePrompt = preload("res://scripts/ship/picture_prompt.gd")
 const Blocks = preload("res://scripts/ship/blocks.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
-const FakeReadings = preload("res://scripts/ai/fake_readings.gd")
 const FakeWords = preload("res://scripts/ai/fake_words.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
@@ -40,24 +39,14 @@ func after_test() -> void:
 
 
 func test_the_prompt_keeps_the_players_words_as_written() -> void:
-	var said := PicturePrompt.prompt("  The Hive: a vast black cube, glowing green.  ", "Pipes and grilles.", "magenta")
+	var said := PicturePrompt.prompt("  The Hive: a vast black cube, glowing green.  ", "Pipes and grilles.")
 	assert_str(said).contains("The Hive: a vast black cube, glowing green.").contains("It looks like this: Pipes and grilles.")
-	assert_str(said).contains("flat magenta background").contains("eye level").contains("hovering in mid-air")  # (never on the water: the frame's rounds)
+	assert_str(said).contains("flat plain black background").contains("eye level").contains("hovering in mid-air")  # (never on the water: the frame's rounds)
 
 
-func test_the_background_is_one_of_codes_colours() -> void:
-	assert_str(PicturePrompt.background_from({"background": "cyan"})).is_equal("cyan")
-	assert_str(PicturePrompt.background_from({"background": "tartan"})).is_equal(PicturePrompt.DEFAULT_BACKGROUND)
-	assert_str(PicturePrompt.background_from("not even a dictionary")).is_equal(PicturePrompt.DEFAULT_BACKGROUND)
-	var schema := PicturePrompt.schema()
-	assert_str(schema["title"]).is_equal(PicturePrompt.TITLE)
-	assert_array(schema["properties"]["background"]["enum"]).is_equal(PicturePrompt.BACKGROUNDS)
-	assert_str(PicturePrompt.question("A black cube", "")[-1]["content"]).contains("A black cube")
-
-
-func test_the_fake_picks_a_background_the_words_dont_mention() -> void:
-	assert_str(FakeReadings.background("A black cube glowing green")["background"]).is_equal("bright blue")
-	assert_str(FakeReadings.background("A grey ship")["background"]).is_equal("bright green")
+func test_the_background_is_always_black_whatever_the_ship() -> void:
+	assert_str(PicturePrompt.prompt("A vast black cube", "")).contains("flat plain black background")
+	assert_str(PicturePrompt.prompt("A white needle", "")).contains("flat plain black background")
 
 
 func test_the_default_ship_is_an_outline_once_painting_begins() -> void:
@@ -71,9 +60,12 @@ func test_the_default_ship_is_an_outline_once_painting_begins() -> void:
 	var hull: StandardMaterial3D = (yard.ship.find_child("Hull", false, false) as MeshInstance3D).material_override
 	assert_float(hull.albedo_color.a).is_less(0.5)
 	assert_bool(yard.ship_from_fields().has("blocks")).is_false()  # (made from the words alone)
+	var asked_before: int = (Game.makers.words as FakeWords).asked.size()
 	await _painted(yard)
-	var asked: Array = (Game.makers.words as FakeWords).asked
-	assert_str(asked[-1]["title"]).is_equal(PicturePrompt.TITLE)
+	assert_int((Game.makers.words as FakeWords).asked.size()).is_equal(asked_before)  # (nothing asked of the words model)
+	var picture := Image.load_from_file(str(yard.strip.pictures.paths[0]))
+	assert_float(picture.get_pixel(0, 0).a).is_equal(0.0)  # (cut out: its corner clear)
+	assert_float(picture.get_pixel(128, 133).a).is_equal(1.0)  # (the ship itself solid)
 
 
 func test_the_outline_can_be_made_solid_again() -> void:
