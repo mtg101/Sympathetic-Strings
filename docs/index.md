@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-24: Its look, a step of its own
+
+The look moved out of the shape step into a third step of the builder strip, with more of them: five finishes (as painted, gloss, chrome, brushed metal, matte), three wears (clean, worn, grimy) and a glow from within, any together. All are drawn by code from the model's own colours by one shader: grime comes from noise in the model's own space, heavier underneath and running in streaks, and the glow lights its brightest, most strongly coloured parts (an engine, a glowing mouth). The step opens while the shape's still being made, and the look is worn the moment the shape comes. Older journeys' three looks read as their nearest. Russell tried it in the game: "that works well".
+
 ## 2026-12-24: Pictures cut out, on black
 
 Every picture is now painted on plain black and cut out in the painter's own ComfyUI job (BiRefNet, the cut-out model TRELLIS.2's recipe already used, its mask joined on as the PNG's transparency), so the yard shows each ship on its own against its backdrop. Dark grey was tried beside black: on grey Klein drew a shadow under every ship, on black none, and all twelve cut cleanly, the black Hive on black included. No bright colour bleeds onto the ship now, which was the trouble with painting the whole shape from more pictures.

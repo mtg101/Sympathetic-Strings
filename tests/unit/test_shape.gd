@@ -78,12 +78,38 @@ func test_the_yard_shows_the_whole_shape_in_its_look() -> void:
 	assert_object(yard.ship).is_instanceof(MadeShip)
 	assert_str((yard.ship as MadeShip).path).is_equal(Game.ship_works.whole)
 	assert_float((yard.ship as MadeShip).length()).is_equal_approx(MadeShip.LENGTH, 0.01)
-	yard.strip.shape.look_buttons["weathered"].pressed.emit()
+	yard.find_child("ToLook", true, false).pressed.emit()
+	assert_str(yard.strip.stage).is_equal("look")
 	var mesh: MeshInstance3D = yard.ship.find_children("*", "MeshInstance3D", true, false)[0]
-	assert_float((mesh.material_override as StandardMaterial3D).roughness).is_equal_approx(0.95, 0.001)
-	yard.strip.shape.look_buttons["painted"].pressed.emit()
-	assert_object(mesh.material_override).is_null()  # (as painted: the model's own)
-	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("painted")
+	assert_object(mesh.material_override).is_null()  # (as painted and clean: the model's own)
+	yard.strip.looks.finish_buttons["chrome"].pressed.emit()
+	yard.strip.looks.wear_buttons["grimy"].pressed.emit()
+	yard.strip.looks.glow_button.button_pressed = true
+	var dressed := mesh.material_override as ShaderMaterial
+	assert_object(dressed).is_not_null()
+	assert_float(float(dressed.get_shader_parameter("metal"))).is_equal(1.0)
+	assert_float(float(dressed.get_shader_parameter("wear"))).is_greater(0.5)
+	assert_float(float(dressed.get_shader_parameter("glow"))).is_equal(1.0)
+	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("chrome,grimy,glow")
+	yard.strip.looks.finish_buttons["painted"].pressed.emit()
+	yard.strip.looks.wear_buttons["clean"].pressed.emit()
+	yard.strip.looks.glow_button.button_pressed = false
+	assert_object(mesh.material_override).is_null()
+	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("painted,clean")
+
+
+func test_a_look_picked_while_the_shape_is_made_is_worn_the_moment_it_comes() -> void:
+	FakeTime.overrides = {"whole": 0.4}
+	await _to_shape()
+	yard.find_child("ToLook", true, false).pressed.emit()
+	yard.strip.looks.finish_buttons["gloss"].pressed.emit()
+	assert_bool(yard.preview.visible).is_true()  # (the picture still shown, at the look stage too)
+	await _until(func() -> bool: return yard.ship is MadeShip)
+	await get_tree().process_frame
+	assert_str((yard.ship as MadeShip).look).is_equal("gloss,clean")
+	assert_bool(yard.preview.visible).is_false()
+	var mesh: MeshInstance3D = yard.ship.find_children("*", "MeshInstance3D", true, false)[0]
+	assert_float(float((mesh.material_override as ShaderMaterial).get_shader_parameter("coat"))).is_equal(1.0)
 
 
 func test_back_to_the_pictures_keeps_the_model_new_words_let_it_go() -> void:
@@ -108,7 +134,7 @@ func test_the_picked_picture_shows_large_while_its_shape_is_made_then_the_ship()
 	var shown := (yard.preview.texture as ImageTexture).get_image()
 	var picked := Image.load_from_file(yard.strip.pictures.paths[yard.strip.pictures.chosen])
 	assert_bool(shown.get_data() == picked.get_data()).is_true()
-	assert_bool((yard.strip.shape.look_buttons["weathered"] as Button).disabled).is_false()  # (its look picked meanwhile)
+	assert_bool((yard.find_child("ToLook", true, false) as Button).disabled).is_false()  # (its look picked meanwhile)
 	await _until(func() -> bool: return Game.ship_works.whole != "")
 	await get_tree().process_frame
 	assert_bool(yard.preview.visible).is_false()
@@ -148,7 +174,7 @@ func test_a_whole_model_done_after_quitting_is_kept_and_saved_into_its_own_journ
 	yard.keep_made(game)
 	Game.ship_works.for_game = str(game["id"])
 	yard.free()
-	var other := Game.new_game({"name": "Another", "model": {"picture": "x", "whole": "", "look": "painted"}}, 4)
+	var other := Game.new_game({"name": "Another", "model": {"picture": "x", "whole": "", "look": "painted,clean"}}, 4)
 	var system: Node = auto_free(SYSTEM.instantiate())  # (the other journey open meanwhile)
 	add_child(system)
 	await _until(func() -> bool: return Game.ship_works.whole != "")

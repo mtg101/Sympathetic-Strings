@@ -14,7 +14,7 @@ Your ship keeps the log. When you get home, the voyage becomes a web page you ca
 
 A personal exploration, built with Claude Code, following on from [When All Is Said and Done](https://github.com/mtg101/WAISAD). Progress is in the [devlog](https://mtg101.github.io/Sympathetic-Strings/).
 
-- **Built** (24 Dec 2026, its first look passed): the basic game: a title screen with saved journeys, the yard (the ship as text fields with its keynote, a generic ship shape), and a system rolled by code's dice to fly about, with the system and galaxy maps (zoomed and turned), six camera views, the Ship panel (S), the ship's hum made by code, and the Esc menu with its options. F5 in VS Code plays it. One jump's making fits in 60 seconds on the live models (37.6 s at the most, timed 24 Dec 2026). The yard's ship builder runs end to end on stand-in AI, made from the player's words alone (pictures, then a 3D model, each a choice; 24 Dec 2026), and the real models made five odd ships (a cube, a sphere, a needle, a ring, a whale) from words alone. The 9B and Klein paint the yard's pictures, TripoSR makes the rough 3D shape and TRELLIS.2 the whole one, for real (24 Dec 2026). **Now:** Russell tries the whole flow, then code's animations.
+- **Built** (24 Dec 2026, its first look passed): the basic game: a title screen with saved journeys, the yard (the ship as text fields with its keynote, a generic ship shape), and a system rolled by code's dice to fly about, with the system and galaxy maps (zoomed and turned), six camera views, the Ship panel (S), the ship's hum made by code, and the Esc menu with its options. F5 in VS Code plays it. One jump's making fits in 60 seconds on the live models (37.6 s at the most, timed 24 Dec 2026). The yard's ship builder runs end to end on stand-in AI, made from the player's words alone (pictures, then a 3D model, each a choice; 24 Dec 2026), and the real models made five odd ships (a cube, a sphere, a needle, a ring, a whale) from words alone. Klein paints the yard's pictures, cut out on black, and TRELLIS.2 makes the whole 3D shape, faced from its picture, for real; its look is a step of its own (24 Dec 2026). **Now:** how it moves, a step of its own.
 - **Next:** themes are settled (each made a part at a time with ACE-Step's lego, so every part you collect can be heard: Russell, "they all work well") (Russell listened and played the situation, 25 Dec, in the try-out pages: `python tools/tryout_server.py`); then the real game put in: AI-made systems, situations, the music coming back.
 
 ## The documents
@@ -27,9 +27,14 @@ A personal exploration, built with Claude Code, following on from [When All Is S
 | [plan-details.md](plan-details.md) | Each part's own to-dos and risks |
 | [architecture.md](architecture.md) | How what's built works |
 | [tests.md](tests.md) | How it's tested |
-| [toolchain.md](toolchain.md) | Setting up, and how the repo is configured |
+| [running-it.md](running-it.md) | Running the game on your own PC |
+| [toolchain.md](toolchain.md) | Every tool used to build it, and how the repo is configured |
 | [llm-tuning.md](llm-tuning.md) | What's been learned about asking the models |
 | [devlog](docs/index.md) | What happened, newest first |
+
+## Running it yourself
+
+It isn't a release, but you can run it: with stand-in AI it needs only Godot, and with the real models a Windows PC with a good NVIDIA card. [running-it.md](running-it.md) says how.
 
 ## Running the tests
 
