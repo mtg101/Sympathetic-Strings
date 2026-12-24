@@ -12,6 +12,7 @@ extends Node3D
 const Style = preload("res://scripts/ui/style.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
+const ShipLights = preload("res://scripts/ship/ship_lights.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 
@@ -43,6 +44,7 @@ var preview: TextureRect
 ## The ship shown: the default (GenericShip, an outline once painting's begun), or as made (MadeShip).
 var ship: Node3D
 var camera: OrbitCamera
+var lights: ShipLights
 var menu: GameMenu
 var name_field: WordsField
 var description: WordsField
@@ -59,11 +61,8 @@ func _ready() -> void:
 	SpaceBackdrop.add(self, Vector3(-0.3, 0.8, 0.5), 0.6, 41.0)
 	ship = GenericShip.new()
 	add_child(ship)
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.92, 0.8)
-	sun.light_energy = 1.3
-	sun.rotation_degrees = Vector3(-40, -35, 0)
-	add_child(sun)
+	lights = ShipLights.new(ship)  # (the ship's only light here: key, fill and rim, turned with the camera)
+	add_child(lights)
 	camera = OrbitCamera.new()
 	camera.target = ship
 	camera.distance = 9.0
@@ -169,6 +168,7 @@ func _put_ship(new_ship: Node3D) -> void:
 	ship.visible = preview == null or not preview.visible  # (hidden behind a picture being chosen)
 	add_child(ship)
 	camera.target = ship
+	lights.ship = ship
 
 
 ## Launch: a new game with this ship, into its first system.
