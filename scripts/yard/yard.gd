@@ -4,8 +4,10 @@ extends Node3D
 ## in view at once, each named on its left: the ship's name, the player's own words for it (kept as
 ## the original: golden rule 4), and the ship sheet's fields, filled in by hand until the AI reads
 ## them from the words. They start filled with the concept's example ship, ready to launch or change;
-## Clear all empties them. The generic ship turns slowly beside them; drag to look round it, the
-## wheel to zoom (the mouse over the fields is the fields'). Launch starts the game: a new galaxy, saved.
+## Clear all empties them. The ship turns slowly beside them, in blocks; drag to look round it, the
+## wheel to zoom (the mouse over the fields is the fields'). Under it, the builder strip
+## (builder_strip.gd) builds the ship from the words in stages. Launch starts the game: a new galaxy,
+## saved, with the blocks as they stand.
 
 const Style = preload("res://scripts/ui/style.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
@@ -15,6 +17,7 @@ const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const WordsField = preload("res://scripts/ui/words_field.gd")
+const BuilderStrip = preload("res://scripts/yard/builder_strip.gd")
 const LABEL_WIDTH := 190.0
 ## The keynote explained where it's first met (Russell: it needs explaining in the yard, not only on hover).
 const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and what it costs. When you try something "
@@ -32,7 +35,7 @@ const EXAMPLE := {
 }
 const FIELDS := ShipSheet.FIELDS
 
-var ship: Node3D
+var ship: GenericShip
 var camera: OrbitCamera
 var menu: GameMenu
 var name_field: WordsField
@@ -41,6 +44,7 @@ var fields := {}
 var keynote: WordsField  # the one thing that makes this ship (concept: Resonances)
 var keynote_cost: WordsField
 var launch: Button
+var strip: BuilderStrip
 
 
 func _ready() -> void:
@@ -58,9 +62,14 @@ func _ready() -> void:
 	camera.distance = 9.0
 	camera.drift = 0.15
 	camera.h_offset = -3.6  # (the ship to the right of the fields)
+	camera.v_offset = -1.4  # (and above the builder strip)
 	add_child(camera)
 	_build_ui()
 	fill(EXAMPLE)
+
+
+func _exit_tree() -> void:
+	Game.makers.stop()  # (nothing still being made for a yard that's gone)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,14 +91,15 @@ func fill(from: Dictionary) -> void:
 
 
 ## The ship as the fields have it: {name, description (the player's own words), sheet (with its
-## keynote), resonances (none yet)}.
+## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd)}.
 func ship_from_fields() -> Dictionary:
 	var sheet := {}
 	for field in FIELDS:
 		sheet[field[0]] = (fields[field[0]] as WordsField).text.strip_edges()
 	var what := keynote.text.strip_edges()
 	sheet["keynote"] = {"what": what, "cost": keynote_cost.text.strip_edges()} if what != "" else {}
-	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": []}
+	return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": [],
+		"blocks": strip.layout.duplicate()}
 
 
 ## Launch: a new game with this ship, into its first system.
@@ -181,6 +191,19 @@ func _build_ui() -> void:
 	launch.name = "Launch"
 	launch.pressed.connect(launch_ship)
 	buttons.add_child(launch)
+
+	strip = BuilderStrip.new()
+	strip.anchor_left = 1.0
+	strip.anchor_right = 1.0
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_left = -(1600.0 - 36.0 - PANEL_WIDTH - 60.0)
+	strip.offset_right = -36
+	strip.offset_bottom = -30
+	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": (fields["looks"] as WordsField).text}
+	strip.blocks_changed.connect(func(layout: Dictionary) -> void: ship.build(layout))
+	layer.add_child(strip)
 
 	menu = GameMenu.new()
 	menu.build("yard")

@@ -1,20 +1,39 @@
 extends Node3D
-## The generic spaceship: made by code from plain shapes, the stand-in for the player's own ship
-## until the yard makes it from a picture (concept: "The yard"). A hull with a pointed nose, a glass
-## cockpit, swept wings, a tail fin and two engines whose glow rises with thrust. Faces -Z (Godot's
-## forward), about 3.4 units long.
+## The ship in blocks (concept: "The yard", first stage): made by code from plain shapes, sized and
+## coloured by a layout's numbers (blocks.gd). Its default layout is the generic ship, the stand-in
+## until the yard makes one from a picture: a hull with a pointed nose, a glass cockpit, swept wings,
+## a tail fin and engines (one to four) whose glow rises with thrust. Faces -Z (Godot's forward),
+## about 3.4 units long at the default length.
 
+const Blocks = preload("res://scripts/ship/blocks.gd")
 const LENGTH := 3.4
+## Where each count of engines sits across the tail, at the default bulk.
+const ENGINE_XS := {1: [0.0], 2: [-0.62, 0.62], 3: [-0.72, 0.0, 0.72], 4: [-0.95, -0.42, 0.42, 0.95]}
 
+## The layout it was built from (Blocks.kept).
+var layout := {}
 var _glows: Array[MeshInstance3D] = []
 var _glow_material: StandardMaterial3D
 var _thrust := 0.0
 
 
-func _init() -> void:
+func _init(from: Dictionary = {}) -> void:
 	name = "Ship"
-	var hull := _metal(Color(0.62, 0.64, 0.68))
-	var trim := _metal(Color(0.32, 0.34, 0.4))
+	build(from)
+
+
+## Builds (or rebuilds) the blocks from a layout ({} the default).
+func build(from: Dictionary = {}) -> void:
+	for child in get_children():
+		remove_child(child)
+		child.free()
+	_glows.clear()
+	layout = Blocks.kept(Blocks.DEFAULT.merged(from, true))
+	var s := float(layout["length"]) / LENGTH  # (lengthwise)
+	var w := float(layout["span"]) / float(Blocks.DEFAULT["span"])  # (the wings across)
+	var b := float(layout["bulk"])  # (the hull round)
+	var hull := _metal(Blocks.colour(layout, "hull_colour"))
+	var trim := _metal(Blocks.colour(layout, "trim_colour"))
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.25, 0.55, 0.8)
 	glass.emission_enabled = true
@@ -29,38 +48,39 @@ func _init() -> void:
 	_glow_material.emission = Color(0.55, 0.8, 1.0)
 
 	var body := CapsuleMesh.new()
-	body.radius = 0.38
-	body.height = 2.6
-	_part("Hull", body, hull, Vector3(0, 0, 0.1), Vector3(-90, 0, 0))
+	body.radius = 0.38 * b
+	body.height = maxf(2.6 * s, body.radius * 2.0 + 0.1)
+	_part("Hull", body, hull, Vector3(0, 0, 0.1 * s), Vector3(-90, 0, 0))
 	var nose := CylinderMesh.new()
 	nose.top_radius = 0.0
-	nose.bottom_radius = 0.37
-	nose.height = 0.9
-	_part("Nose", nose, hull, Vector3(0, 0, -1.55), Vector3(-90, 0, 0))
+	nose.bottom_radius = 0.37 * b
+	nose.height = 0.9 * s
+	_part("Nose", nose, hull, Vector3(0, 0, -1.55 * s), Vector3(-90, 0, 0))
 	var cockpit := SphereMesh.new()
 	cockpit.radius = 0.24
 	cockpit.height = 0.34
-	_part("Cockpit", cockpit, glass, Vector3(0, 0.3, -0.75), Vector3.ZERO, Vector3(1.0, 0.8, 1.9))
+	_part("Cockpit", cockpit, glass, Vector3(0, 0.3 * b, -0.75 * s), Vector3.ZERO, Vector3(1.0, 0.8, 1.9))
 	var wing := PrismMesh.new()
-	wing.size = Vector3(2.9, 1.1, 0.07)
+	wing.size = Vector3(2.9 * w, 1.1 * s, 0.07)
 	wing.left_to_right = 0.5
-	_part("Wings", wing, trim, Vector3(0, -0.05, 0.55), Vector3(-90, 0, 0))
+	_part("Wings", wing, trim, Vector3(0, -0.05, 0.55 * s), Vector3(-90, 0, 0))
 	var fin := PrismMesh.new()
-	fin.size = Vector3(0.75, 0.7, 0.06)
+	fin.size = Vector3(0.75 * s, 0.7 * b, 0.06)
 	fin.left_to_right = 1.0
-	_part("Fin", fin, trim, Vector3(0, 0.6, 1.05), Vector3(0, 90, 0))
-	for side in [-1.0, 1.0]:
+	_part("Fin", fin, trim, Vector3(0, 0.6 * b, 1.05 * s), Vector3(0, 90, 0))
+	var xs: Array = ENGINE_XS[int(layout["engines"])]
+	for i in xs.size():
+		var x := float(xs[i]) * maxf(b, 0.8)
 		var engine := CylinderMesh.new()
 		engine.top_radius = 0.17
 		engine.bottom_radius = 0.21
-		engine.height = 1.0
-		var which := "Left" if side < 0.0 else "Right"
-		_part("Engine" + which, engine, trim, Vector3(0.62 * side, -0.05, 1.05), Vector3(90, 0, 0))
+		engine.height = 1.0 * s
+		_part("Engine%d" % (i + 1), engine, trim, Vector3(x, -0.05, 1.05 * s), Vector3(90, 0, 0))
 		var glow := SphereMesh.new()
 		glow.radius = 0.16
 		glow.height = 0.2
-		_glows.append(_part("Glow" + which, glow, _glow_material, Vector3(0.62 * side, -0.05, 1.58), Vector3.ZERO, Vector3(1, 1, 0.6)))
-	set_thrust(0.0)
+		_glows.append(_part("Glow%d" % (i + 1), glow, _glow_material, Vector3(x, -0.05, 1.05 * s + 0.53 * s), Vector3.ZERO, Vector3(1, 1, 0.6)))
+	set_thrust(_thrust)
 
 
 ## How hard the engines are pushing, 0 to 1: the glow brightens and stretches.

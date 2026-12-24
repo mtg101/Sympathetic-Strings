@@ -51,7 +51,7 @@ func _ready() -> void:
 	system = Game.system()
 	_build_space()
 	Game.hum.use(Game.ShipHum.for_ship(game.get("ship", {})))  # (its own hum once made; the generic one till then)
-	ship = GenericShip.new()
+	ship = GenericShip.new(game.get("ship", {}).get("blocks", {}))  # (in its blocks from the yard)
 	add_child(ship)
 	ship.position = parked_at(str(game["where"]["at"]))
 	_join_orbit()

@@ -3,11 +3,13 @@ extends "res://scripts/ai/words.gd"
 ## same input always the same reply, so the game and its tests run with no graphics card or Ollama.
 ## Each question is told apart by its schema's "title". A reply comes, in order, from:
 ##   1. scripted: a test's replies, first in first out (bad JSON, refusals);
-##   2. answers[title]: a Callable(messages, schema) -> Variant for that question (blocks.gd's reading);
-##   3. otherwise every field the schema asks for, empty ('' for words, 0, false, the first choice).
+##   2. answers[title]: a Callable(messages, schema) -> Variant (a test's own answer to that question);
+##   3. the game's own questions read in code (fake_readings.gd: the blocks);
+##   4. otherwise every field the schema asks for, empty ('' for words, 0, false, the first choice).
 ## Every reply is shaped to the schema, as Ollama's is. Takes its time (fake_time.gd).
 
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
+const FakeReadings = preload("res://scripts/ai/fake_readings.gd")
 
 ## A test's own replies (texts), used before anything else, first in first out.
 static var scripted: Array = []
@@ -50,7 +52,8 @@ func ask_json(messages: Array, schema: Dictionary) -> Dictionary:
 	elif answers.has(title):
 		text = JSON.stringify(shaped((answers[title] as Callable).call(messages, schema), schema), "", false)
 	else:
-		text = JSON.stringify(shaped({}, schema), "", false)
+		var read: Variant = FakeReadings.answer(title, messages)
+		text = JSON.stringify(shaped(read if read != null else {}, schema), "", false)
 	return {"ok": true, "text": text, "error": "", "ms": Time.get_ticks_msec() - started}
 
 
