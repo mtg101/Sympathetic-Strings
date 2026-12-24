@@ -7,8 +7,8 @@ The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how
 | Godot | Engine and editor (GDScript) | 4.7.2, **standard** build (not .NET) |
 | Ollama | Runs the local models over HTTP (127.0.0.1:11434) | Latest |
 | `qwen3.5:9b` | The storyteller, untrained (golden rule 5) | through Ollama |
-| ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. To be tried in the jump's timing | setting up when it's next |
-| ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD | when the yard goes onto the real models (after the jump timing); stand-ins in `scripts/ai/` till then |
+| ComfyUI, ACE-Step 1.5 | Music: one theme per system. MIT licence. Comfy-Org's repackaged files (`Comfy-Org/ACE-Step-1.5` on Hugging Face): `acestep_v1.5_turbo` in `models/diffusion_models`, `qwen_0.6b_ace15` and `qwen_1.7b_ace15` in `models/text_encoders`, `ace_1.5_vae` in `models/vae` (about 10 GB in all) | 1.5 turbo, timed 24 Dec 2026 |
+| ComfyUI, FLUX.2 Klein, TripoSR, TRELLIS.2 | Pictures and 3D models, as in WAISAD (the same ComfyUI, its folder in `tools/comfyui_path.txt`, this PC's own; `tools/made/` holds WAISAD's Klein and TRELLIS.2 recipes; `tools/jump_try.py` borrows WAISAD's shape server and `.venv-3d` for TripoSR) | when the yard goes onto the real models (after the jump timing); stand-ins in `scripts/ai/` till then |
 | Kokoro 82M | The ship's voice, on the processor so the card stays free | when the voice is next |
 | whisper.cpp | Speaking to the ship | when the voice is next |
 | Python | Tools: tests, try-outs, the plan check, the LFS check | 3.12+, with a `.venv` for gdtoolkit |

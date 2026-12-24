@@ -19,7 +19,7 @@ It comes from what WAISAD ("When All Is Said and Done") showed. There, anything 
 So here:
 
 - **A fixed amount to make.** Code decides how many things a system has. The queue always empties.
-- **One heavy job at a time.** The game has stages, and each stage has the card to itself.
+- **One heavy job at a time.** The game has stages, and each stage has the card to itself; the models a jump needs (the storyteller, the painter, the quick shaper) are loaded once and kept, since loading them takes longer than the making (timed 24 Dec 2026).
 - **Small questions.** The AI is asked for one narrow thing at a time, never a whole world at once.
 
 ## The loop
@@ -157,22 +157,24 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 | Stage | What the player sees | What the card does |
 |---|---|---|
 | Yard | Choosing blocks, pictures and a look; filling in the sheet and keynote | Reads the text, then paints, then shapes |
-| Jump | The wormhole, the ship reading its log aloud | Writes the log and the system, then paints, then makes the themes behind the new wormholes |
-| Flight | Travel, the ship's remarks (written ahead) | Finishes models |
+| Jump | The wormhole, the ship reading its log aloud | Writes the log and the system, then paints and makes rough shapes |
+| Flight | Travel, the ship's remarks (written ahead) | Finishes models; makes the themes behind the new wormholes |
 | Situation | Talking and deciding | The storyteller only |
 | Autopilot home | Known systems going by | Finishes anything left over |
 
 **Distance matches making time.** Something still being made is further away: first a dot, then a flat picture, then a rough shape, then the whole model as you dock.
 
-What things cost, from WAISAD's timings on a 12 GB card:
+What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), with the models already loaded:
 
 | Thing | Made as | Time |
 |---|---|---|
 | Sky | A shader, from settings the AI chooses | Almost nothing |
-| Star, planet, moon | A sphere with a painted surface | About 5 s |
+| Star, planet, moon | A sphere with a painted surface | About 1.3 s |
 | Asteroid belt | A few rocks, reused | Almost nothing |
-| Station or ship | Picture, then 3D model | About 6 s rough, 40 to 100 s whole |
-| Theme | Music model | Not measured yet; expected in seconds |
+| Station or ship | Picture, then 3D model | About 3 s rough (picture and shape), 45 s whole |
+| Theme | Music model | About 20 s for 45 s of music |
+
+One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60.
 
 **The budget to start with:** one or two stations or ships per system, and one or two new wormholes.
 
