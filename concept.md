@@ -19,7 +19,7 @@ It comes from what WAISAD ("When All Is Said and Done") showed. There, anything 
 So here:
 
 - **A fixed amount to make.** Code decides how many things a system has. The queue always empties.
-- **One heavy job at a time.** The game has stages, and each stage has the card to itself; loading a model can take longer than the making (timed 24 Dec 2026), so models are kept loaded where they fit together: the painter and the quick shaper share the card, but the storyteller and the painter don't fit together beside the game itself (they spilled out of the card's memory, 24 Dec), so they take turns.
+- **One heavy job at a time.** The game has stages, and each stage has the card to itself; loading a model can take longer than the making (timed 24 Dec 2026), so models are kept loaded where they fit together: the painter and the quick shaper share the card, but the storyteller and the painter don't fit together beside the game itself (they spilled out of the card's memory, 24 Dec), so they take turns. The music model and the whole-ship maker take turns too: models are moved on and off the card as needed (Russell, 24 Dec 2026).
 - **Small questions.** The AI is asked for one narrow thing at a time, never a whole world at once.
 
 ## The loop
@@ -174,7 +174,7 @@ What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), 
 | Station or ship | Picture, then 3D model | About 3 s rough (picture and shape), 45 s whole |
 | Theme | Music model | 15 to 28 s for 45 s of music, in three parts |
 
-One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60.
+One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60, with the storyteller, painter and quick shaper all kept loaded; they now take turns, so it's timed again when the jump's built.
 
 **The budget to start with:** one or two stations or ships per system, and one or two new wormholes.
 
@@ -194,6 +194,10 @@ The concept's seven rules (everything made has a budget; never make the player w
 ## What's next and open questions
 
 The order of the work, the 60-second budget for a jump, and the questions still open are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
+
+## Later: a longer mystery
+
+An idea to look at later, not planned (Russell, 24 Dec 2026): the systems' themes are pieces of one larger tune, and something is putting it out of tune. Looked at again once linked systems have been played.
 
 ## Later: a painting style of our own
 
