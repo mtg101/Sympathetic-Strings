@@ -43,14 +43,14 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 - One theme per system from the star and a mood; the next system's theme settled before the jump, so it can leak through near the wormhole.
 - The ship's own theme inside each system's music: tried when the music comes in, if ACE-Step can be asked for it; dropped if not (wanted, not essential).
-- Splitting into parts and bringing them back: tried side by side on five themes (24 Dec, `tools/theme_try.py`, `llm-tuning.md`). Filters left the high part almost silent (2% of the energy) and the low part most of it (59%); Demucs stems shared it out (14%, 47%, 36%) and took about 1 s a theme on the card, so stems lead. Russell's ears decide (the files in `reports/theme_try/night-1/`). Demucs is made in the system with the theme, outside the jump.
+- Splitting into parts and bringing them back: tried side by side on five themes (24 Dec, `tools/theme_try.py`, `llm-tuning.md`). Filters left the high part almost silent (2% of the energy) and the low part most of it (59%); Demucs stems shared it out (14%, 47%, 36%) and took about 1 s a theme on the card, so stems lead. Russell listened (25 Dec, the try-out pages): the themes sound good, but some stems are nearly empty (a theme with no bass or drums has no low or high part to lose), so a collected part can make next to no difference. The averages hid it: what counts is the quietest part of each theme, not the mean. Demucs is made in the system with the theme, outside the jump.
 - The console's strings light up as parts return, so nobody has to rely on hearing.
 
 ## Situations
 
 - Code keeps the facts and rolls the outcome; the AI judges how well the attempt fits (good, fair, poor) and tells what happened. Never stuck: a part always comes back, sour if things went badly.
 - Different ships get different options from the same situation: tested by playing the same system with two ships.
-- Tried in text (24 Dec, `tools/situation_try.py`, three plays with the 9B as the player; `llm-tuning.md`). It runs end to end, and shows what the asking needs, once Russell has played it:
+- Tried in text (24 Dec, `tools/situation_try.py`, three plays with the 9B as the player; `llm-tuning.md`). It runs end to end. Russell played it (25 Dec, in the try-out pages): "quite interesting", so situations go ahead; the asking is fixed when they come into the game:
   - **The judge leans "good":** 7 of 10 ideas good, none poor; an idea repeated word for word was judged good again.
   - **The teller broke rule 4:** it decided the engineer could no longer talk to the machinery, against the player's own words, and made costs permanent (a crew member's voice lost for ever). A cost's facts are code's (rule 3): code rolls what it hits and keeps it; the teller only tells it.
   - **The teller's telling:** it echoes the player's words, once replayed the last telling whole, lets the mechanics show ("the dice say", "2 of 3 steps"), drifts between I, you and we, and opened the wormhole a step early.
@@ -65,9 +65,9 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 ## Risks
 
-- **The music.** Measured on five themes (24 Dec): told apart by their sound's fingerprints, but the closest pair (a triumphant blue giant and a tense pulsar, both fast and driving) only just; descriptions that differ in speed and instruments, not just mood, will matter. Not yet known: whether they sound different enough to steer by ear (Russell's listen), and whether they loop.
+- **The music.** Measured on five themes (24 Dec): told apart by their sound's fingerprints, but the closest pair (a triumphant blue giant and a tense pulsar, both fast and driving) only just; descriptions that differ in speed and instruments, not just mood, will matter. Russell's listen (25 Dec): they all sound good; whether they're different enough to steer by ear waits for the blind test (in the try-out pages) after the three-layer remake. Not yet known: whether they loop.
 - **Making a theme in time.** Timed (24 Dec): 20 s for 45 s of music on ACE-Step 1.5 turbo once loaded, 45 to 48 s with the load (two runs). The themes behind every new wormhole are made while the player's in a system, plus any splitting (Demucs, if stems are chosen, is another model on the card).
 - **A judge that always says yes.** Small models asked to judge the player's attempt tend to favour it; code rolls the outcome, but a judge that always says "good" still tilts the odds. Play watches how often each judgement comes up.
 - **Sameness.** Small models repeat themselves; twenty systems that read alike would sink the game. Code's dice are the answer the concept gives; play checks it.
-- **Situations that are dull in text.** If typing what you try isn't fun, drawing won't fix it: the first situations are tried as soon as they're in.
+- **Situations that are dull in text.** Russell's first play in text was "quite interesting" (25 Dec); still played again as soon as they're in the game, since one play is one play.
 - **The card.** Timed (24 Dec): loading in turn put a jump at 97.5 s; with the 9B, Klein and TripoSR kept loaded, 37.6 s at the dice's most. So they stay loaded. The risk left: after ACE-Step or TRELLIS.2 take the card in a system, reloading the kept ones (about 50 s) must be done before the next jump, or it lands in it.

@@ -32,6 +32,8 @@ Outside the jump: the next system's theme (45 s of music) on ACE-Step 1.5 turbo,
 
 Every part matched its own theme better than the other four, by either split; but a part is cut from its own theme in step with it, so that's expected, and weak evidence. The useful difference is the energy: filters leave a high part that's barely there, stems share the theme out. **What it means:** stems lead for the puzzle; Russell's ears decide whether a part sounds like its theme coming back.
 
+**Russell's listen (25 Dec, the try-out pages):** the five sound good, but the averages hid that some stems are nearly empty: a theme with no bass or drums has no low or high part (each stem's loudness, root mean square: the hopeful theme low 0.002, middle 0.082, high 0.001; the eerie one low 0.001; the mournful one high 0.005; only the blue giant and the pulsar carry three). A collected part must make a difference you can hear, so the measure that counts is each theme's quietest part. Next: the asking names three layers in every theme, measured on the same five seeds.
+
 ## 2026-12-24: The situation, in text, first look
 
 `tools/situation_try.py`: code rolls a system (star, an odd ingredient, which part of the theme is lost) and keeps the facts (steps back, trouble, tries); `qwen3.5:9b` sets the scene, judges each attempt good, fair or poor (temperature 0.2), and tells what happened, held to code's roll (temperature 0.7); three good steps bring the part back, six tries at most. Played three times with the 9B as the player (temperature 0.9), the yard's example ship. Transcripts in `reports/situation_try/night-1/`. No change measured yet: this is the "before".
@@ -40,7 +42,7 @@ Every part matched its own theme better than the other four, by either split; bu
 - **The teller broke rule 4** once: the ship's words say "an engineer who talks to the engines"; after a cost, the teller had him unable to talk to the machinery for good. Costs it told were permanent and grew (a cracked pipe, a lost voice, then another), though code only said "at a cost".
 - **The telling:** echoes the attempt word for word as its first sentence; once repeated the previous telling whole; says "the dice say it works" and "2 of 3 steps now" (the asking gave it those words); drifts between I, you and we; opened the wormhole before the part was back.
 
-**What it means** (fixed in the asking, measured before and after, once Russell has played it): the judge needs examples of each mark and the repeat to count against; the cost needs to be code's (what it hits, rolled from the sheet, and how long it lasts), told rather than invented; the teller must not be handed the bookkeeping's words.
+Russell played it once in the try-out pages (25 Dec): "quite interesting"; his three tries were judged good, fair, fair. **What it means** (fixed in the asking, measured before and after, when situations come into the game): the judge needs examples of each mark and the repeat to count against; the cost needs to be code's (what it hits, rolled from the sheet, and how long it lasts), told rather than invented; the teller must not be handed the bookkeeping's words.
 
 <!-- Template for an entry:
 

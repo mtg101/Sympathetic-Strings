@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sympathetic Strings: a situation</title><link rel="stylesheet" href="/style.css">
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1.5rem; align-items: start; }
+  .story p { margin: 0 0 0.9rem; }
+  .you { color: var(--accent); border-left: 2px solid var(--accent); padding-left: 0.8rem; margin: 1.1rem 0 0.6rem !important; }
+  .scene { font-size: 1.05rem; }
+  .ending { color: var(--warm); font-size: 1.05rem; }
+  .side { position: sticky; top: 1rem; }
+  .side h3 { font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin: 0.9rem 0 0.4rem; }
+  .side h3:first-child { margin-top: 0; }
+  .pips span { display: inline-block; width: 1.4rem; height: 0.55rem; border-radius: 3px; background: #22304f; margin-right: 0.25rem; }
+  .pips span.lit { background: var(--accent); } .pips.trouble span.lit { background: var(--poor); }
+  .turnlog div { border-top: 1px solid var(--line); padding: 0.45rem 0; font-size: 0.85rem; }
+  #thinking { color: var(--dim); min-height: 1.5rem; }
+  #hidebook:checked ~ .layout .book { display: none; }
+</style>
+</head>
+<body>
+<header><h1>A situation</h1><a href="/">try-outs</a><a href="/themes">the themes</a></header>
+<main>
+  <input type="checkbox" id="hidebook" style="width:auto"> <label for="hidebook" class="dim small">Hide code's bookkeeping (play it as a player would see it)</label>
+  <div class="layout" style="margin-top:0.8rem">
+    <div>
+      <div class="card">
+        <div class="row">
+          <button id="new">New situation</button>
+          <span class="dim small">seed</span> <input type="number" id="seed" placeholder="any" style="width:7rem">
+          <span class="dim small">(the same seed rolls the same system)</span>
+        </div>
+      </div>
+      <div class="card story" id="story"><p class="dim">Press <b>New situation</b>: code rolls a system, and the 9B sets the scene (about 10 seconds the first time, while it loads).</p></div>
+      <div class="card" id="entry" style="display:none">
+        <textarea id="attempt" rows="3" placeholder="What do you try? (Enter to send; Shift+Enter for a new line)"></textarea>
+        <div class="row" style="margin-top:0.5rem"><button id="send">Try it</button><span id="thinking"></span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Your ship</h3>
+        <div id="ship" class="small"></div>
+      </div>
+      <div class="card book">
+        <h3>What code rolled</h3>
+        <div id="dice" class="small dim">Nothing yet.</div>
+        <h3>The lost part coming back</h3>
+        <div class="pips" id="steps"></div>
+        <h3>Trouble</h3>
+        <div class="pips trouble" id="trouble"></div>
+        <h3>Tries</h3>
+        <div id="tries" class="small dim"></div>
+        <h3>Each try</h3>
+        <div class="turnlog" id="turnlog"><span class="small dim">How each try was judged and rolled shows here.</span></div>
+        <div id="logfile" class="small dim" style="margin-top:0.6rem"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+let game = null, busy = false, timer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function thinking(on, what) {
+  clearInterval(timer);
+  busy = on;
+  $("send").disabled = $("new").disabled = on;
+  if (!on) { $("thinking").textContent = ""; return; }
+  const t0 = Date.now();
+  const show = () => $("thinking").textContent = `${what}… ${Math.round((Date.now() - t0) / 1000)} s`;
+  show(); timer = setInterval(show, 500);
+}
+
+async function post(url, data) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+function pips(id, n, of) { $(id).innerHTML = Array.from({length: of}, (_, i) => `<span class="${i < n ? "lit" : ""}"></span>`).join(""); }
+
+function sidebar(steps, trouble, tries) {
+  pips("steps", steps, game.steps_to_win);
+  $("steps").insertAdjacentHTML("beforeend", `<span class="small dim" style="width:auto;background:none">${steps} of ${game.steps_to_win}</span>`);
+  pips("trouble", Math.min(trouble, game.most_tries), game.most_tries);
+  $("tries").textContent = `${tries} of ${game.most_tries} (after ${game.most_tries}, the part comes back anyway, but sour)`;
+}
+
+$("new").onclick = async () => {
+  if (busy) return;
+  thinking(true, "Rolling a system and setting the scene");
+  $("entry").style.display = "none";
+  try {
+    game = await post("/api/situation/start", {seed: $("seed").value ? +$("seed").value : null});
+    $("seed").placeholder = game.seed;
+    $("story").innerHTML = `<p class="scene">${esc(game.scene)}</p><p class="dim small book">Facts the storyteller gave: ${esc(game.facts)}</p>`;
+    $("ship").innerHTML = `<b>${esc(game.ship.name)}</b><br>${esc(game.ship.description)}<br><br><b>Keynote:</b> ${esc(game.ship.keynote)} <span class="dim">(but ${esc(game.ship.keynote_cost)})</span>`;
+    $("dice").innerHTML = `Seed ${game.seed}<br>Star: ${esc(game.dice.star)}<br>Odd: ${esc(game.dice.odd)}<br>Lost: ${esc(game.dice.broken)}`;
+    $("turnlog").innerHTML = "";
+    $("logfile").textContent = "Logged to " + game.log;
+    sidebar(0, 0, 0);
+    $("entry").style.display = "";
+    $("attempt").value = ""; $("attempt").focus();
+  } catch (e) {
+    $("story").innerHTML = `<p class="poor">${esc(e.message)}</p><p class="dim">Is Ollama running, with qwen3.5:9b?</p>`;
+  }
+  thinking(false);
+};
+
+async function send() {
+  const text = $("attempt").value.trim();
+  if (busy || !game || !text) return;
+  $("story").insertAdjacentHTML("beforeend", `<p class="you">${esc(text)}</p>`);
+  $("attempt").value = "";
+  thinking(true, "Judging, rolling and telling");
+  try {
+    const r = await post("/api/situation/try", {id: game.id, attempt: text});
+    const t = r.turn;
+    $("story").insertAdjacentHTML("beforeend", `<p>${esc(t.telling)}</p>`);
+    $("turnlog").insertAdjacentHTML("beforeend", `<div><span class="tag ${t.fit}">${t.fit}</span> <span class="dim">${esc(t.why)}</span><br>Dice: <b>${t.outcome}</b></div>`);
+    sidebar(t.steps, t.trouble, $("turnlog").children.length);
+    if (r.done) {
+      $("story").insertAdjacentHTML("beforeend", `<p class="ending">${esc(r.ending)}</p><p class="dim small">${r.sour ? "The part came back sour: out of tune." : "The part is back, and the wormhole opens."} Press New situation for another.</p>`);
+      $("entry").style.display = "none";
+    }
+  } catch (e) {
+    $("story").insertAdjacentHTML("beforeend", `<p class="poor">${esc(e.message)}</p>`);
+  }
+  thinking(false);
+  if ($("entry").style.display !== "none") $("attempt").focus();
+}
+$("send").onclick = send;
+$("attempt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+</script>
+</body>
+</html>

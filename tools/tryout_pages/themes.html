@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sympathetic Strings: the themes</title><link rel="stylesheet" href="/style.css">
+<style>
+  .mixer button.part { min-width: 6.5rem; }
+  .theme-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .guesses button { margin: 0.2rem 0.3rem 0.2rem 0; }
+  #answer { margin-top: 0.6rem; min-height: 1.5rem; }
+  .stemplayer { display: flex; align-items: center; gap: 0.7rem; background: #182240; border: 1px solid var(--line); border-radius: 18px; padding: 0.2rem 0.9rem 0.2rem 0.3rem; }
+  .stemplayer .play { border-radius: 50%; width: 2.1rem; height: 2.1rem; padding: 0; border: none; background: none; font-size: 0.95rem; }
+  .stemplayer .seek { flex: 1; accent-color: var(--accent); }
+  .stemplayer .time { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+  details summary { cursor: pointer; color: var(--dim); margin-top: 0.6rem; }
+</style>
+</head>
+<body>
+<header><h1>The themes</h1><a href="/">try-outs</a><a href="/situation">play a situation</a>
+  <span class="dim small" style="margin-left:auto">try-out <select id="label"></select></span></header>
+<main>
+  <p class="dim">Two questions the numbers can't answer: <b>are the five themes different enough to choose a wormhole by ear?</b> And
+    <b>would you know a part was that theme coming back?</b> In the game a system's theme has a part missing (low, middle or high) and
+    you bring it back. The stems (split by Demucs) are the lead way to split; the filters (cut at 200 Hz and 2 kHz) are the other.</p>
+
+  <h2>Each theme</h2>
+  <div id="themes"></div>
+
+  <h2>Blind test: whose part is this?</h2>
+  <div class="card">
+    <p class="dim">A part plays without its name; guess which theme it came from. Listen to the five whole themes first.
+      Every guess is saved, so the tally below is your ears, by split and by part.</p>
+    <div class="row">
+      Split: <select id="method"><option value="stems">stems</option><option value="filters">filters</option><option value="both">both</option></select>
+      <button id="mystery">Play a mystery part</button>
+      <button id="again" disabled>Play it again</button>
+      <button id="stopm" disabled>Stop</button>
+    </div>
+    <div class="guesses" id="guesses" style="margin-top:0.6rem"></div>
+    <div id="answer"></div>
+    <h3 style="margin-top:1rem">Your tally</h3>
+    <div id="tally" class="dim">No guesses yet.</div>
+  </div>
+
+  <details><summary>The numbers from the night's report</summary><div class="card" id="numbers" style="margin-top:0.5rem"></div></details>
+</main>
+<script>
+const PARTS = ["low", "middle", "high"];
+let info = null, ctx = null, playing = null, mystery = null;
+const mysteryAudio = new Audio();
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+async function load(label) {
+  info = await (await fetch("/api/themes" + (label ? "?label=" + encodeURIComponent(label) : ""))).json();
+  if (info.error) { document.querySelector("main").innerHTML = "<p>" + info.error + "</p>"; return; }
+  document.getElementById("label").innerHTML = info.labels.map(l => `<option${l === info.label ? " selected" : ""}>${esc(l)}</option>`).join("");
+  const m = p => `/media/${info.label}/${p}`;
+  document.getElementById("themes").innerHTML = info.themes.map((name, n) => `
+    <div class="card" data-n="${n}">
+      <div class="theme-head"><h3>${n}: ${esc(name)}</h3><span class="dim small">theme_${n}.flac</span></div>
+      <div class="small dim" style="margin:0.2rem 0 0.25rem">The theme as ACE-Step made it:</div>
+      <audio controls preload="none" src="${m("theme_" + n + ".flac")}"></audio>
+      <div class="mixer">
+        <div class="small dim" style="margin:0.7rem 0 0.25rem">The same theme from its three stems (as split by Demucs), so a part can be switched off:</div>
+        <div class="stemplayer">
+          <button class="play" title="Play or pause the stems">&#9654;</button>
+          <span class="time small">0:00 / 0:00</span>
+          <input type="range" class="seek" min="0" max="45" step="0.1" value="0">
+          <span class="small dim status"></span>
+        </div>
+        <div class="row" style="margin-top:0.45rem"><span class="small dim">Parts:</span>
+          ${PARTS.map(p => `<button class="part on" data-part="${p}">${p} on</button>`).join("")}
+          <span class="small dim">Switch one off to hear it lost; on to hear it come back.</span></div>
+      </div>
+      <details><summary>Each part alone</summary>
+        ${["stems", "filters"].map(meth => `<div style="margin-top:0.5rem"><b>${meth}</b><div class="grid3">${PARTS.map(p => `
+          <div><span class="small dim">${p}</span><audio controls preload="none" src="${m("parts/" + meth + "_" + p + "_" + n + ".wav")}"></audio></div>`).join("")}</div></div>`).join("")}
+      </details>
+      <div style="margin-top:0.7rem"><textarea rows="2" placeholder="Your notes on this theme (saved when you click away)">${esc(info.ears.notes[n] || "")}</textarea></div>
+    </div>`).join("");
+  document.querySelectorAll("#themes .card").forEach(setupCard);
+  document.getElementById("guesses").innerHTML = info.themes.map((name, n) => `<button data-n="${n}" disabled>${n}: ${esc(name.split(";")[0])}</button>`).join("");
+  document.querySelectorAll("#guesses button").forEach(b => b.onclick = () => guess(+b.dataset.n));
+  tally();
+  numbers();
+}
+
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+
+function setupCard(card) {
+  const n = +card.dataset.n, status = card.querySelector(".status");
+  const gains = {}, buffers = {};
+  card.querySelector("textarea").onchange = e => save({note: {theme: n, text: e.target.value}});
+  const whole = card.querySelector("audio"), play = card.querySelector("button.play");
+  const seek = card.querySelector(".seek"), time = card.querySelector(".time");
+  card.pos = 0; card.dur = 0;
+  card.show = t => { if (!card.dragging) seek.value = t; time.textContent = clock(t) + " / " + clock(card.dur); };
+  card.startMix = async offset => {
+    stopMix();
+    ctx = ctx || new AudioContext();
+    await ctx.resume();
+    status.textContent = "loading…";
+    for (const p of PARTS) if (!buffers[p]) {
+      const data = await (await fetch(`/media/${info.label}/parts/stems_${p}_${n}.wav`)).arrayBuffer();
+      buffers[p] = await ctx.decodeAudioData(data);
+    }
+    card.dur = buffers.low.duration; seek.max = card.dur;
+    status.textContent = "";
+    const from = Math.min(offset, card.dur - 0.05), t0 = ctx.currentTime + 0.05, sources = [];
+    for (const p of PARTS) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buffers[p];
+      g.gain.value = card.querySelector(`button.part[data-part=${p}]`).classList.contains("on") ? 1 : 0;
+      src.connect(g).connect(ctx.destination);
+      src.start(t0, from);
+      gains[p] = g; sources.push(src);
+    }
+    const me = {card, sources, t0, from};
+    sources[0].onended = () => { if (playing === me) { stopMix(); card.pos = 0; card.show(0); } };
+    playing = me;
+    play.innerHTML = "&#10074;&#10074;"; play.classList.add("on");
+  };
+  // A part button works whatever's playing: if the stems aren't, they start from where the whole theme had got to.
+  card.querySelectorAll("button.part").forEach(b => b.onclick = () => {
+    b.classList.toggle("on");
+    b.textContent = b.dataset.part + (b.classList.contains("on") ? " on" : " off");
+    if (playing && playing.card === card) {
+      gains[b.dataset.part].gain.setTargetAtTime(b.classList.contains("on") ? 1 : 0, ctx.currentTime, 0.08);
+    } else {
+      const at = whole.paused ? card.pos : whole.currentTime;
+      whole.pause();
+      card.startMix(at);
+    }
+  });
+  play.onclick = () => { if (playing && playing.card === card) stopMix(); else { whole.pause(); card.startMix(card.pos); } };
+  seek.oninput = () => { card.dragging = true; time.textContent = clock(+seek.value) + " / " + clock(card.dur); };
+  seek.onchange = () => {
+    card.dragging = false; card.pos = +seek.value;
+    if (playing && playing.card === card) card.startMix(card.pos);
+  };
+  whole.addEventListener("loadedmetadata", () => { if (!card.dur) { card.dur = whole.duration; seek.max = card.dur; card.show(0); } });
+  whole.preload = "metadata";
+}
+
+function position() { return playing.from + Math.max(0, ctx.currentTime - playing.t0); }
+
+function stopMix() {
+  if (!playing) return;
+  const card = playing.card;
+  card.pos = position();
+  playing.sources.forEach(s => { s.onended = null; try { s.stop(); } catch (e) {} });
+  const b = card.querySelector("button.play");
+  b.innerHTML = "&#9654;"; b.classList.remove("on");
+  playing = null;
+  card.show(card.pos);
+}
+
+(function tick() { if (playing) playing.card.show(Math.min(position(), playing.card.dur)); requestAnimationFrame(tick); })();
+
+document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { stopMix(); if (e.target !== mysteryAudio) mysteryAudio.pause(); } }, true);
+
+document.getElementById("mystery").onclick = () => {
+  stopMix();
+  document.querySelectorAll("audio").forEach(a => a.pause());
+  const choice = document.getElementById("method").value;
+  const method = choice === "both" ? (Math.random() < 0.5 ? "stems" : "filters") : choice;
+  mystery = {method, part: PARTS[Math.floor(Math.random() * 3)], theme: Math.floor(Math.random() * info.themes.length)};
+  mysteryAudio.src = `/media/${info.label}/parts/${mystery.method}_${mystery.part}_${mystery.theme}.wav`;
+  mysteryAudio.play();
+  document.getElementById("answer").innerHTML = `<span class="dim">Playing a ${mystery.method === choice ? "" : mystery.method + " "}${mystery.part} part… whose is it?</span>`;
+  document.querySelectorAll("#guesses button").forEach(b => b.disabled = false);
+  document.getElementById("again").disabled = document.getElementById("stopm").disabled = false;
+};
+document.getElementById("again").onclick = () => { mysteryAudio.currentTime = 0; mysteryAudio.play(); };
+document.getElementById("stopm").onclick = () => mysteryAudio.pause();
+
+async function guess(n) {
+  if (!mystery) return;
+  const right = n === mystery.theme;
+  document.getElementById("answer").innerHTML = right
+    ? `<span class="good">Right:</span> the ${mystery.method} ${mystery.part} part of ${mystery.theme}: ${esc(info.themes[mystery.theme])}.`
+    : `<span class="poor">Not that one:</span> it was the ${mystery.method} ${mystery.part} part of ${mystery.theme}: ${esc(info.themes[mystery.theme])}.`;
+  document.querySelectorAll("#guesses button").forEach(b => b.disabled = true);
+  await save({guess: {method: mystery.method, part: mystery.part, theme: mystery.theme, guessed: n, right}});
+  mystery = null;
+}
+
+async function save(data) {
+  const r = await fetch("/api/ears", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({label: info.label}, data))});
+  info.ears = await r.json();
+  tally();
+}
+
+function tally() {
+  const g = info.ears.guesses;
+  if (!g.length) { document.getElementById("tally").textContent = "No guesses yet."; return; }
+  const cell = (meth, part) => {
+    const these = g.filter(x => x.method === meth && (!part || x.part === part));
+    return these.length ? `${these.filter(x => x.right).length} of ${these.length}` : "–";
+  };
+  document.getElementById("tally").innerHTML = `<table><tr><th></th>${PARTS.map(p => `<th>${p}</th>`).join("")}<th>all</th></tr>
+    ${["stems", "filters"].map(m => `<tr><th>${m}</th>${PARTS.map(p => `<td>${cell(m, p)}</td>`).join("")}<td>${cell(m)}</td></tr>`).join("")}</table>
+    <div class="small">By chance alone you'd be right 1 time in ${info.themes.length}.</div>`;
+}
+
+function numbers() {
+  const r = info.report, a = r.apart;
+  const rows = meth => PARTS.map(p => {
+    const xs = r.parts[meth].filter(x => x.part === p), avg = k => (xs.reduce((s, x) => s + x[k], 0) / xs.length).toFixed(2);
+    return `<tr><td>${p}</td><td>${avg("energy_share")}</td><td>${avg("harmony")}</td><td>${avg("rhythm")}</td><td>${avg("margin_over_other_themes")}</td></tr>`;
+  }).join("");
+  document.getElementById("numbers").innerHTML = `
+    <p>The closest two themes are ${a.closest_pair} apart; a theme differs from itself (half against half) by at most ${a.furthest_halves}.
+      (0 the same, 1 nothing alike.)</p>
+    ${["stems", "filters"].map(m => `<h3>${m}</h3><table><tr><th>part</th><th>energy share</th><th>harmony</th><th>rhythm</th><th>margin</th></tr>${rows(m)}</table>`).join("")}
+    <p class="dim small">Energy share: the part's share of the theme's energy. Harmony and rhythm: how closely it follows the whole theme (1 the same).
+      Margin: how much better it matches its own theme than the best of the other four.</p>`;
+}
+
+document.getElementById("label").onchange = e => { stopMix(); load(e.target.value); };
+load(new URLSearchParams(location.search).get("label") || "");
+</script>
+</body>
+</html>

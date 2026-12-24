@@ -15,6 +15,7 @@ never to contradict them.
 
     python tools/situation_try.py                       # you play: type what you try (Enter on nothing to quit)
     python tools/situation_try.py --auto --plays 3      # the 9B plays the player, three times, to see it run
+    python tools/tryout_server.py                       # or play it in a page: http://127.0.0.1:8321/situation
         -> reports/situation_try/<label>/play_<n>.md (what was said, judged and rolled) and plays.json
 
 Needs Ollama with qwen3.5:9b.
@@ -125,44 +126,76 @@ def roll(rng: random.Random, fit: str) -> str:
     return OUTCOMES[0] if x < works else OUTCOMES[1] if x < works + cost else OUTCOMES[2]
 
 
+class Situation:
+    """One system's situation, a try at a time: code keeps the facts, the 9B sets the scene, judges and tells.
+    Used by play() below (the terminal) and by tools/tryout_server.py (a page in the browser)."""
+
+    def __init__(self, seed: int, log=None) -> None:
+        self.seed, self.log = seed, log or (lambda _text: None)
+        self.rng = random.Random(seed)
+        self.dice = {"star": self.rng.choice(STARS), "odd": self.rng.choice(ODD), "broken": self.rng.choice(BROKEN)}
+        setup = ask(SCENE_ASK % dict(self.dice, ship=ship_words()), SCENE_SCHEMA, seed)
+        self.scene, self.facts = setup["scene"], "; ".join(setup["facts"])
+        self.steps, self.trouble, self.story, self.turns, self.ending = 0, 0, [], [], None
+        self.log("## The dice\n\n%s\n\n## The scene\n\n%s\n\nFacts: %s\n" % (json.dumps(self.dice), self.scene, self.facts))
+
+    def so_far(self) -> str:
+        return " ".join(self.story[-6:]) or "Nothing yet."
+
+    def done(self) -> bool:
+        return self.steps >= STEPS_TO_WIN or len(self.turns) >= MOST_TRIES
+
+    def auto_attempt(self) -> str:
+        return ask(PLAYER_ASK % {"ship": ship_words(), "scene": self.scene, "facts": self.facts, "story": self.so_far()},
+                   PLAYER_SCHEMA, self.seed * 100 + len(self.turns) + 1, 0.9)["attempt"]
+
+    def attempt(self, attempt: str) -> dict:
+        tries, so_far = len(self.turns) + 1, self.so_far()
+        judged = ask(JUDGE_ASK % {"ship": ship_words(), "scene": self.scene, "facts": self.facts, "story": so_far, "attempt": attempt},
+                     JUDGE_SCHEMA, self.seed * 100 + tries, 0.2)
+        outcome = roll(self.rng, judged["fit"])
+        if outcome != "goes wrong":
+            self.steps += 1
+        if outcome != "works":
+            self.trouble += 1
+        told = ask(TELL_ASK % {"ship": ship_words(), "scene": self.scene, "story": so_far, "attempt": attempt, "outcome": outcome,
+                               "meaning": MEANINGS[outcome] % (self.steps, STEPS_TO_WIN)}, TELL_SCHEMA, self.seed * 100 + tries)["telling"]
+        self.story.append("They tried: %s. It %s. %s" % (attempt, outcome, told))
+        turn = {"attempt": attempt, "fit": judged["fit"], "why": judged["why"], "outcome": outcome, "steps": self.steps,
+                "trouble": self.trouble, "telling": told}
+        self.turns.append(turn)
+        self.log("### Try %d\n\n> %s\n\n*Judged %s:* %s  \n*Dice:* %s (part %d of %d, trouble %d)\n\n%s\n" % (
+            tries, attempt, judged["fit"], judged["why"], outcome, self.steps, STEPS_TO_WIN, self.trouble, told))
+        return turn
+
+    def end(self) -> str:
+        sour = self.steps < STEPS_TO_WIN
+        self.ending = ask(END_ASK % {"sour": ", but sour: out of tune, marked by how badly it went" if sour else "", "ship": ship_words(),
+                                     "scene": self.scene, "story": self.so_far()}, TELL_SCHEMA, self.seed)["telling"]
+        self.log("## The end%s\n\n%s\n" % (" (sour)" if sour else "", self.ending))
+        return self.ending
+
+    def result(self) -> dict:
+        return {"seed": self.seed, "dice": self.dice, "scene": self.scene, "turns": self.turns,
+                "sour": self.steps < STEPS_TO_WIN, "trouble": self.trouble}
+
+
 def play(seed: int, auto: bool, log) -> dict:
-    rng = random.Random(seed)
-    dice = {"star": rng.choice(STARS), "odd": rng.choice(ODD), "broken": rng.choice(BROKEN)}
-    setup = ask(SCENE_ASK % dict(dice, ship=ship_words()), SCENE_SCHEMA, seed)
-    facts = "; ".join(setup["facts"])
-    log("## The dice\n\n%s\n\n## The scene\n\n%s\n\nFacts: %s\n" % (json.dumps(dice), setup["scene"], facts))
-    steps, trouble, story, turns = 0, 0, [], []
-    for tries in range(1, MOST_TRIES + 1):
-        so_far = " ".join(story[-6:]) or "Nothing yet."
+    s = Situation(seed, log)
+    print("\n%s\n\nFacts: %s" % (s.scene, s.facts))
+    while not s.done():
         if auto:
-            attempt = ask(PLAYER_ASK % {"ship": ship_words(), "scene": setup["scene"], "facts": facts, "story": so_far}, PLAYER_SCHEMA, seed * 100 + tries, 0.9)["attempt"]
+            attempt = s.auto_attempt()
             print("\n> %s" % attempt)
         else:
             attempt = input("\nWhat do you try? > ").strip()
             if not attempt:
                 break
-        judged = ask(JUDGE_ASK % {"ship": ship_words(), "scene": setup["scene"], "facts": facts, "story": so_far, "attempt": attempt}, JUDGE_SCHEMA, seed * 100 + tries, 0.2)
-        outcome = roll(rng, judged["fit"])
-        if outcome != "goes wrong":
-            steps += 1
-        if outcome != "works":
-            trouble += 1
-        told = ask(TELL_ASK % {"ship": ship_words(), "scene": setup["scene"], "story": so_far, "attempt": attempt, "outcome": outcome,
-                               "meaning": MEANINGS[outcome] % (steps, STEPS_TO_WIN)}, TELL_SCHEMA, seed * 100 + tries)["telling"]
-        print("[%s: %s] [dice: %s] [part %d of %d, trouble %d]\n%s" % (judged["fit"], judged["why"], outcome, steps, STEPS_TO_WIN, trouble, told))
-        story.append("They tried: %s. It %s. %s" % (attempt, outcome, told))
-        turns.append({"attempt": attempt, "fit": judged["fit"], "why": judged["why"], "outcome": outcome, "steps": steps, "trouble": trouble, "telling": told})
-        log("### Try %d\n\n> %s\n\n*Judged %s:* %s  \n*Dice:* %s (part %d of %d, trouble %d)\n\n%s\n" % (
-            tries, attempt, judged["fit"], judged["why"], outcome, steps, STEPS_TO_WIN, trouble, told))
-        if steps >= STEPS_TO_WIN:
-            break
-    sour = steps < STEPS_TO_WIN
-    if turns:
-        end = ask(END_ASK % {"sour": ", but sour: out of tune, marked by how badly it went" if sour else "", "ship": ship_words(),
-                             "scene": setup["scene"], "story": " ".join(story[-6:])}, TELL_SCHEMA, seed)["telling"]
-        print("\n%s\n" % end)
-        log("## The end%s\n\n%s\n" % (" (sour)" if sour else "", end))
-    return {"seed": seed, "dice": dice, "scene": setup["scene"], "turns": turns, "sour": sour, "trouble": trouble}
+        t = s.attempt(attempt)
+        print("[%s: %s] [dice: %s] [part %d of %d, trouble %d]\n%s" % (t["fit"], t["why"], t["outcome"], t["steps"], STEPS_TO_WIN, t["trouble"], t["telling"]))
+    if s.turns:
+        print("\n%s\n" % s.end())
+    return s.result()
 
 
 def main() -> None:
@@ -185,7 +218,6 @@ def main() -> None:
         print("\n=== Play %d ===" % n)
         result = play(a.seed + n, a.auto, log)
         plays.append(result)
-        print(result["scene"] if not result["turns"] else "")
     fits = [t["fit"] for p in plays for t in p["turns"]]
     tally = {f: fits.count(f) for f in ("good", "fair", "poor")}
     (folder / "plays.json").write_text(json.dumps({"plays": plays, "fits": tally}, indent=1), encoding="utf-8")
