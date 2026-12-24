@@ -195,6 +195,15 @@ The concept's seven rules (everything made has a budget; never make the player w
 
 The order of the work, the 60-second budget for a jump, and the questions still open are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
 
+## Later: a painting style of our own
+
+An idea to look at later, not planned (Russell, 24 Dec 2026): train a small add-on (a LoRA) for the painter, so everything painted looks like it belongs to this game: ships, planets, stations and the log's pictures.
+
+- **Not before the game is fun without it** (rule 5). The words in the prompt's frame are tried first, and the add-on has to beat them, measured on the same seeds.
+- **A style, never a subject** (rule 4): it may change how things are painted (light, colour, brushwork), not what's painted. A cube, a needle or a whale still comes out as it was written, and if the player's words ask for a look of their own, theirs wins.
+- **Pictures made into 3D models (ships, stations) may need to go without:** a painterly style that spoils the shape stays off them.
+- **To settle then:** what the style is, which pictures teach it (ones we have the right to use), and when trying it stops (rule 9).
+
 ## Not now
 
 Combat, trading, crew walking about inside the ship, landing on planets, playing with others live.
