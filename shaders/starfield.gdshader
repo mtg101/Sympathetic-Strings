@@ -10,16 +10,32 @@ uniform float band_strength : hint_range(0.0, 2.0) = 0.55;
 uniform vec3 band_colour : source_color = vec3(0.78, 0.72, 0.88);
 uniform float seed = 0.0;
 
+// Whole-number hashes (pcg3d): every cell corner gets exactly the same value whichever cell asks.
+// The old float hash (fract of big numbers) came out a little different when the compiler reordered
+// its sums, so neighbouring cells disagreed about a shared corner: sharp triangles in the band's clouds.
+uvec3 pcg3d(uvec3 v) {
+	v = v * 1664525u + 1013904223u;
+	v.x += v.y * v.z;
+	v.y += v.z * v.x;
+	v.z += v.x * v.y;
+	v ^= v >> 16u;
+	v.x += v.y * v.z;
+	v.y += v.z * v.x;
+	v.z += v.x * v.y;
+	return v;
+}
+
+uvec3 cell_key(vec3 p) {
+	return uvec3(ivec3(floor(p))) + uvec3(uint(seed * 1000.0));
+}
+
 float hash13(vec3 p) {
-	p = fract(p * 0.1031 + seed * 0.0137);
-	p += dot(p, p.zyx + 31.32);
-	return fract((p.x + p.y) * p.z);
+	uvec3 h = pcg3d(cell_key(p));
+	return float(h.x ^ h.y ^ h.z) / 4294967295.0;
 }
 
 vec3 hash33(vec3 p) {
-	p = fract(p * vec3(0.1031, 0.1030, 0.0973) + seed * 0.0171);
-	p += dot(p, p.yxz + 33.33);
-	return fract((p.xxy + p.yxx) * p.zyx);
+	return vec3(pcg3d(cell_key(p))) / 4294967295.0;
 }
 
 float noise(vec3 p) {
@@ -65,8 +81,8 @@ void sky() {
 	vec3 dir = normalize(EYEDIR);
 	float across = dot(dir, normalize(band_normal));
 	float band = exp(-across * across / (0.2 * 0.2));
-	float clouds = fbm(dir * 3.5 + seed);
-	float dust = smoothstep(0.48, 0.72, fbm(dir * 6.5 + seed + 5.0));
+	float clouds = fbm(dir * 3.5);
+	float dust = smoothstep(0.48, 0.72, fbm(dir * 6.5 + 5.0));
 	vec3 col = vec3(0.004, 0.005, 0.013);
 	col += band_colour * band * band_strength * (0.2 + 0.8 * clouds) * (1.0 - 0.8 * dust);
 	col += stars(dir, 55.0, 0.03 + 0.03 * star_density, 1.6);
