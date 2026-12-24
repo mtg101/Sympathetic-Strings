@@ -63,10 +63,15 @@ func show_ship(ship: Dictionary) -> void:
 		_column.add_child(Style.label("\"%s\"" % words, 16, Style.MUTED))
 
 	var sheet: Dictionary = ship.get("sheet", {})
-	_heading("The ship sheet")
+	_heading(ShipSheet.HEADING)
 	for field in ShipSheet.FIELDS:
 		var said := str(sheet.get(field[0], "")).strip_edges()
 		_pair(field[1], said if said != "" else "-")
+	var old := ShipSheet.OLD_FIELDS.filter(func(field: Array) -> bool: return str(sheet.get(field[0], "")).strip_edges() != "")
+	if not old.is_empty():
+		_heading("From your earlier sheet")  # (kept as written: the game no longer takes anything from it)
+		for field: Array in old:
+			_pair(field[1], str(sheet[field[0]]).strip_edges())
 
 	Style.tip(_heading("Keynote"), ShipSheet.KEYNOTE_HELP, "Keynote")
 	var note := ShipSheet.keynote(ship)

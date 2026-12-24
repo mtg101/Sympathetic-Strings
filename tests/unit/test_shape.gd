@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The yard's shape stage (ship_works.gd, made_ship.gd, shape_stage.gd), on the fake shaper: the rough
 ## shape then the whole one; the same painting not shaped twice, a new one stopping the old; the rough
-## shown in the yard, then the whole; three looks drawn by code; back to the blocks; and launching
+## shown in the yard, then the whole; three looks drawn by code; new words let the model go; and launching
 ## before the whole one's done, which flies the rough till the whole takes its place and is saved.
 
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
@@ -12,7 +12,6 @@ const MadeShip = preload("res://scripts/ship/made_ship.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const Shaper = preload("res://scripts/ai/shaper.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
-const Blocks = preload("res://scripts/ship/blocks.gd")
 const YARD := preload("res://scenes/yard.tscn")
 const SYSTEM := preload("res://scenes/system.tscn")
 const FOLDER := "user://test_shape/"
@@ -85,12 +84,17 @@ func test_the_yard_shows_the_rough_shape_then_the_whole_one_in_its_look() -> voi
 	assert_str(yard.ship_from_fields()["model"]["look"]).is_equal("painted")
 
 
-func test_back_to_the_blocks_shows_the_blocks() -> void:
+func test_back_to_the_pictures_keeps_the_model_new_words_let_it_go() -> void:
 	await _to_shape()
 	await _until(func() -> bool: return yard.ship is MadeShip)
 	yard.find_child("ToPicturesBack", true, false).pressed.emit()
-	yard.find_child("ToBlocks", true, false).pressed.emit()
+	assert_object(yard.ship).is_instanceof(MadeShip)
+	yard.description.text = "A white needle"
+	yard.find_child("PaintAgain", true, false).pressed.emit()
 	assert_object(yard.ship).is_instanceof(GenericShip)
+	assert_bool((yard.ship as GenericShip).is_outline).is_true()
+	assert_str(Game.ship_works.picture).is_empty()  # (the old picture's model stopped and forgotten)
+	assert_bool((yard.find_child("ToShape", true, false) as Button).disabled).is_true()
 
 
 func test_launching_before_the_whole_ones_done_flies_the_rough_till_it_takes_its_place() -> void:
@@ -140,8 +144,39 @@ func test_launch_flies_what_the_yard_shows() -> void:
 	await _until(func() -> bool: return Game.ship_works.whole != "")
 	assert_dict(yard.ship_from_fields()["model"]).is_not_empty()
 	yard.find_child("ToPicturesBack", true, false).pressed.emit()
-	yard.find_child("ToBlocks", true, false).pressed.emit()
-	assert_bool(yard.ship_from_fields().has("model")).is_false()  # (the blocks shown: the blocks launched)
+	yard.description.text = "A white needle"
+	yard.find_child("PaintAgain", true, false).pressed.emit()
+	assert_bool(yard.ship_from_fields().has("model")).is_false()  # (the default shown: the default launched)
+
+
+func test_shaping_a_different_picture_shows_the_outline_till_its_made() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return Game.ship_works.whole != "")
+	assert_object(yard.ship).is_instanceof(MadeShip)
+	FakeTime.overrides = {"rough": 0.4}
+	yard.find_child("ToPicturesBack", true, false).pressed.emit()
+	yard.strip.pictures.pick(2)
+	yard.find_child("ToShape", true, false).pressed.emit()
+	assert_object(yard.ship).is_instanceof(GenericShip)  # (the old model gone at once)
+	assert_bool((yard.ship as GenericShip).is_outline).is_true()
+	await _until(func() -> bool: return yard.ship is MadeShip)
+	assert_str(Game.ship_works.picture).is_equal(yard.strip.pictures.paths[2])
+
+
+func test_the_working_bar_says_whats_being_made_and_for_how_long() -> void:
+	FakeTime.overrides = {"rough": 0.4}
+	var bar: Node = yard.strip.working
+	for _frame in 3:
+		await get_tree().process_frame  # (idle for a few frames: still nothing, no count)
+	assert_str(bar.said.text).is_equal("Nothing being made")
+	await _to_shape()
+	await _until(func() -> bool: return bar.doing == "rough shape")
+	assert_str(bar.said.text).starts_with("Making its rough 3D shape…").ends_with(" s")
+	assert_float(bar.bar.modulate.a).is_equal(1.0)
+	await _until(func() -> bool: return Game.ship_works.whole != "")
+	await get_tree().process_frame
+	assert_str(bar.said.text).is_equal("Nothing being made")
+	assert_float(bar.bar.modulate.a).is_equal(0.0)
 
 
 ## A picture to shape, painted by the fake.
@@ -166,10 +201,9 @@ func _until(done: Callable) -> void:
 		await get_tree().process_frame
 
 
-func test_launching_at_once_flies_the_yards_own_blocks() -> void:
+func test_launching_at_once_flies_the_yards_own_ship() -> void:
 	var ship: Dictionary = yard.ship_from_fields()
-	assert_dict(ship["blocks"]).is_equal(Blocks.DEFAULT)
-	assert_bool(ship.has("model") or ship.has("picture")).is_false()
+	assert_bool(ship.has("model") or ship.has("picture") or ship.has("blocks")).is_false()
 
 
 func test_launching_at_the_pictures_keeps_the_picture_and_the_words_for_its_changes() -> void:
@@ -183,7 +217,7 @@ func test_launching_at_the_pictures_keeps_the_picture_and_the_words_for_its_chan
 	assert_str(picked["path"]).is_equal(SaveStore.made_folder(str(game["id"])).path_join("picture_1.png"))
 	assert_bool(FileAccess.file_exists(picked["path"])).is_true()
 	assert_array(picked["changes"]).is_equal(["more barnacles"])
-	assert_bool(SaveStore.load_game(str(game["id"])).get("ship", {}).has("model")).is_false()  # (blocks shown: blocks flown)
+	assert_bool(SaveStore.load_game(str(game["id"])).get("ship", {}).has("model")).is_false()  # (the default shown: the default flown)
 
 
 func test_a_journey_reloaded_with_only_its_rough_shape_makes_its_whole_one_again() -> void:

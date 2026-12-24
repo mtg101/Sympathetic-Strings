@@ -84,13 +84,14 @@ func test_the_yard_makes_a_ship_from_its_fields() -> void:
 	yard.name_field.text_changed.emit(yard.name_field.text)
 	assert_bool(yard.launch.disabled).is_false()
 	yard.description.text = "An old whaler, refitted."
-	yard.fields["looks"].text = "Patched copper"
+	yard.fields["hum"].text = "Low, with a groan"
 	yard.keynote.text = "A greenhouse"
 	yard.keynote_cost.text = "it needs sunlight"
 	var ship: Dictionary = yard.ship_from_fields()
 	assert_str(ship["name"]).is_equal("The Patient Whaler")
 	assert_str(ship["description"]).is_equal("An old whaler, refitted.")
-	assert_str(ship["sheet"]["looks"]).is_equal("Patched copper")
+	assert_str(ship["sheet"]["hum"]).is_equal("Low, with a groan")
+	assert_bool(ship["sheet"].has("looks")).is_false()  # (Describe it says how it looks)
 	assert_dict(ship["sheet"]["keynote"]).is_equal({"what": "A greenhouse", "cost": "it needs sunlight"})
 	assert_array(ship["resonances"]).is_empty()
 

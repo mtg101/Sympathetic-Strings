@@ -32,6 +32,15 @@ func test_options_open_on_their_own_page_and_back() -> void:
 	assert_bool(menu.pause_page.visible).is_true()
 
 
+func test_the_options_offer_window_sizes_to_jump_to() -> void:
+	var menu := _menu("yard")
+	for size_name in ["1080p", "1440p"]:
+		var pick := menu.find_child("Window_" + size_name, true, false) as Button
+		assert_object(pick).is_not_null()
+		pick.pressed.emit()  # (headless: no window to resize, and nothing's saved either way)
+	assert_dict(menu.WINDOW_SIZES).is_equal({"1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440)})
+
+
 func test_in_a_system_the_menu_pauses_the_game() -> void:
 	var menu := _menu("system")
 	menu.open()

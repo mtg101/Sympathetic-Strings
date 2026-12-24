@@ -2,7 +2,7 @@ extends Node3D
 ## The player's ship as made in the yard (concept: "The yard", third stage): its model read from a GLB
 ## file (Shaper.load_model), fitted to the ship's length and centred, wearing one of three looks drawn
 ## by code (golden rule 3: the AI paints and shapes, code dresses): as painted (the model's own),
-## weathered, or clean. Offers the blocks ship's calls (set_thrust, thrust), so flying it is the same.
+## weathered, or clean. Offers the default ship's calls (set_thrust, thrust), so flying it is the same.
 ## swap() puts the whole model in where the rough one was.
 
 const Shaper = preload("res://scripts/ai/shaper.gd")

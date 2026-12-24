@@ -15,6 +15,9 @@ const Settings = preload("res://scripts/settings.gd")
 # gdlint: disable=max-line-length
 const HELP := "Esc or B: back.   Drag, or the right stick: look round the ship.   Wheel, or the triggers: zoom.\nM, or View: the system map.   G, or Y: the galaxy map."
 
+## The window sizes to jump to (options, THE WINDOW).
+const WINDOW_SIZES := {"1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440)}
+
 var mode := "system"
 var resume: Button
 var options: Button
@@ -84,6 +87,14 @@ func build(where: String) -> void:
 	invert.button_pressed = bool(Settings.value("view", "invert_y"))
 	invert.toggled.connect(func(on: bool) -> void: Settings.change("view", "invert_y", on))
 	row.add_child(invert)
+	_heading("THE WINDOW")
+	var sizes := _row("Window size")
+	for size_name: String in WINDOW_SIZES:
+		var pick := Style.button(size_name, 16, 90)
+		pick.name = "Window_" + size_name
+		Style.tip(pick, "Make the window %d by %d, centred. It isn't kept: drag or maximise it as you like." % [WINDOW_SIZES[size_name].x, WINDOW_SIZES[size_name].y])
+		pick.pressed.connect(set_window_size.bind(WINDOW_SIZES[size_name]))
+		sizes.add_child(pick)
 	var back := Style.button("Back", 20, 360)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(show_options.bind(false))
@@ -153,6 +164,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_options(false)
 		else:
 			close()
+
+
+## Resizes the window to this size, centred on its screen (Russell, 24 Dec 2026: a size to jump to,
+## not one the game keeps: nothing's saved, and it can be dragged or maximised after). A size bigger
+## than the screen's room (above the taskbar, with the title bar) is shrunk to fit, keeping its shape,
+## so the title bar is never pushed off the top where it can't be grabbed.
+static func set_window_size(window_size: Vector2i) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	var usable := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var frame := DisplayServer.window_get_size_with_decorations() - DisplayServer.window_get_size()  # (title bar and borders)
+	var fit := minf(1.0, minf(float(usable.size.x - frame.x) / window_size.x, float(usable.size.y - frame.y) / window_size.y))
+	DisplayServer.window_set_size(Vector2i(Vector2(window_size) * fit))
+	var whole := DisplayServer.window_get_size_with_decorations()
+	var at := usable.position + Vector2i(Vector2(usable.size - whole) * 0.5)
+	DisplayServer.window_set_position(Vector2i(maxi(at.x, usable.position.x), maxi(at.y, usable.position.y)) + Vector2i(0, frame.y))
 
 
 func _big(words: String, on_press: Callable) -> Button:

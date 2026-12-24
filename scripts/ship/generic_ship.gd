@@ -1,7 +1,7 @@
 extends Node3D
-## The ship in blocks (concept: "The yard", first stage): made by code from plain shapes, sized and
-## coloured by a layout's numbers (blocks.gd). Its default layout is the generic ship, the stand-in
-## until the yard makes one from a picture: a hull with a pointed nose, a glass cockpit, swept wings,
+## The default ship: made by code from plain shapes, sized and coloured by a layout's numbers
+## (blocks.gd), the stand-in until the yard makes the player's own from their words (and what launching
+## at once flies). As an outline (outline()) while the player's own is being made: a hull with a pointed nose, a glass cockpit, swept wings,
 ## a tail fin and engines (one to four) whose glow rises with thrust. Faces -Z (Godot's forward),
 ## about 3.4 units long at the default length.
 
@@ -12,6 +12,8 @@ const ENGINE_XS := {1: [0.0], 2: [-0.62, 0.62], 3: [-0.72, 0.0, 0.72], 4: [-0.95
 
 ## The layout it was built from (Blocks.kept).
 var layout := {}
+## Whether it's drawn as an outline.
+var is_outline := false
 var _glows: Array[MeshInstance3D] = []
 var _glow_material: StandardMaterial3D
 var _thrust := 0.0
@@ -81,6 +83,26 @@ func build(from: Dictionary = {}) -> void:
 		glow.height = 0.2
 		_glows.append(_part("Glow%d" % (i + 1), glow, _glow_material, Vector3(x, -0.05, 1.05 * s + 0.53 * s), Vector3.ZERO, Vector3(1, 1, 0.6)))
 	set_thrust(_thrust)
+
+
+## Drawn as a pale see-through outline (rule 2: something shown while the player's ship is made, but
+## plainly not their ship yet), or solid again.
+func outline(on: bool) -> void:
+	if on == is_outline:
+		return  # (outlining an outline would keep the pale look as its solid one)
+	is_outline = on
+	for part in find_children("*", "MeshInstance3D", false, false):
+		var mesh_part := part as MeshInstance3D
+		if on:
+			var pale := StandardMaterial3D.new()
+			pale.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			pale.albedo_color = Color(0.75, 0.85, 1.0, 0.16)
+			mesh_part.set_meta("solid", mesh_part.material_override)
+			mesh_part.material_override = pale
+		elif mesh_part.has_meta("solid"):
+			mesh_part.material_override = mesh_part.get_meta("solid")
+			mesh_part.remove_meta("solid")
 
 
 ## How hard the engines are pushing, 0 to 1: the glow brightens and stretches.

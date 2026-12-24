@@ -4,7 +4,7 @@ extends "res://scripts/ai/words.gd"
 ## Each question is told apart by its schema's "title". A reply comes, in order, from:
 ##   1. scripted: a test's replies, first in first out (bad JSON, refusals);
 ##   2. answers[title]: a Callable(messages, schema) -> Variant (a test's own answer to that question);
-##   3. the game's own questions read in code (fake_readings.gd: the blocks);
+##   3. the game's own questions read in code (fake_readings.gd: the picture's background);
 ##   4. otherwise every field the schema asks for, empty ('' for words, 0, false, the first choice).
 ## Every reply is shaped to the schema, as Ollama's is. Takes its time (fake_time.gd).
 

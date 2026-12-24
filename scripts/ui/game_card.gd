@@ -40,7 +40,7 @@ static func details(game: Dictionary, named := true) -> String:
 	var described := str(ship.get("description", "")).strip_edges()
 	if described != "":
 		lines.append("\"%s\"" % (described if described.length() <= 220 else described.substr(0, 217) + "..."))
-	for key in ShipSheet.FIELDS:
+	for key in ShipSheet.FIELDS + ShipSheet.OLD_FIELDS:
 		var said := str(sheet.get(key[0], "")).strip_edges()
 		if said != "":
 			lines.append("%s: %s" % [key[1], said])

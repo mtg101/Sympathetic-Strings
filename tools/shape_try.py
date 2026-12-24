@@ -5,7 +5,11 @@ might describe it; the 9B writes the painter's prompt from the words (as the yar
 pictures, TripoSR makes a rough shape of each and TRELLIS.2 makes the first one whole. Then
 tools/shape_sheet.py draws each from four sides, for the eye: 4 of the 5 must read as their shape.
 
-    python tools/shape_try.py [--label NAME] [--only cube] [--skip whole]
+    python tools/shape_try.py [--label NAME] [--only cube] [--skip whole] [--frame code]
+
+--frame code paints as the yard does (scripts/ship/picture_prompt.gd): the player's words exactly as written in
+code's frame, the 9B only picking the background colour from code's list; the default (--frame 9b) has the 9B
+write the whole prompt, as the first run did.
         -> reports/shape_try/<label>/: <name>_<seed>.png, _rough.glb, <name>_1_whole.glb, record.json
 
 Reuses tools/jump_try.py's helpers (Ollama, ComfyUI with Klein and TRELLIS.2, WAISAD's shape server): starts
@@ -21,6 +25,13 @@ import jump_try as jt
 
 OUT = jt.ROOT / "reports" / "shape_try"
 SEEDS = (1, 2)
+# The yard's own (scripts/ship/picture_prompt.gd): keep the two in step.
+BACKGROUNDS = ["bright green", "bright blue", "magenta", "bright yellow", "orange", "cyan"]
+BACKGROUND_ASK = ("A player has described their spaceship. It will be painted on a flat background of one bright colour, which is then cut away, "
+                  "so the background must be a colour that's nowhere on the ship, not even in its lights or glow. Pick that colour from the list: %s.\n"
+                  "The player's own words: %s")
+CODE_FRAME = ("A spaceship, the whole of it on its own with nothing cut off, seen from its front three-quarters at eye level, in soft even light, "
+              "on a flat %s background: no shadow, no text, no stars. %s")
 SHIPS = [
     ("cube", "The Hive: a vast black cube, every face covered in pipes, grilles and machinery, glowing green from deep inside."),
     ("sphere", "Pearl: a perfect silver sphere with a ring of small round windows round its middle and no engines you can see."),
@@ -35,11 +46,12 @@ def main() -> None:
     ap.add_argument("--label", default=time.strftime("%Y%m%d-%H%M"))
     ap.add_argument("--only", default="")
     ap.add_argument("--skip", default="", help="whole: leave TRELLIS.2 out")
+    ap.add_argument("--frame", default="9b", choices=["9b", "code"])
     a = ap.parse_args()
     ships = [s for s in SHIPS if not a.only or s[0] == a.only]
     folder = OUT / a.label
     folder.mkdir(parents=True, exist_ok=True)
-    record = {"label": a.label, "model": jt.MODEL, "ships": []}
+    record = {"label": a.label, "model": jt.MODEL, "frame": a.frame, "ships": []}
 
     def save() -> None:
         (folder / "record.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
@@ -47,9 +59,15 @@ def main() -> None:
     started = []
     try:
         for name, words in ships:
-            answer, secs, _, _ = jt.ask(jt.PICTURE_ASK % ("player's spaceship", words, jt.SHIP_FRAME), {"prompt": "string"}, 1)
-            record["ships"].append({"name": name, "words": words, "prompt": answer.get("prompt", ""), "prompt_s": round(secs, 1)})
-            print("prompt  %-7s %5.1f s  %s" % (name, secs, answer.get("prompt", "")[:110]), flush=True)
+            if a.frame == "code":
+                answer, secs, _, _ = jt.ask(BACKGROUND_ASK % (", ".join(BACKGROUNDS), words), {"background": "string"}, 1)
+                background = answer.get("background", "") if answer.get("background", "") in BACKGROUNDS else BACKGROUNDS[0]
+                prompt = CODE_FRAME % (background, words)
+            else:
+                answer, secs, _, _ = jt.ask(jt.PICTURE_ASK % ("player's spaceship", words, jt.SHIP_FRAME), {"prompt": "string"}, 1)
+                background, prompt = "", answer.get("prompt", "")
+            record["ships"].append({"name": name, "words": words, "background": background, "prompt": prompt, "prompt_s": round(secs, 1)})
+            print("prompt  %-7s %5.1f s  %s  %s" % (name, secs, background, prompt[:100]), flush=True)
             save()
         jt.unload_ollama()
         comfy = Path((jt.ROOT / "tools" / "comfyui_path.txt").read_text(encoding="utf-8").strip())

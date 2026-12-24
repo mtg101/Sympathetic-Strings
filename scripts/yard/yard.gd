@@ -4,10 +4,10 @@ extends Node3D
 ## in view at once, each named on its left: the ship's name, the player's own words for it (kept as
 ## the original: golden rule 4), and the ship sheet's fields, filled in by hand until the AI reads
 ## them from the words. They start filled with the concept's example ship, ready to launch or change;
-## Clear all empties them. The ship turns slowly beside them, in blocks; drag to look round it, the
-## wheel to zoom (the mouse over the fields is the fields'). Under it, the builder strip
-## (builder_strip.gd) builds the ship from the words in stages. Launch starts the game: a new galaxy,
-## saved, with the blocks as they stand.
+## Clear all empties them. The ship turns slowly beside them, the default one till the player's is
+## made; drag to look round it, the wheel to zoom (the mouse over the fields is the fields'). Under it,
+## the builder strip (builder_strip.gd) makes the ship from the words in stages. Launch starts the
+## game: a new galaxy, saved, with the ship as it's shown.
 
 const Style = preload("res://scripts/ui/style.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
@@ -26,10 +26,11 @@ const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and
 	+ "in a system, it can tip the odds your way, or its cost against you. Each system you put right adds a resonance "
 	+ "to it: pick one of three, up to six.")
 const PANEL_WIDTH := 760.0
+## How big the picture looked at is shown while choosing (above the strip, over the ship).
+const PREVIEW := 420.0
 const EXAMPLE := {
 	"name": "The Patient Whaler",
-	"description": "An old whaling ship, refitted for the stars. It grumbles about everything, but it would never leave you behind.",
-	"looks": "A converted whaler, patched copper and green glass",
+	"description": "An old whaling ship, refitted for the stars: patched copper and green glass. It grumbles about everything, but it would never leave you behind.",
 	"personality": "Gloomy, fond of you, hums when nervous",
 	"wormhole_effect": "Tears space like wet paper",
 	"hum": "Low, with a groan in it",
@@ -37,7 +38,9 @@ const EXAMPLE := {
 }
 const FIELDS := ShipSheet.FIELDS
 
-## The ship shown: in blocks (GenericShip), or as made (MadeShip).
+## The picture looked at while choosing, shown large above the strip.
+var preview: TextureRect
+## The ship shown: the default (GenericShip, an outline once painting's begun), or as made (MadeShip).
 var ship: Node3D
 var camera: OrbitCamera
 var menu: GameMenu
@@ -100,7 +103,7 @@ func fill(from: Dictionary) -> void:
 
 
 ## The ship as the fields have it: {name, description (the player's own words), sheet (with its
-## keynote), resonances (none yet), blocks (the layout it's built from: blocks.gd), model (its 3D
+## keynote), resonances (none yet), model (its 3D
 ## model's files and look, if one's shown: {picture, rough, whole ("" till done), look}), and picture
 ## (the one picked and the player's words for its changes, if one was: {path, changes})}.
 func ship_from_fields() -> Dictionary:
@@ -109,8 +112,7 @@ func ship_from_fields() -> Dictionary:
 		sheet[field[0]] = (fields[field[0]] as WordsField).text.strip_edges()
 	var what := keynote.text.strip_edges()
 	sheet["keynote"] = {"what": what, "cost": keynote_cost.text.strip_edges()} if what != "" else {}
-	var ship_now := {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": [],
-		"blocks": strip.layout.duplicate()}
+	var ship_now := {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": sheet, "resonances": []}
 	var made := strip.model()
 	if not made.is_empty():
 		ship_now["model"] = made
@@ -134,10 +136,13 @@ static func keep_made(game: Dictionary) -> void:
 	Game.save()
 
 
-## Shows the made model from this file in this look ("" the blocks again).
+## Shows the made model from this file in this look ("" the default ship again, as an outline once
+## painting's begun).
 func show_ship(path: String, look: String) -> void:
 	if path == "":
-		_put_ship(GenericShip.new(strip.layout))
+		var default := GenericShip.new()
+		default.outline(strip.stage != "")
+		_put_ship(default)
 	elif ship is MadeShip and (ship as MadeShip).path == path:
 		(ship as MadeShip).wear(look)
 	else:
@@ -148,9 +153,18 @@ func show_ship(path: String, look: String) -> void:
 			made.free()
 
 
+## Shows this picture large while choosing ("" hides it, and the ship's seen again).
+func show_preview(path: String) -> void:
+	preview.visible = path != "" and FileAccess.file_exists(path)
+	if preview.visible:
+		preview.texture = ImageTexture.create_from_image(Image.load_from_file(path))
+	ship.visible = not preview.visible
+
+
 func _put_ship(new_ship: Node3D) -> void:
 	ship.queue_free()
 	ship = new_ship
+	ship.visible = preview == null or not preview.visible  # (hidden behind a picture being chosen)
 	add_child(ship)
 	camera.target = ship
 
@@ -186,28 +200,30 @@ func _build_ui() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
-	column.add_child(Style.label("The yard", 34, Style.ACCENT))
+	column.add_child(Style.label("Your ship", 34, Style.ACCENT))
+	column.add_child(Style.label("Name it and describe it: the pictures and its 3D shape are made from what you write here.", 14, Style.MUTED))
 
 	name_field = _line(ShipSheet.LIMITS["name"])
 	name_field.name = "ShipName"
 	name_field.placeholder_text = "Every ship needs a name"
 	name_field.text_changed.connect(func(_now: String) -> void: _check_launch())
-	column.add_child(_row("Name", name_field))
+	column.add_child(_row("Its name", name_field))
 
 	description = _line(ShipSheet.LIMITS["description"])
 	description.rest_lines = 4
 	description.name = "Description"
-	description.placeholder_text = "Your ship in your own words: what it looks like, what it's like, what it's good at and what's wrong with it. Kept as you write it, as one paragraph."
-	Style.tip(description, "Kept as you write it (one paragraph, up to 600 letters): everything later stays true to it.", "In your own words")
-	column.add_child(_row("In your own words", description))
+	description.placeholder_text = "What it looks like, what it's like, what it's good at and what's wrong with it. The pictures are painted from this, word for word."
+	Style.tip(description, "The pictures and your ship's 3D shape are made from this, word for word, and everything later stays true to it (one paragraph, up to 600 letters).", "Describe it")
+	column.add_child(_row("Describe it", description))
 
 	column.add_child(_gap(4))
-	column.add_child(Style.label("The ship sheet", 22, Style.ACCENT))
-	var note := Style.label("Later the AI reads your words into this sheet, and you correct it. For now, fill it in yourself: any of it, or none.", 14, Style.MUTED)
-	column.add_child(note)
+	column.add_child(Style.label(ShipSheet.HEADING, 22, Style.ACCENT))
+	column.add_child(Style.label(ShipSheet.NOTE, 14, Style.MUTED))
 	for field in FIELDS:
 		var line := _line(ShipSheet.LIMITS["field"])
 		line.name = "Sheet_" + field[0]
+		line.placeholder_text = field[2]
+		Style.tip(line, field[2], field[1])
 		fields[field[0]] = line
 		column.add_child(_row(field[1], line))
 	column.add_child(_gap(4))
@@ -257,12 +273,22 @@ func _build_ui() -> void:
 	strip.offset_right = -36
 	strip.offset_bottom = -30
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": (fields["looks"] as WordsField).text}
-	strip.blocks_changed.connect(func(layout: Dictionary) -> void:
+	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": ""}
+	strip.started.connect(func() -> void:
 		if ship is GenericShip:
-			(ship as GenericShip).build(layout))
+			(ship as GenericShip).outline(true))
 	strip.model_changed.connect(show_ship)
 	layer.add_child(strip)
+	preview = TextureRect.new()  # (the picture looked at, large, over the ship while choosing)
+	preview.name = "PicturePreview"
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.visible = false
+	preview.position = Vector2(36.0 + PANEL_WIDTH + 60.0 + (1600.0 - 36.0 - PANEL_WIDTH - 60.0 - 36.0 - PREVIEW) * 0.5, 40.0)
+	preview.size = Vector2(PREVIEW, PREVIEW)
+	layer.add_child(preview)
+	strip.preview.connect(show_preview)
 
 	menu = GameMenu.new()
 	menu.build("yard")

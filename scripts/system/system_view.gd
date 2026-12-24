@@ -73,7 +73,7 @@ func _ready() -> void:
 
 
 ## The ship as the yard made it: its model if one was made (the whole one, or the rough one till the
-## whole one's done, swapped in when it is), else its blocks.
+## whole one's done, swapped in when it is), else the default ship (built from its blocks, if saved with them).
 func make_ship(from: Dictionary) -> Node3D:
 	var made: Dictionary = from.get("model", {})
 	var file := str(made.get("whole", ""))

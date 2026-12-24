@@ -1,8 +1,9 @@
 extends "res://scripts/ai/painter.gd"
 ## The fake painter: a placeholder picture drawn in code, a ship's outline on a dark ground, so the
 ## yard's pictures stage runs with no graphics card. The same ask always gives the same picture: its
-## colour from the reference's (the chosen blocks, drawn: blocks.gd) if there is one, else from the
-## words; its proportions from the seed, so four pictures of one ship differ. Takes its time
+## colour from the reference's (the picture being changed) if there is one, else from the
+## words; its form (winged, round, boxy, a needle) and proportions from the seed, so four pictures of
+## one ship are plainly different, as the real painter's seeds are. Takes its time
 ## (fake_time.gd).
 
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
@@ -52,14 +53,24 @@ static func draw(prompt: String, picture_seed: int, reference: String) -> Image:
 	var hull := Color.from_hsv(rng.randf(), 0.45, 0.8)
 	var seen := average_colour(reference)
 	if seen.a > 0.0:
-		hull = seen
-	hull = hull.lerp(Color.from_hsv(rng.randf(), 0.5, 0.85), 0.15)  # (each picture a little its own)
+		hull = seen.lerp(Color.from_hsv(rng.randf(), 0.5, 0.85), 0.15)  # (a change: still its picture's colour)
+	else:
+		hull = Color.from_hsv(fposmod(float(hash(prompt) % 1000) / 1000.0 + 0.17 * picture_seed, 1.0), 0.5, 0.85)  # (each its own colour)
+	var form := picture_seed % 4  # (0 winged, 1 round, 2 boxy, 3 a needle)
 	var trim := hull.darkened(0.45)
 	var glow := Color(0.55, 0.8, 1.0)
 	var length := rng.randf_range(0.55, 0.8) * SIZE
 	var depth := rng.randf_range(0.12, 0.22) * SIZE
 	var span := rng.randf_range(0.18, 0.32) * SIZE
 	var sweep := rng.randf_range(0.1, 0.3) * SIZE
+	if form == 1:
+		length = rng.randf_range(0.4, 0.5) * SIZE
+		depth = length
+	elif form == 2:
+		depth = rng.randf_range(0.3, 0.4) * SIZE
+	elif form == 3:
+		length = 0.85 * SIZE
+		depth = 0.06 * SIZE
 	var centre := Vector2(SIZE * 0.5, SIZE * 0.52)
 	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
 	for y in SIZE:
@@ -71,9 +82,12 @@ static func draw(prompt: String, picture_seed: int, reference: String) -> Image:
 			var d := (p - centre) / Vector2(length * 0.5, depth * 0.5)
 			var wing_x := p.x - (centre.x - sweep * 0.5)
 			var in_wing := wing_x > 0.0 and wing_x < sweep + 30.0 and p.y > centre.y and p.y < centre.y + span * (1.0 - wing_x / (sweep + 30.0))
-			if in_wing:
+			if in_wing and form == 0:
 				colour = trim
-			if d.length() < 1.0:
+			var inside := d.length() < 1.0
+			if form == 2:
+				inside = absf(d.x) < 0.8 and absf(d.y) < 1.0
+			if inside:
 				colour = hull.darkened(0.25 * d.y)  # (lit from above)
 			if (p - (centre + Vector2(length * 0.52, 0))).length() < depth * 0.25:
 				colour = glow

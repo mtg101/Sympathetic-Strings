@@ -106,7 +106,7 @@ func test_the_yard_fits_with_every_field_in_view() -> void:
 
 func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
 	var yard: Node = await _scene("res://scenes/yard.tscn")
-	for stage in ["blocks", "pictures", "shape"]:
+	for stage in ["pictures", "shape"]:
 		yard.strip.stage = stage
 		yard.strip.call("_show_stage")
 		await get_tree().process_frame

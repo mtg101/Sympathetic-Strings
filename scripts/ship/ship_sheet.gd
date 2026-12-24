@@ -15,12 +15,18 @@ const KEYNOTE_HELP := ("Your keynote: the one thing that makes this ship, and wh
 const RESONANCE_HELP := ("Resonances: each system you put right leaves something resonating in your ship. You pick one "
 	+ "of three, each with a gift and a cost, and they count as your keynote does whenever you try something. "
 	+ "Six at most: a seventh means letting one go (never the keynote).")
+## The sheet's fields: key, name, and what each sets in the game (the yard's hint). Looks is gone
+## (24 Dec 2026, Russell: it said again what the description says, which the pictures are painted from).
 const FIELDS := [
-	["looks", "Looks"],
-	["personality", "Personality and voice"],
-	["wormhole_effect", "Wormhole effect"],
-	["hum", "Hum"],
+	["personality", "Personality and voice", "How your ship talks to you: its manner and its moods"],
+	["wormhole_effect", "Wormhole effect", "What opening a wormhole looks and sounds like"],
+	["hum", "Hum", "The sound of its engines"],
 ]
+## Fields older ships may have, shown when written (rule 4: never dropped), never asked for.
+const OLD_FIELDS := [["looks", "Looks"]]
+## The heading over the sheet, and what it's for (every screen that shows it says the same).
+const HEADING := "What the game takes from it"
+const NOTE := "Optional. Each one sets one thing in the game. Later the AI fills them in from your description, and you correct them."
 
 
 ## The keynote ({"what", "cost"}), or {} if none was written.

@@ -1,8 +1,9 @@
 extends VBoxContainer
 # gdlint: disable=max-line-length
 ## The yard's pictures stage (concept: "The yard", second stage), in the builder strip: four pictures
-## of the ship painted one at a time from the player's words and a sketch of the chosen blocks
-## (Blocks.sketch), each shown in its tile as it comes. The player picks one, and can ask in words
+## of the ship painted one at a time from the player's words alone (picture_prompt.gd: code's frame
+## round the words as written, the words model picking only the background colour), each shown in its
+## tile as it comes. The player picks one, and can ask in words
 ## for a change to it: only that one is painted again, starting from itself. Repaints have no limit
 ## on how many (each is the player's own ask), so at most one waits per picture: a newer ask replaces
 ## the one waiting (golden rule 1). The words of every change are kept as written (rule 4).
@@ -12,9 +13,11 @@ extends VBoxContainer
 signal picked(path: String)
 ## Something to say in the strip's status line.
 signal says(words: String)
+## The picture to show large (the one hovered, else the one picked; "" none yet).
+signal shown(path: String)
 
 const Style = preload("res://scripts/ui/style.gd")
-const Blocks = preload("res://scripts/ship/blocks.gd")
+const PicturePrompt = preload("res://scripts/ship/picture_prompt.gd")
 const WordsField = preload("res://scripts/ui/words_field.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 
@@ -36,8 +39,10 @@ var tiles: Array[Button] = []
 var change_field: WordsField
 var ask_button: Button
 var _prompt := ""
-var _sketch := ""
-var _layout := {}
+## The words the set is painted from (description and looks), to tell whether they've changed.
+var _words := ""
+## Whether the background question is being asked (before the first picture).
+var _asking := false
 ## Each picture's state: "" waiting to be painted, "painting", "done", "failed".
 var _states: Array = []
 ## The repaint waiting for each picture ("" none): at most one each.
@@ -62,6 +67,10 @@ func _init() -> void:
 		tile.disabled = true
 		tile.add_theme_font_size_override("font_size", 13)
 		tile.pressed.connect(pick.bind(i))
+		tile.mouse_entered.connect(func() -> void:
+			if paths[i] != "":
+				shown.emit(paths[i]))
+		tile.mouse_exited.connect(func() -> void: shown.emit(looked_at()))
 		tiles.append(tile)
 		row.add_child(tile)
 	var asking := HBoxContainer.new()
@@ -84,29 +93,48 @@ func _init() -> void:
 	_reset()
 
 
-## A new set of four from these words and blocks; the set before stops. The same words and blocks as
-## the set already painted keep it (nothing's painted again unasked).
-func paint_set(description: String, looks: String, layout: Dictionary) -> void:
-	var prompt := prompt_for(description, looks, layout)
-	if prompt == _prompt and _layout == layout and not paths.has(""):
-		return
+## A new set of four from these words; the set before stops, and any model being made from it. The
+## same words as the set painted, or being painted, keep it (nothing's painted again unasked); with a
+## picture that failed, only that one's painted again (the others, and their changes, kept). True if
+## a new set was started.
+func paint_set(description: String, looks: String) -> bool:
+	var words := description.strip_edges() + "\n" + looks.strip_edges()
+	if words == _words and (busy() or not paths.has("")):
+		return false
+	if words == _words and _prompt != "":
+		_paint_all(_set)  # (only the ones not painted)
+		return false
 	_set += 1
-	Game.makers.stop()  # (anything still painting for the set before)
+	var this_set := _set
+	Game.ship_works.stop()  # (a model being made from the set before: its picture's gone)
+	Game.makers.stop()  # (anything still asking or painting for the set before)
 	_reset()
-	_prompt = prompt
-	_layout = layout.duplicate()
+	_words = words
 	DirAccess.make_dir_recursive_absolute(folder)
-	_sketch = folder.path_join("blocks.png")
-	Blocks.sketch(layout).save_png(_sketch)
-	_paint_all(_set)
+	_asking = true
+	_ask_and_paint(description, looks, this_set)
+	return true
 
 
-## What the painter's asked for: the player's words and the blocks, in a picture that shows the whole ship.
-static func prompt_for(description: String, looks: String, layout: Dictionary) -> String:
-	var said := "A spaceship, the whole of it, side on, on a plain dark background. %s" % description.strip_edges()
-	if looks.strip_edges() != "":
-		said += " It looks like this: %s." % looks.strip_edges().trim_suffix(".")
-	return said + " Its shape: %s." % Blocks.in_words(layout)
+## The background asked for, then the four painted (the set may be replaced meanwhile).
+func _ask_and_paint(description: String, looks: String, this_set: int) -> void:
+	says.emit("Getting ready to paint your ship… Fill in the sheet on the left meanwhile.")
+	var reply: Dictionary = await Game.makers.ask(PicturePrompt.TITLE, PicturePrompt.question(description, looks), PicturePrompt.schema())
+	if this_set != _set or not is_inside_tree():
+		return
+	_asking = false
+	if reply["error"] == Game.makers.Words.STOPPED:
+		_stopped()
+		return
+	var background := PicturePrompt.background_from(reply["data"]) if reply["ok"] else PicturePrompt.DEFAULT_BACKGROUND
+	RunLog.write("picture_background", {"background": background, "asked": reply["ok"], "error": reply["error"]})
+	_prompt = PicturePrompt.prompt(description, looks, background)
+	_paint_all(this_set)
+
+
+## The picture to show large when none's hovered: the one picked ("" none).
+func looked_at() -> String:
+	return str(paths[chosen]) if chosen >= 0 else ""
 
 
 ## Picks a picture (one that's painted).
@@ -118,6 +146,7 @@ func pick(i: int) -> void:
 		tiles[n].set_pressed_no_signal(n == i)
 	_check_ask()
 	picked.emit(paths[i])
+	shown.emit(paths[i])
 
 
 ## The picked picture painted again with this change, starting from itself. If it's being painted,
@@ -137,7 +166,7 @@ func ask_change(words: String) -> void:
 	_repaint(i, words, _set)
 
 
-## Empties the folder of what an earlier ship had painted there (its own files only: pictures, the sketch).
+## Empties the folder of what an earlier ship had painted there (its own files only: the pictures).
 func clear_folder() -> void:
 	if not DirAccess.dir_exists_absolute(folder):
 		return
@@ -148,22 +177,24 @@ func clear_folder() -> void:
 
 ## Whether any picture's being painted or waiting.
 func busy() -> bool:
-	return _states.has("painting") or _states.has("") or _waiting.any(func(w: String) -> bool: return w != "")
+	return _asking or _states.has("painting") or _states.has("") or _waiting.any(func(w: String) -> bool: return w != "")
 
 
 func _paint_all(this_set: int) -> void:
 	for i in PICTURES:
 		if this_set != _set:
 			return
+		if paths[i] != "":
+			continue  # (painted already: kept, with its changes)
 		_states[i] = "painting"
 		tiles[i].text = "Painting…"
 		says.emit("Painting picture %d of %d… Fill in the sheet on the left meanwhile." % [i + 1, PICTURES])
-		var made: Dictionary = await Game.makers.paint("picture %d" % (i + 1), {"prompt": _prompt, "seed": i + 1, "reference": _sketch}, folder.path_join("picture_%d.png" % (i + 1)))
+		var made: Dictionary = await Game.makers.paint("picture %d" % (i + 1), {"prompt": _prompt, "seed": i + 1, "reference": ""}, folder.path_join("picture_%d.png" % (i + 1)))
 		if this_set != _set or not is_inside_tree():
 			return
 		_painted(i, made, this_set)
 	if chosen < 0:
-		says.emit("Pick the picture closest to your ship. You can ask for a change to it.")
+		says.emit("Click the picture closest to your ship (the first is picked for you), then Next: shape to make it 3D. Not quite right? Say what to change and Ask.")
 
 
 func _repaint(i: int, words: String, this_set: int) -> void:
@@ -198,7 +229,17 @@ func _painted(i: int, made: Dictionary, _this_set: int) -> void:
 		pick(i)  # (the first to come is picked, till the player picks)
 	elif chosen == i:
 		picked.emit(paths[i])
+		shown.emit(paths[i])
 	_check_ask()
+
+
+## Asking was stopped before painting began: nothing's waiting, and the player can paint again.
+func _stopped() -> void:
+	for i in PICTURES:
+		_states[i] = "failed"
+		tiles[i].text = "Not painted"
+	_words = ""
+	says.emit("Painting was stopped. Paint again whenever you like.")
 
 
 func _check_ask() -> void:
@@ -217,6 +258,8 @@ func _reset() -> void:
 		changes.append([])
 	chosen = -1
 	_prompt = ""
+	_words = ""
+	_asking = false
 	for tile in tiles:
 		tile.icon = null
 		tile.text = "…"

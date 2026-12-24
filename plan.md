@@ -12,12 +12,11 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the ship built in the yard (the second session)
 
-The player's ship made from their words alone (the blocks stage is dropped: it turned every ship into a space plane). The whole flow already works on stand-in makers.
+The player's ship made from their words alone (the blocks stage is gone: it turned every ship into a space plane). The whole flow works on stand-in makers, words to pictures to shape.
 
-1. **The blocks stage out:** words, then pictures, then shape, with an outline until the first picture comes.
-2. **Russell's first look** (F5, New journey): what's wrong on screen.
-3. **The real models in, one at a time:** the 9B writing the painter's prompt, then Klein's pictures, TripoSR's rough shape, TRELLIS.2's whole one.
-4. **Code's animations:** engine glow at the back, a hover, banking, blinking lights.
+1. **The real models in, one at a time:** the 9B picking the picture's background, then Klein's pictures, TripoSR's rough shape, TRELLIS.2's whole one.
+2. **Code's animations:** engine glow at the back, a hover, banking, blinking lights.
+3. **The yard made smooth** (Russell, after the real models): fewer, clearer steps through painting, and the description against the sheet explained in the game. *Done when* Russell builds a ship without asking what to do next.
 
 *Done when* one ship goes from words to whole model on the real models and launches, the player never waiting on a blank.
 

@@ -1,13 +1,12 @@
 extends GdUnitTestSuite
 ## The yard's pictures stage (pictures_stage.gd), on the fake painter: four painted one at a time from
-## the words and a sketch of the blocks, the first picked till the player picks; a change repaints only
-## the picked one, from itself, its words kept; at most one change waits per picture; the same words
-## and blocks keep the set, changed blocks paint a new one.
+## the words alone (no sketch), the first picked till the player picks; a change repaints only the
+## picked one, from itself, its words kept; at most one change waits per picture; the same words keep
+## the set, changed words paint a new one; stopped mid-asking, nothing's left waiting.
 
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const FakeWords = preload("res://scripts/ai/fake_words.gd")
 const FakePainter = preload("res://scripts/ai/fake_painter.gd")
-const Blocks = preload("res://scripts/ship/blocks.gd")
 const YARD := preload("res://scenes/yard.tscn")
 const FOLDER := "user://test_pictures/"
 
@@ -30,17 +29,17 @@ func after_test() -> void:
 	DirAccess.remove_absolute(FOLDER)
 
 
-func test_four_pictures_are_painted_from_the_words_and_the_blocks_the_first_picked() -> void:
+func test_four_pictures_are_painted_from_the_words_alone_the_first_picked() -> void:
 	var asked_before: int = _painter().asked.size()
-	yard.find_child("ToPictures", true, false).pressed.emit()
+	yard.find_child("PaintShip", true, false).pressed.emit()
 	await _painted()
 	var pictures: Node = yard.strip.pictures
 	assert_str(yard.strip.stage).is_equal("pictures")
 	var asks: Array = _painter().asked.slice(asked_before)
 	assert_int(asks.size()).is_equal(4)
 	for ask: Dictionary in asks:
-		assert_str(ask["prompt"]).contains("An old whaler of patched copper").contains(Blocks.in_words(yard.strip.layout))
-		assert_str(ask["reference"]).is_equal(FOLDER + "blocks.png")
+		assert_str(ask["prompt"]).contains("An old whaler of patched copper").contains("bright green background")
+		assert_str(ask["reference"]).is_empty()
 	for i in 4:
 		assert_bool(FileAccess.file_exists(pictures.paths[i])).is_true()
 		assert_object(pictures.tiles[i].icon).is_not_null()
@@ -89,33 +88,72 @@ func test_at_most_one_change_waits_for_each_picture() -> void:
 	assert_array(pictures.changes[0]).is_equal(["first", "second", "third"])  # (every word the player wrote, kept)
 
 
-func test_the_same_words_and_blocks_keep_the_set_new_blocks_paint_a_new_one() -> void:
+func test_the_same_words_keep_the_set_new_words_paint_a_new_one() -> void:
 	yard.strip.go_to_pictures()
 	await _painted()
 	var asked_before: int = _painter().asked.size()
-	yard.find_child("ToBlocks", true, false).pressed.emit()
-	assert_str(yard.strip.stage).is_equal("blocks")
-	yard.strip.go_to_pictures()
+	yard.find_child("PaintAgain", true, false).pressed.emit()
 	await _painted()
 	assert_int(_painter().asked.size()).is_equal(asked_before)
-	yard.find_child("ToBlocks", true, false).pressed.emit()
-	(yard.strip.sliders["engines"] as HSlider).value = 4
-	yard.strip.go_to_pictures()
+	yard.description.text = "A black cube covered in machinery"
+	yard.find_child("PaintAgain", true, false).pressed.emit()
 	await _painted()
 	assert_int(_painter().asked.size()).is_equal(asked_before + 4)
+	assert_str(_painter().asked[-1]["prompt"]).contains("A black cube covered in machinery")
 
 
-func test_going_on_to_the_pictures_mid_reading_ends_the_reading_cleanly() -> void:
-	FakeTime.scale = 1.0  # (the reading takes a while)
-	yard.find_child("BuildShip", true, false).pressed.emit()
-	assert_bool(yard.strip.busy_reading()).is_true()
+func test_painting_stopped_mid_asking_leaves_nothing_waiting_and_can_paint_again() -> void:
+	FakeTime.scale = 1.0  # (the asking takes a while)
+	yard.strip.go_to_pictures()
+	assert_bool(yard.strip.pictures.busy()).is_true()
+	Game.makers.stop()
+	await _painted()
+	assert_bool(yard.strip.pictures.busy()).is_false()
+	assert_str(yard.strip.status.text).contains("stopped")
 	FakeTime.scale = 0.0
 	yard.strip.go_to_pictures()
 	await _painted()
-	assert_bool(yard.strip.busy_reading()).is_false()
-	assert_str(yard.strip.status.text).not_contains("couldn't be read")
-	assert_bool(yard.strip.read_again.disabled).is_false()
 	assert_str(yard.strip.pictures.paths[3]).is_not_empty()
+
+
+func test_painting_again_after_a_failure_paints_only_the_missing_one() -> void:
+	yard.strip.go_to_pictures()
+	await _painted()
+	var pictures: Node = yard.strip.pictures
+	pictures.pick(0)
+	pictures.ask_change("more barnacles")
+	await _painted()
+	pictures.paths[2] = ""  # (as a failed picture leaves it)
+	pictures._states[2] = "failed"
+	var asked_before: int = _painter().asked.size()
+	yard.find_child("PaintAgain", true, false).pressed.emit()
+	await _painted()
+	assert_int(_painter().asked.size()).is_equal(asked_before + 1)
+	assert_int(int(_painter().asked[-1]["seed"])).is_equal(3)
+	assert_array(pictures.changes[0]).is_equal(["more barnacles"])  # (kept)
+	assert_str(pictures.paths[2]).is_not_empty()
+
+
+func test_the_picture_looked_at_is_shown_large_while_choosing() -> void:
+	yard.strip.go_to_pictures()
+	await _painted()
+	var pictures: Node = yard.strip.pictures
+	assert_bool(yard.preview.visible).is_true()
+	assert_bool(yard.ship.visible).is_false()
+	pictures.tiles[2].mouse_entered.emit()
+	assert_object(yard.preview.texture).is_not_null()
+	var hovered: Image = yard.preview.texture.get_image()
+	pictures.tiles[2].mouse_exited.emit()
+	assert_bool(yard.preview.texture.get_image().get_data() == hovered.get_data()).is_false()  # (back to the picked one)
+	yard.find_child("ToShape", true, false).pressed.emit()
+	assert_bool(yard.preview.visible).is_false()
+	assert_bool(yard.ship.visible).is_true()
+
+
+func test_the_four_fake_pictures_are_plainly_different() -> void:
+	var first := FakePainter.draw("a ship", 1, "")
+	for seed_n in [2, 3, 4]:
+		assert_bool(FakePainter.draw("a ship", seed_n, "").get_data() == first.get_data()).is_false()
 
 
 func _painter() -> FakePainter:

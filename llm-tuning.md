@@ -32,6 +32,20 @@ Outside the jump: the next system's theme (45 s of music) on ACE-Step 1.5 turbo,
 
 **Passed: 5 of 5 whole.** The 9B's prompts kept the player's words and added the frame (0.7 to 0.9 s each loaded, 20 s with its load). Klein: 5 s for each new prompt's first picture and 2.7 s for its second (31 s with its load), with Klein moved off the card each time; the jump timing's 1.3 s was with it kept loaded. TripoSR: under 2 s, but 2 of 5 wrong on thin and round shapes. TRELLIS.2: 16 to 41 s loaded, 84 s with its load; the shapes held from every side. Counts are only roughly kept (four spokes painted as five): fine for looks, and code never takes facts from a picture. Pictures and sheet in `reports/shape_try/odd-1/` (not in git).
 
+## 2026-12-24: Odd shapes again, in the yard's own frame
+
+The same five ships and seeds with `tools/shape_try.py --frame code`: the painter's prompt is the player's words exactly as written in code's frame (`scripts/ship/picture_prompt.gd`), and the 9B only picks the background colour from code's list of six (the yard's question since the blocks stage came out). Run because the first pass had the 9B write the whole prompt, so the frame round the raw words was untried.
+
+| Ship | Background the 9B picked | Pictures (2) | TripoSR rough (2) | TRELLIS.2 whole |
+|---|---|---|---|---|
+| Black cube, glowing green | bright blue (not green: right) | both cubes | both cubes | a cube, dark; 106 s with its load |
+| Silver sphere | bright green | both spheres | both wrong: mushroom shapes | a clean sphere with its band of windows (better than the first run's faceted one); 41 s |
+| White needle, blue engine | bright green | needles, one with a wider body | lumpy, one a slab | a slim dart with the blue engine at the back; 20 s |
+| Ring, four spokes | bright green | wheels (four spokes this time, one of them five) | both wheels | a wheel with its hub; 27 s |
+| Whale | bright yellow | both whales | whales, lumpy | a whale, fins and tail; 21 s |
+
+**Passed again: 5 of 5 whole**, so the yard's frame stands. The background question takes 0.2 s loaded (19 s with the 9B's load), against 0.7 to 0.9 s for writing a whole prompt; Klein 5.5 s for each new prompt's first picture, 2.8 to 3.1 s for its second (29 s with its load); TRELLIS.2 20 to 41 s loaded, 106 s with its load. TripoSR's rough shape failed on the sphere again (2 of 5 poor): the plan-details risk stands. Sheet in `reports/shape_try/odd-code-frame/` (not in git).
+
 ## 2026-12-24: Themes on ACE-Step 1.5, told apart and split
 
 `tools/theme_try.py` made five 45-second themes on ACE-Step 1.5 turbo (ComfyUI's template: 8 steps, the 0.6B and 1.7B text encoders, instrumental), from five stars and moods worded by hand (red dwarf, mournful; blue giant, triumphant; yellow star, hopeful; pulsar, tense; white dwarf, eerie). 45 s for the first with its load, then 19 to 20 s each. Each was split into low, middle and high parts by filters (200 Hz and 2 kHz) and by Demucs stems (htdemucs: bass, the rest, drums; 1.1 s a theme on the card). Records and the sounds in `reports/theme_try/night-1/`.
