@@ -12,12 +12,11 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the game itself
 
-Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order (the places and the music are built, 25 Dec, and wait to be played: "For Russell to try"):
+Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order (the places, the music and the way on are built, 25 Dec, and wait to be played: "For Russell to try"):
 
-1. **A way on found:** wormholes never locked; a new system rolls none to two out (beside the way back), and the tune whole always reveals one more.
-2. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
-3. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
-4. **The log:** the captain's log of what happened, read in the game.
+1. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
+2. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
+3. **The log:** the captain's log of what happened, read in the game.
 
 Each step stops at its quick version, played once by Russell (one round on the asking at most), before the next starts.
 
@@ -43,6 +42,11 @@ What's built and not yet played (25 Dec); each comes out of this list once tried
   - **Levels:** the music against the hum; Options has a Music level.
   - **Going back:** jump away and back: the same tune, at once.
   - **Five to listen to without playing:** `reports/theme_live/live-2/` (three files a system); the words behind them in `live-2.md`.
+- **A way on found** (a new journey: older ones keep the wormholes they had):
+  - **Home:** one or two wormholes out, open from the start.
+  - **A dead end:** some systems you jump into have only the way back (about one in three): is that clear, or does it feel broken?
+  - **Put right:** with the third part back, does a new wormhole appear in space and on both maps, the ship saying so? Does the moment land, or want more?
+  - **Through it:** fly there, Here (P) says how it was found, and jump.
 - **The extras in space:** fly to a station, wreck, beacon or other extra (System map, M). Does each look like what it's called, is it the right size beside the ship and its planet, and does its name sit clear above it? Not yet seen by anyone: the alien artefact and the research outpost as changed after the check sheet.
 - **The extras on the system map:** can you tell the marks apart and pick them, even close in by the star? Only one of the sixteen has been seen, small, in GitHub's picture.
 - **A random ship, on the stand-in AI** (`godot --path . -- --fake`): in the yard, Start from, A random ship. It should fill every field with a plain ship from the dice; ask first if you've typed anything; keep what you type while it's being written.

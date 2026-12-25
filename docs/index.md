@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: A way on, found
+
+Wormholes are never locked, but now they're not all there from the start. A system you jump into has its way back and none to two ways on, so about one in three is a dead end; the home system always has one or two (Russell: "home system needs at least one exit"). Put a system right and the whole tune rings one more wormhole open: code places it in the widest gap between the others, from the system's own dice, and keeps it in the save. It appears in space and on both maps at once, the ship says so, and its Here page says how it was found. A sour part still counts: you're never stuck. Journeys already saved keep the wormholes they had, and any system in them already put right gets its new one the next time it's read. Not played yet.
+
 ## 2026-12-25: Each system's music, a part at a time
 
 The music's in the game. Each system rolls its theme's tempo and key from its mood (code's dice: a mournful system is slow and minor, a restless one fast), the 9B says only what plays each of its three parts, and ACE-Step's base model makes them in turn: the bass line from words, then the percussion and the melody each added onto what's there, so every part is its own sound. Code does the rest: it brings each part to the same loudness, fades its ends so the loop turns over, and plays all three in step, the lost ones silent. Put a place right and its part swells in; let it go sour and it comes back a little flat. The same tune plays when you come back to a system.

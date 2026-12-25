@@ -30,7 +30,7 @@ Putting a system right is one thing, its trouble, its music, its new wormhole an
 2. **Look round.** Choose where to go (the star, planets, moons, belts, stations) and the ship flies itself there: no steering by hand.
 3. **Deal with it in your own words** at each place; each put right brings back another part of the tune.
 4. **The system put right,** the tune whole: a new wormhole is revealed, and a resonance is left in the ship (pick one of three).
-5. **Wormholes are never locked:** a system has none to two wormholes out when it's made (beside the way back), and putting it right always finds one more (Russell, 25 Dec 2026). *Later:* a wormhole found this way is better than an ordinary one, somehow.
+5. **Wormholes are never locked:** a system has none to two wormholes out when it's made (beside the way back), and putting it right always finds one more (Russell, 25 Dec 2026). The home system always has at least one way out, so the first jump never waits on the first trouble (Russell, 25 Dec 2026). *Later:* a wormhole found this way is better than an ordinary one, somehow.
 6. **Jump.** The ship writes its log, and the next system is made.
 
 **The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its star and planets painted from those words (the other places later), then the jump itself. How long it may take is judged in play, not by a timed test (Russell, 25 Dec 2026). Wormholes are never locked (Russell, 25 Dec 2026). While the next system's made, the player sees the wormhole tunnel (each wormhole's its own, rolled by code from the two systems it joins, the same both ways: its colours, speed, twist, streaks and rings; Russell, 25 Dec 2026) and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes later, after the first whole loop plays (Russell, 25 Dec 2026). A wormhole whose far end is known (taken, or the way back) says where it leads, in space, on the map and on its Here page (Russell, 25 Dec 2026).
@@ -112,7 +112,7 @@ Each layer is told about the ones before:
 6. **Situation:** what's gone wrong, using what's already there
 7. **Parts of the theme:** which places hold them, and what brings each one back
 
-> *Example.* A dim red star. An ocean world whose creatures sing. An obelisk in orbit. The singing stopped when the obelisk arrived, and without it the wormhole is shut.
+> *Example.* A dim red star. An ocean world whose creatures sing. An obelisk in orbit. The singing stopped when the obelisk arrived, and till it's put right the system's a dead end.
 
 What's made is kept. Go back and it's the same place, with the same tune.
 
@@ -188,7 +188,7 @@ What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), 
 
 One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s, with the storyteller, painter and quick shaper all kept loaded; they now take turns, so it's longer in the game. Russell judges in play whether it's too long (25 Dec 2026); there's no set limit.
 
-**The budget to start with:** one or two stations or ships per system, and one or two new wormholes.
+**The budget to start with:** one or two stations or ships per system, and none to two wormholes on, with one more found when it's put right.
 
 ## Technology
 

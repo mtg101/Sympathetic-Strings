@@ -165,3 +165,31 @@ func test_a_system_says_its_trouble_once_its_written_the_keys_the_first_time() -
 		assert_str(view.toast.text).contains(str(Galaxy.place(view.system, id)["name"]))
 	view._show_map(view.system_map, true)
 	assert_bool(Trouble.open_at(view.system, str(Trouble.places(view.system)[0]))).is_true()  # (marked on the map as it's drawn)
+
+
+func test_putting_the_system_right_opens_a_new_wormhole_in_space_and_says_so() -> void:
+	var game := Game.new_game(SHIP, 3)
+	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
+	add_child(view)
+	var had: int = view.system["wormholes"].size()
+	for part in view.system["trouble"]["parts"]:
+		part["state"] = "back"
+	view._on_part_changed(view.system["trouble"]["parts"][0])
+	assert_int(view.system["wormholes"].size()).is_equal(had + 1)
+	var found: Dictionary = view.system["wormholes"][-1]
+	assert_object(view.get_node_or_null(str(found["id"]))).is_not_null()  # (there in space at once)
+	assert_bool(view.labels.has(found["id"])).is_true()
+	assert_str(view.toast.text).contains(str(found["name"]))
+	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["galaxy"]["systems"]["s0"]
+	assert_str(str(saved["found"])).is_equal(str(found["id"]))
+	view._on_part_changed(view.system["trouble"]["parts"][0])
+	assert_int(view.system["wormholes"].size()).is_equal(had + 1)  # (once only)
+	view.place_panel.show_place(view.system, str(found["id"]), game["galaxy"])
+	assert_str(view.place_panel.kind.text).contains("rung open")  # (its Here page says how it was found)
+	view.place_panel.show_place(view.system, str(view.system["wormholes"][0]["id"]), game["galaxy"])
+	assert_str(view.place_panel.kind.text).not_contains("rung open")
+	view._show_map(view.situation_panel, true)  # (put right under the Deal with it screen: said again once it's closed)
+	view._said_under = "A new wormhole."
+	view.toast.text = ""
+	view.situation_panel.closed.emit()
+	assert_str(view.toast.text).is_equal("A new wormhole.")

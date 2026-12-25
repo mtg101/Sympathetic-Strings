@@ -25,7 +25,7 @@ func test_every_system_keeps_to_its_budgets() -> void:
 	for galaxy_seed in 200:
 		var sys := Galaxy.system(galaxy_seed, 0, "Home", Vector2.ZERO)
 		assert_int(sys["planets"].size()).is_between(Galaxy.PLANETS.x, Galaxy.PLANETS.y)
-		assert_int(sys["wormholes"].size()).is_between(Galaxy.WORMHOLES.x, Galaxy.WORMHOLES.y)
+		assert_int(sys["wormholes"].size()).is_between(Galaxy.HOME_WAYS_ON.x, Galaxy.HOME_WAYS_ON.y)  # (home: always a way on)
 		for hole in sys["wormholes"]:
 			assert_str(str(hole["to"])).is_equal("")  # untaken: a blank on the map
 
@@ -84,15 +84,59 @@ func test_every_star_class_is_explained_for_the_hover() -> void:
 	assert_str(notes).contains("yellow-white").contains("Its companion: Class M").contains("O, B, A, F, G, K, M").contains("Sol, Earth's own star, is a G")
 
 
-func test_every_system_has_a_way_back_and_a_way_on() -> void:
+func test_a_system_jumped_into_has_its_way_back_and_none_to_two_ways_on() -> void:
+	var sizes := {}
+	for game_seed in 60:
+		var holes: Array = Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)["wormholes"]
+		assert_int(holes.size()).is_between(1 + Galaxy.WAYS_ON.x, 1 + Galaxy.WAYS_ON.y)
+		sizes[holes.size()] = true
+	assert_int(sizes.size()).is_equal(3)  # (dead ends, one on, two on: all come up)
+
+
+func test_a_system_put_right_finds_one_more_wormhole_once_clear_of_the_others() -> void:
 	for game_seed in 40:
-		assert_int(Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)["wormholes"].size()).is_between(2, 3)
+		var sys := Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)
+		var had: int = sys["wormholes"].size()
+		assert_dict(Galaxy.find_way(sys, game_seed)).is_empty()  # (not put right: nothing to find)
+		for part in sys["trouble"]["parts"]:
+			part["state"] = "sour" if part["state"] == "lost" else part["state"]  # (sour counts: never stuck)
+		var found := Galaxy.find_way(sys, game_seed)
+		assert_int(sys["wormholes"].size()).is_equal(had + 1)
+		assert_str(str(sys["found"])).is_equal(str(found["id"]))
+		assert_str(str(found["to"])).is_equal("")
+		assert_array(Galaxy.places(sys).map(func(p: Dictionary) -> String: return str(p["id"]))).contains([found["id"]])
+		for hole in sys["wormholes"].slice(0, had):
+			var apart := absf(angle_difference(float(hole["angle"]), float(found["angle"])))
+			assert_float(apart).override_failure_message("seed %d: %.2f from %s" % [game_seed, apart, hole["id"]]).is_greater(0.5)
+		assert_dict(Galaxy.find_way(sys, game_seed)).is_empty()  # (once only)
+		assert_int(sys["wormholes"].size()).is_equal(had + 1)
+
+
+func test_an_older_saves_system_already_put_right_gets_its_way_on_when_read() -> void:
+	var sys := Galaxy.system(9, 1, "Next", Vector2.ZERO)
+	for part in sys["trouble"]["parts"]:
+		part["state"] = "back"
+	var had: int = sys["wormholes"].size()
+	Galaxy.fill(sys, 9)
+	assert_int(sys["wormholes"].size()).is_equal(had + 1)
+	assert_bool(bool(sys["wormholes"][-1]["found"])).is_true()
 
 
 func test_an_older_system_with_one_wormhole_gets_a_second() -> void:
 	var sys := Galaxy.system(3, 0, "Home", Vector2.ZERO)
 	sys["wormholes"] = sys["wormholes"].slice(0, 1)
+	sys.erase("rolls")  # (as it was saved before 25 Dec)
 	Galaxy.fill(sys, 3)
 	assert_int(sys["wormholes"].size()).is_equal(2)
 	assert_str(str(sys["wormholes"][1]["to"])).is_equal("")
 	assert_float(absf(angle_difference(float(sys["wormholes"][0]["angle"]), float(sys["wormholes"][1]["angle"])))).is_greater(2.0)
+
+
+func test_a_dead_end_rolled_now_stays_one_till_its_put_right() -> void:
+	for game_seed in 60:
+		var sys := Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)
+		if sys["wormholes"].size() == 1:
+			Galaxy.fill(sys, game_seed)
+			assert_int(sys["wormholes"].size()).is_equal(1)
+			return
+	fail("no dead end in sixty systems")

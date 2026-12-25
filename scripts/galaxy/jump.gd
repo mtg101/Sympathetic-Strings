@@ -3,8 +3,8 @@ extends RefCounted
 ## A wormhole jump (concept: "The jump, first build"): the next system made by code when a wormhole's first
 ## taken, at the blank its line led to on the galaxy map, its first wormhole leading back; and the line or two
 ## the ship says in the tunnel, in its own voice, written by the words model ahead (while still in the system
-## it's leaving), kept in that system as "jump_lines". The wormholes are open from the start, a stand-in till
-## the music's built.
+## it's leaving), kept in that system as "jump_lines". Wormholes are never locked: how many a system has, and the
+## one found when it's put right, are galaxy.gd's.
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")

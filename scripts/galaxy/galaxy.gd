@@ -40,8 +40,13 @@ const CLASS_ORDER := (
 	+ " Sol, Earth's own star, is a G: yellow, about 5,500 °C at its surface."
 )
 const PLANETS := Vector2i(2, 7)  # how many planets a system can have: the budget
-## How many wormholes lead out: one back and one on at least (Russell, 25 Dec: with one, two systems were all there was).
-const WORMHOLES := Vector2i(2, 3)
+## How many wormholes lead on from a system as it's made, beside the way back (Russell, 25 Dec 2026: none is a dead end,
+## till the system's put right and one more is found: find_way), and from the home system, which has no way back
+## and always at least one way on (Russell, 25 Dec 2026).
+const WAYS_ON := Vector2i(0, 2)
+const HOME_WAYS_ON := Vector2i(1, 2)
+## Which rolls a system was made with (2: its wormholes as WAYS_ON; an older save's systems have none, and keep theirs).
+const ROLLS := 2
 const BINARY_CHANCE := 0.2
 const BELT_CHANCE := 0.45
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -142,7 +147,9 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 
 	var hole_rng := SeededRng.make(galaxy_seed, tag + "wormholes")
 	var wormholes := []
-	var count := hole_rng.randi_range(WORMHOLES.x, WORMHOLES.y)
+	var count := hole_rng.randi_range(HOME_WAYS_ON.x, HOME_WAYS_ON.y)
+	if index > 0:
+		count = 1 + hole_rng.randi_range(WAYS_ON.x, WAYS_ON.y)  # (the first is the way back: jump.gd)
 	var first := hole_rng.randf() * TAU
 	for i in count:
 		wormholes.append({
@@ -166,6 +173,7 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 		"planets": planets,
 		"belt": belt,
 		"wormholes": wormholes,
+		"rolls": ROLLS,
 		"sky": {"stars": sky_rng.randf_range(0.35, 0.9), "seed": sky_rng.randf() * 1000.0, "tilt": sky_rng.randf_range(-0.12, 0.12)},
 	}
 	fill(sys, galaxy_seed)
@@ -213,7 +221,7 @@ static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 			})
 		sys["extras"] = extras
 	var holes: Array = sys.get("wormholes", [])
-	if holes.size() == 1:  # (a system rolled when one was allowed: a second added, opposite, so the galaxy opens out)
+	if holes.size() == 1 and int(sys.get("rolls", 1)) < ROLLS:  # (a system rolled when one was all it got, before 25 Dec: a second added, opposite)
 		var only: Dictionary = holes[0]
 		var rng := SeededRng.make(galaxy_seed, tag + "second wormhole")
 		holes.append({"id": "w2", "name": "Wormhole 2", "kind": "wormhole", "orbit": only["orbit"],
@@ -225,6 +233,34 @@ static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 			body["sound"] = SOUNDS[rng.randi_range(0, SOUNDS.size() - 1)]
 	Trouble.roll(sys, galaxy_seed)  # (its trouble and the two places holding its other parts: trouble.gd)
 	SystemTheme.roll(sys, galaxy_seed)  # (its music's tempo, key and seed: theme.gd)
+	find_way(sys, galaxy_seed)  # (an older save's system, already put right: its way on found now)
+
+
+## The way on found when a system's put right (concept: "Wormholes are never locked"): once all its music is back,
+## one more wormhole, once only, placed by the system's own dice in the widest gap between those it has, leading to a
+## blank like any other. Code's, kept in the system (sys["found"]: its id). The new wormhole, or {} if there's none to find.
+static func find_way(sys: Dictionary, galaxy_seed: int) -> Dictionary:
+	if sys.has("found") or not Trouble.solved(sys):
+		return {}
+	var holes: Array = sys["wormholes"]
+	var rng := SeededRng.make(galaxy_seed, "system:%d/way on" % int(sys.get("index", 0)))
+	var angles: Array = holes.map(func(h: Dictionary) -> float: return fposmod(float(h["angle"]), TAU))
+	angles.sort()
+	var from := rng.randf() * TAU
+	var gap := TAU
+	for i in angles.size():  # (the widest gap between its wormholes: the new one in its middle)
+		var wide := fposmod(float(angles[(i + 1) % angles.size()]) - float(angles[i]), TAU) if angles.size() > 1 else TAU
+		if i == 0 or wide > gap:
+			gap = wide
+			from = float(angles[i])
+	var outer: Array = sys.get("planets", [])
+	var orbit := float(holes[0]["orbit"]) if not holes.is_empty() else (float(outer[-1]["orbit"]) if not outer.is_empty() else 60.0) * 1.15 + 30.0
+	var number := holes.size() + 1
+	var hole := {"id": "w%d" % number, "name": "Wormhole %d" % number, "kind": "wormhole", "orbit": orbit,
+		"angle": from + gap * 0.5 + rng.randf_range(-0.15, 0.15) * minf(gap, 1.0), "radius": 6.0, "to": "", "found": true}
+	holes.append(hole)
+	sys["found"] = hole["id"]
+	return hole
 
 
 ## Every system in a galaxy given the later rolls (an older save, read).

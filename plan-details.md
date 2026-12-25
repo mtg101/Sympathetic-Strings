@@ -50,7 +50,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 - The other places in a system, for later (Russell, 25 Dec: moons and comets folded in with stations and the rest, all in the plan's Later). Moons and comets: code rolls them (how many, whose moon, a comet's path), the 9B words them, moons painted as small planets, comets drawn by shader with their tails pointing away from the star. The extras: a 3D shape made by TRELLIS.2 in flight, from their Here pictures (cut out). The belt's rocks and dwarf planets from their words. The place view for them all. Done when every one on five seeds looks like its words.
 - Later, after stations and the rest (Russell, 25 Dec, half joking): alien ships of the game's own, met in a system. Not until places are done.
 - What's made is kept: the same place, the same tune, on a return.
-- The map: wormholes per system, dead ends, loops back to somewhere known. Now every system rolls two or three (25 Dec; older ones with one got a second).
+- The map: loops back to somewhere known, and crossroads (Later). Now a system rolls its way back and none to two on, the home system one or two, and one more is found when it's put right (25 Dec); a system from an older save keeps what it had.
 
 ## Music and sound
 
@@ -80,7 +80,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 ## The wormhole and resonances
 
-- Wormholes are never locked (Russell, 25 Dec): a new system rolls none to two out beside the way back (a dead end possible, till it's put right), and putting it right always finds one more, kept by code (where it sits, where it leads: rule 3). Risk: the home system rolling none, so the first jump waits on the first situation (fine: it teaches the loop).
+- A way on found: built (25 Dec; `architecture.md`). Left: a dead end says nothing of itself (a system with only its way back looks like any other till you open the map: said if it confuses in play); the found wormhole looks like the others (a found one better than an ordinary one is Later); the moment it opens is a line of words and a new label, no more (a view of it opening, if the moment falls flat in play).
 - Resonances: the three offers made before the last part comes back, so picking one never waits (rule 2); each with an upside and a cost, code keeping what it does. Risk: offers that read alike, or contradict the player's ship (rule 4).
 
 ## The captain's log

@@ -72,6 +72,7 @@ var jumping := false
 var _bob := 0.0
 var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
 var _toast_left := 0.0
+var _said_under := ""  # what was said while the situation panel covered it
 
 
 func _ready() -> void:
@@ -269,10 +270,27 @@ func deal() -> void:
 
 ## A try was kept: the status and the strings shown again; the system put right said once.
 func _on_part_changed(_part: Dictionary) -> void:
-	_say_where()
 	Game.theme_player.play(system)  # (a part back swells in; a sour one out of tune)
 	if Trouble.solved(system):
-		say("All of %s's music is back: the system's put right." % system["name"])
+		var found := Galaxy.find_way(system, int(game["galaxy"].get("seed", 0)))  # (the tune whole: a way on, once)
+		var put_right := "All of %s's music is back: the system's put right." % system["name"]
+		if not found.is_empty():
+			_add_wormhole(found)
+			Game.save()
+			RunLog.write("way_found", {"system": system["id"], "wormhole": found["id"]})
+			Game.system_writer.write(game, system)  # (its Here picture)
+			put_right += " The whole tune rings a new wormhole open: %s, on the system map (M)." % found["name"]
+		say(put_right)
+		if situation_panel.visible:
+			_said_under = put_right  # (said again when the panel's closed: it covers the words)
+	_say_where()
+
+
+## What was said while the Deal with it screen covered it (the system put right, its new wormhole), said again.
+func _say_what_was_missed() -> void:
+	if _said_under != "":
+		say(_said_under)
+		_said_under = ""
 
 
 ## The place the ship's at, or the star.
@@ -387,7 +405,7 @@ func _show_map(which: Control, on: bool) -> void:
 		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
 
 
-## Through the wormhole the ship's at (open for now: concept, "The jump, first build"): the next system made
+## Through the wormhole the ship's at (never locked: concept, "The jump, first build"): the next system made
 ## by code if it's new, the tunnel up while its words are written, and the system opened when they're done
 ## (or at the tunnel's most time, whatever's made). Saved as it goes, so a quit mid-jump comes out there.
 func jump() -> void:
@@ -507,24 +525,29 @@ func _build_space() -> void:
 	if not system.get("belt", {}).is_empty():
 		_add_belt(system["belt"])
 	for hole in system["wormholes"]:
-		var square := QuadMesh.new()
-		square.size = Vector2.ONE * float(hole["radius"]) * 2.0 / 0.42  # (its throat the ring's old size)
-		var look := ShaderMaterial.new()
-		look.shader = WORMHOLE
-		look.set_shader_parameter("colour", Style.COOL)
-		var to := str(hole.get("to", ""))
-		if to != "" and game["galaxy"]["systems"].has(to):  # (taken: the star beyond glimpsed down its throat)
-			look.set_shader_parameter("beyond", Galaxy.colour(str(game["galaxy"]["systems"][to]["star"]["colour"])))
-		look.set_shader_parameter("seed", float(absi(hash(str(system["id"]) + str(hole["id"]))) % 100))
-		var wormhole := MeshInstance3D.new()
-		wormhole.name = str(hole["id"])
-		wormhole.mesh = square
-		wormhole.material_override = look
-		wormhole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		wormhole.position = Galaxy.position(hole)
-		add_child(wormhole)
-		var over := wormhole.position + Vector3(0, float(hole["radius"]) * 1.9 + 1.0, 0)  # (over its glow)
-		_add_label(str(hole["id"]), Galaxy.shown_name(game["galaxy"], system, hole), over)
+		_add_wormhole(hole)
+
+
+## A wormhole in space: a throat of light that bends what's behind it, and its label.
+func _add_wormhole(hole: Dictionary) -> void:
+	var square := QuadMesh.new()
+	square.size = Vector2.ONE * float(hole["radius"]) * 2.0 / 0.42  # (its throat the ring's old size)
+	var look := ShaderMaterial.new()
+	look.shader = WORMHOLE
+	look.set_shader_parameter("colour", Style.COOL)
+	var to := str(hole.get("to", ""))
+	if to != "" and game["galaxy"]["systems"].has(to):  # (taken: the star beyond glimpsed down its throat)
+		look.set_shader_parameter("beyond", Galaxy.colour(str(game["galaxy"]["systems"][to]["star"]["colour"])))
+	look.set_shader_parameter("seed", float(absi(hash(str(system["id"]) + str(hole["id"]))) % 100))
+	var wormhole := MeshInstance3D.new()
+	wormhole.name = str(hole["id"])
+	wormhole.mesh = square
+	wormhole.material_override = look
+	wormhole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wormhole.position = Galaxy.position(hole)
+	add_child(wormhole)
+	var over := wormhole.position + Vector3(0, float(hole["radius"]) * 1.9 + 1.0, 0)  # (over its glow)
+	_add_label(str(hole["id"]), Galaxy.shown_name(game["galaxy"], system, hole), over)
 
 
 func _add_star(star: Dictionary, at: Vector3, called: String) -> void:
@@ -764,6 +787,7 @@ func _build_ui() -> void:
 	situation_panel = SituationPanel.new()
 	layer.add_child(situation_panel)
 	situation_panel.closed.connect(_show_map.bind(null, false))
+	situation_panel.closed.connect(_say_what_was_missed)
 	situation_panel.part_changed.connect(_on_part_changed)
 
 	menu = GameMenu.new()

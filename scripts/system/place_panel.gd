@@ -82,7 +82,7 @@ func show_place(sys: Dictionary, id: String, galaxy := {}) -> void:
 	var said := SystemWords.look(sys, str(p["id"]))
 	if p["kind"] == "star" and SystemWords.look(sys, "sky") != "":
 		said += "\n\nAll round: " + SystemWords.look(sys, "sky")
-	words.text = said if said != "" else "Its words are still being written."
+	words.text = said if said != "" or p["kind"] == "wormhole" else "Its words are still being written."  # (a wormhole has none: code's line says it all)
 	var file := str(sys.get("maps", {}).get(str(p["id"]), ""))
 	var is_map := file != ""
 	if not is_map:
@@ -104,7 +104,8 @@ static func what(sys: Dictionary, p: Dictionary, leads_to := "") -> String:
 			return line + ". " + str(Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), "")).get_slice(": ", 1)
 		"wormhole":
 			var goes := "to %s" % leads_to if leads_to != "" else "to somewhere not yet seen"
-			return "A wormhole %s, open: Jump (J) to go through it." % goes
+			var how := ", rung open when this system's music came back whole" if str(sys.get("found", "")) == str(p["id"]) else ""
+			return "A wormhole %s%s: Jump (J) to go through it." % [goes, how]
 		"extra":
 			var extra: Dictionary = sys["extras"].filter(func(e: Dictionary) -> bool: return e["id"] == p["id"])[0]
 			var sort := str(extra["type"])
