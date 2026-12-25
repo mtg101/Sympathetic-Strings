@@ -135,7 +135,8 @@ func _draw() -> void:
 			"star":
 				draw_circle(at, _dot(p), Galaxy.colour(str(system["star"]["colour"])))
 			"wormhole":
-				draw_arc(at, _dot(p), 0, TAU, 32, Style.COOL if bright else Color(Style.COOL, 0.7), 2.5, true)
+				var ring := Style.RESONANT if str(system.get("found", "")) == str(p["id"]) else Style.COOL  # (rung open: its own colour)
+				draw_arc(at, _dot(p), 0, TAU, 32, ring if bright else Color(ring, 0.7), 2.5, true)
 			"extra":  # (its kind's own mark: extra_look.gd)
 				var kind := str(system.get("extras", []).filter(func(x: Dictionary) -> bool: return x["id"] == p["id"])[0].get("type", ""))
 				ExtraLook.mark(self, kind, at, bright)

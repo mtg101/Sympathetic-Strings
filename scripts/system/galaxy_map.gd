@@ -111,13 +111,18 @@ func _draw() -> void:
 		var sys: Dictionary = galaxy["systems"][str(id)]
 		for hole in sys["wormholes"]:
 			var to := str(hole.get("to", ""))
+			var rung := bool(hole.get("found", false))
 			if to != "" and galaxy["known"].has(to):
-				draw_line(to_screen(str(id)), to_screen(to), Color(Style.COOL, 0.8), 2.0, true)
+				rung = rung or galaxy["systems"][to]["wormholes"].any(func(other: Dictionary) -> bool:
+					return str(other.get("to", "")) == str(id) and bool(other.get("found", false)))
+			var colour := Style.RESONANT if rung else Style.COOL  # (a way rung open by a system put right: its own colour)
+			if to != "" and galaxy["known"].has(to):
+				draw_line(to_screen(str(id)), to_screen(to), Color(colour, 0.8), 3.0 if rung else 2.0, true)
 			else:
 				var blank := blank_for(str(id), hole)
-				draw_dashed_line(to_screen(str(id)), blank, Color(Style.COOL, 0.6), 2.0, 8.0, true)
-				draw_arc(blank, 11.0, 0, TAU, 32, Color(Style.COOL, 0.6), 1.5, true)
-				draw_string(font, blank + Vector2(-4.5, 6.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(Style.COOL, 0.7))
+				draw_dashed_line(to_screen(str(id)), blank, Color(colour, 0.6), 2.0, 8.0, true)
+				draw_arc(blank, 11.0, 0, TAU, 32, Color(colour, 0.6), 1.5, true)
+				draw_string(font, blank + Vector2(-4.5, 6.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(colour, 0.7))
 	for id in galaxy["known"]:
 		var sys: Dictionary = galaxy["systems"][str(id)]
 		var at := to_screen(str(id))

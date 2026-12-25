@@ -140,7 +140,7 @@ func test_the_judge_is_told_a_resonance_once_its_earned() -> void:
 	var ship := SHIP.duplicate(true)
 	Resonance.pick(ship, sys, 5, 0)
 	var earned: Dictionary = ShipSheet.resonances(ship)[0]
-	assert_str(Situation.ship_words(ship)).contains("Resonance: " + ShipSheet.double_edged(str(earned["what"]), str(earned["cost"])))
+	assert_str(Situation.ship_words(ship)).contains("Resonance: An Echo: " + ShipSheet.double_edged(str(earned["what"]), str(earned["cost"])))
 
 
 func test_the_writer_words_the_three_offers_with_the_systems_other_words() -> void:
@@ -169,7 +169,14 @@ func test_the_pick_opens_once_the_tellings_closed_and_the_one_picked_is_kept() -
 	view.situation_panel.closed.emit()
 	assert_bool(view.resonance_panel.visible).is_true()
 	assert_int(view.resonance_panel.cards.size()).is_equal(Resonance.OFFERS)
-	assert_str(view.resonance_panel.cards[1].text).contains(str(view.system["offers"][1]["what"]))
+	assert_str(view.resonance_panel.cards[1].find_child("Gift", true, false).text.to_lower()).is_equal(str(view.system["offers"][1]["what"]).to_lower())
+	assert_str(view.resonance_panel.cards[1].find_child("Cost", true, false).text).is_equal(str(view.system["offers"][1]["cost"]))
+	await get_tree().process_frame
+	assert_float(view.resonance_panel.cards[1].position.x).is_greater(view.resonance_panel.cards[0].position.x + 200.0)  # (side by side)
+	assert_float(view.resonance_panel.cards[1].position.y).is_equal(view.resonance_panel.cards[0].position.y)
+	for card: Button in view.resonance_panel.cards:  # (and every word of each on its card)
+		var foot: Label = card.find_child("From", true, false)
+		assert_float(foot.global_position.y + foot.size.y).is_less_equal(card.global_position.y + card.size.y)
 	view.resonance_panel.later.pressed.emit()  # (put off: still owed, its button there)
 	assert_bool(view.resonance_button.visible).is_true()
 	view.choose_resonance()

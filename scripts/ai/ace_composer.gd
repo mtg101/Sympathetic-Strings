@@ -107,7 +107,8 @@ func _start() -> String:
 	var python := ace.path_join(".venv/Scripts/python.exe")
 	if not FileAccess.file_exists(python):
 		return "%s isn't there" % python
-	_pid = OS.create_process(python, [ProjectSettings.globalize_path(SCRIPT), "--ace", ace], false)
+	# (--offload: only the piece in use on the card, 1.4 GB less, so it fits beside the game: llm-tuning.md)
+	_pid = OS.create_process(python, [ProjectSettings.globalize_path(SCRIPT), "--ace", ace, "--offload"], false)
 	if _pid <= 0:
 		return "couldn't start the music server"
 	RunLog.write("composer_started", {"pid": _pid})

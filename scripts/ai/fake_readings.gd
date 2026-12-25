@@ -43,7 +43,8 @@ static func answer(title: String, messages: Array) -> Variant:
 			var offers := []
 			for line in asked.split("\n"):
 				if line.length() > 3 and line[0].is_valid_int() and line.substr(1, 2) == ". ":
-					offers.append({"what": "A plain echo of %s" % line.substr(3).get_slice(";", 0), "cost": "it hums at the wrong moments"})
+					var of := line.substr(3).get_slice(";", 0)
+					offers.append({"name": "Plain Echo %d" % (offers.size() + 1), "what": "A plain echo of %s" % of, "cost": "it hums at the wrong moments"})
 			said = {"offers": offers}
 		"log entry":  # (plain: the ship counting the facts it was given)
 			said = {"entry": "I have logged %d things from that system. The captain did what the captain does." % asked.count("\n- ")}

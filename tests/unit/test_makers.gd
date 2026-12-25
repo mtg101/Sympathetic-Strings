@@ -190,10 +190,22 @@ func test_the_loading_badge_shows_while_a_model_loads_on_every_screen() -> void:
 	await get_tree().process_frame
 	assert_int(badge.said.get_line_count()).is_equal(1)  # (across, not a word a line)
 	assert_float(badge.box.size.x).is_greater(badge.box.size.y * 3.0)
-	await await_millis(600)
+	FakeTime.overrides = {"load_painter": 0.4, "painter": 0.6}
+	await await_millis(450)
 	badge.refresh()
-	assert_bool(badge.box.visible).is_false()  # (loaded, or painting: nothing loading)
+	assert_str(badge.said.text).is_equal("Painting: picture · 0:00")  # (loaded: what's being made, and for how long)
+	await await_millis(700)
+	badge.refresh()
+	assert_bool(badge.box.visible).is_false()  # (made: nothing loading, nothing being made)
 	FakeTime.overrides = {}
+
+
+func test_the_badge_names_jobs_in_plain_words_never_codes_ids() -> void:
+	var badge: Node = Game.find_child("LoadingBadge", false, false)
+	assert_str(badge.plain("s0's theme")).is_equal("this system's music")
+	assert_str(badge.plain("system star")).is_equal("the star")
+	assert_str(badge.plain("system extra:x1")).is_equal("a place here")
+	assert_str(badge.plain("picture 2")).is_equal("your ship, picture 2")
 
 
 func test_the_loading_badge_says_the_ship_is_being_made_whole_after_launch() -> void:

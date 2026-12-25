@@ -54,6 +54,14 @@ static func double_edged(what: String, cost: String) -> String:
 	return what if cost == "" else "%s, but %s" % [what, cost]
 
 
+## A resonance in a line: its name, what it is and does, and its cost ("The Thaw Lamp: a red glow..., but it...").
+## One earned before they had names is said without.
+static func resonance_words(r: Dictionary) -> String:
+	var called := str(r.get("name", "")).strip_edges()
+	var told := double_edged(str(r.get("what", "")), str(r.get("cost", "")))
+	return told if called == "" else "%s: %s" % [called, told]
+
+
 ## A ship laid out the older way (features, no keynote) brought up to date, nothing lost: the first
 ## feature becomes the keynote, the others are kept whole as earlier features. A copy; a ship already
 ## up to date comes back as it was.

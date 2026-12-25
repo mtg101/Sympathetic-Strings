@@ -36,6 +36,8 @@ const FULL := "too many jobs waiting"
 ## the desktop, and spilled into ordinary memory, a picture taking minutes. (TripoSR's rough shaper shared
 ## with the painter till it left the yard, 24 Dec.)
 const KEPT := ["painter"]
+## What each model's doing while it has the card, as the badge says it (any other: "Making").
+const DOING := {"words": "Writing", "painter": "Painting", "music": "Composing", "whole": "Shaping", "rough": "Shaping"}
 
 var words: Words
 var painter: Painter
@@ -48,6 +50,9 @@ var _busy := false
 var _waiting := 0
 ## Bumped by stop(): a job waiting its turn from before is dropped.
 var _stops := 0
+## The job that has the card now ("" none) and when it took it (ticks, ms): what the badge shows.
+var _what := ""
+var _since := 0
 
 
 func _init() -> void:
@@ -91,6 +96,15 @@ func loading() -> Array[String]:
 		if said != "":
 			now.append(said)
 	return now
+
+
+## What's being made now, for the badge: {doing ("Composing"), what (the job's name as the run log has it,
+## "s0's theme": the badge says it in plain words), seconds it's been at it, waiting: how many more jobs
+## are queued}; {} when nothing is.
+func working() -> Dictionary:
+	if not _busy or _what == "":
+		return {}
+	return {"doing": DOING.get(card, "Making"), "what": _what, "seconds": (Time.get_ticks_msec() - _since) / 1000.0, "waiting": _waiting}
 
 
 ## A question for the words model; what: a name for the log. The reply's JSON is read into data
@@ -178,6 +192,8 @@ func _turn(which: String, what: String) -> String:
 				maker.call("unload")
 		card = which
 		RunLog.write("ai_card", {"from": before, "to": which})
+	_what = what
+	_since = Time.get_ticks_msec()
 	started.emit(which, what)
 	return ""
 
@@ -188,6 +204,7 @@ func _all() -> Array:
 
 func _done(which: String, what: String, ok: bool) -> void:
 	_busy = false
+	_what = ""
 	finished.emit(which, what, ok)
 	card_freed.emit()
 

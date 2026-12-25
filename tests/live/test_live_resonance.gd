@@ -48,8 +48,13 @@ func test_five_systems_offers(do_skip := OS.get_environment("STRINGS_LLM") != "1
 			var one: Dictionary = said[i] if i < said.size() and said[i] is Dictionary else {}
 			var what := str(one.get("what", "")).strip_edges()
 			var cost := str(one.get("cost", "")).strip_edges()
+			var called := str(one.get("name", "")).strip_edges()
 			if what == "":
 				found.append("left empty")
+			if called == "":
+				found.append("no name")
+			if ["it ", "its ", "they "].any(func(word: String) -> bool: return what.to_lower().begins_with(word)):
+				found.append("the gift begins with \"it\"")
 			if cost.to_lower().begins_with("but") or cost.to_lower().begins_with("yet") or cost.to_lower().contains(" but "):
 				found.append("cost has its own \"but\"")
 			if ["forever", "death", "dies", "captain"].any(func(word: String) -> bool: return cost.to_lower().contains(word)):
@@ -61,7 +66,7 @@ func test_five_systems_offers(do_skip := OS.get_environment("STRINGS_LLM") != "1
 			if what.to_lower().contains("whale-song") or what.to_lower().contains("sing a lost part"):
 				found.append("repeats the keynote")
 			flags += found.size()
-			out.append("- **%s**\n  - From: %s\n  - Flags: %s" % [ShipSheet.double_edged(str(offers[i]["what"]), str(offers[i]["cost"])), "; ".join(sets[i]), ", ".join(found) if not found.is_empty() else "none"])
+			out.append("- **%s**\n  - From: %s\n  - Flags: %s" % [ShipSheet.resonance_words(offers[i]), "; ".join(sets[i]), ", ".join(found) if not found.is_empty() else "none"])
 		out.append("")
 	out.append("**%d flags in %d offers; %.1f s an ask on average.**" % [flags, SEEDS.size() * Resonance.OFFERS, times.reduce(func(a: float, b: float) -> float: return a + b, 0.0) / maxf(times.size(), 1.0)])
 	DirAccess.make_dir_recursive_absolute("res://reports/resonance_live")

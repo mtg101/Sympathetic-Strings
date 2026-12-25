@@ -142,6 +142,36 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **What it means:** told a clause "follows the word but", the 9B writes the word; shown how the two are printed, and given two costs to copy the shape of, it doesn't. Every offer used both its ingredients and none repeated the whaler's keynote, though nearly all lean on its brass pipes and its sad songs (its own words: rule 4 kept, perhaps too eagerly). One round, and it stops. Left for the plan's round on the asking, if they read badly in play: gifts that say what the ship does without saying what use it is ("it hums V's silence against the rock"); costs still heavier than a nuisance ("it eats all hope from crew dreams"); a gift beginning with a small letter or "They" for one thing.
 
+## 2026-12-25: Resonances that stand on their own: a name, what it is and does, its drawback (a second round, from play)
+
+Russell's first play (25 Dec): every offer read "it hums through clogged pipes..., but it vibrates loose bolts": out of context there's no telling what "it" is. The asking had said "No name for it". Same test, same five seeds, `reports/resonance_live/live-2.md` (before) and `live-3.md` (after); as before, each run has the 9B word the systems afresh.
+
+**The asking, before:** "\"what\": what now rings in the ship: one thing it can do or sense... No name for it, no \"the ship\"." **After:** a "name" ("two to four words, like the title on a card"), and "what" as "what it is and what it does... Begin with the thing itself, a noun (\"A red glow in the hull plates that warms frozen ground\"): never with \"it\"". The game prints "<name>: <what>, but <cost>".
+
+| Measured on the fifteen offers | Before (`live-2`) | After (`live-3`) |
+|---|---|---|
+| A gift that names no thing: begins "it" or "they" / with a bare verb ("Thaws...", "humming...") | 9 / 6 | 0 / 0 |
+| Has a name | 0 (not asked) | 15 |
+| The cost brings its own "but"; a grand cost; left empty | 0; 0; 0 | 0; 0; 0 |
+| Over its limit before code cut it; the keynote's words repeated | 0; 0 | 1 (a gift of 117 letters); 1 ("whale-song") |
+| "The ship" in a gift | 1 | 0 |
+| An ask | 1.3 to 1.6 s (1.5 on average) | 2.3 s on average |
+
+**What it means:** asked for a name and a noun, it gives both every time ("Obsidian Bellows: Black stone vents that exhale cold wind to cool overheated oceans, but they freeze breath on lips if the crew speaks too loudly"). Left, for the plan's round on the asking if play shows them: a few describe the system's music or a place in it, not a thing aboard ("Soft felt brushes tap irregularly on a large cymbal..."; "A station of light in the void..."); a cost that reaches back into the system's story ("it forces the keeper to listen"); costs running longer than a small nuisance.
+
+## 2026-12-25: The music model spilling off the card, and its offload switch
+
+In Russell's first play with the music (25 Dec) the home system's theme never came: asked at 13:09:47, cut off unfinished 191 s later when the game closed. Measured while it ran: the card at 11.65 of 12 GB and 100% busy, the music server holding 9.3 GB of it and 0.3 GB spilled into system memory; the desktop, the browser, the editor and the game's own window had the rest. Spilled, the model crawls.
+
+One theme (that system's own ask, seed 79271) made by the server alone, the card at 1.8 GB before it started, cold then warm:
+
+| The server started | Card at its peak, cold / warm | The theme, cold / warm | A part, warm |
+|---|---|---|---|
+| As it was (the whole model on the card) | 11.5 / 11.1 GB | 51 s / 20 s | 5.3 to 6.4 s |
+| With `--offload` (ACE-Step's `offload_to_cpu`: only the piece in use on the card) | 9.7 / 10.1 GB | 43 s / 26 s | 7.9 to 8.0 s |
+
+**What it means:** as it was, a theme needed about 9.7 GB above what the desktop already used: no room for the game beside it on 12 GB. With the switch it needs about 8.3 GB, 1.4 GB less, for 6 s more a theme. The game now starts its server with it. Not measured: a theme made with the game's window open and the switch on (the next play shows it: the badge now times each job); ACE-Step's other switches (`offload_dit_to_cpu`, quantization) are untried, and are what to reach for if it still spills.
+
 ## 2026-12-25: Themes in the game: the composer timed, and what plays each part (one round)
 
 `tests/live/test_live_theme.gd` (`run_tests.py --llm test_live_theme`): five systems rolled by code (seeds 1 to 5: eerie, stately, lonely, restless, tense), each one's star and theme layers worded by the 9B and its theme made by ACE-Step 1.5's base model, through the game's own makers, so the card changes hands for real. Records and the sounds in `reports/theme_live/live-1/` (before) and `live-2/` (after).

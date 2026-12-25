@@ -62,7 +62,7 @@ static func facts(game: Dictionary, sys: Dictionary) -> Dictionary:
 		var index := int(sys["resonance"])
 		var offers: Array = sys.get("offers", [])
 		if index >= 0 and index < offers.size():
-			lines.append("The captain took a resonance from it: %s." % ShipSheet.double_edged(str(offers[index]["what"]), str(offers[index]["cost"])))
+			lines.append("The captain took a resonance from it: %s." % ShipSheet.resonance_words(offers[index]))
 		else:
 			lines.append("The captain left its resonance behind, taking none.")
 	if lines.is_empty():

@@ -9,6 +9,7 @@ const PANEL := Color(0.05, 0.06, 0.13, 0.88)
 const EDGE := Color(0.32, 0.36, 0.55, 0.7)
 const ACCENT := Color(0.93, 0.74, 0.42)  # brass: the strings
 const COOL := Color(0.55, 0.78, 0.95)  # the wormholes, what's not known yet
+const RESONANT := Color(0.86, 0.58, 0.96)  # a wormhole rung open by a system put right: its own colour, in space and on the maps
 const WORDS := Color(0.9, 0.91, 0.95)
 const MUTED := Color(0.62, 0.65, 0.75)
 const WARN := Color(0.95, 0.45, 0.4)

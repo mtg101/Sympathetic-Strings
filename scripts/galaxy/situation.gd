@@ -54,7 +54,7 @@ static func strengths(ship: Dictionary) -> Array:
 	for feature in ShipSheet.earlier_features(ship):
 		out.append(["Also", ShipSheet.double_edged(str(feature.get("feature", "")), str(feature.get("drawback", "")))])
 	for r in ShipSheet.resonances(ship):
-		out.append(["Resonance", ShipSheet.double_edged(str(r.get("what", "")), str(r.get("cost", "")))])
+		out.append(["Resonance", ShipSheet.resonance_words(r)])
 	return out
 
 

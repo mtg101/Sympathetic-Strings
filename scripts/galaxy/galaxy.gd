@@ -47,6 +47,9 @@ const WAYS_ON := Vector2i(0, 2)
 const HOME_WAYS_ON := Vector2i(1, 2)
 ## Which rolls a system was made with (2: its wormholes as WAYS_ON; an older save's systems have none, and keep theirs).
 const ROLLS := 2
+## What a wormhole rung open by a system put right is called, so it's told from the ones that were there
+## (Russell, 25 Dec 2026); one a system.
+const FOUND_NAME := "Resonance wormhole"
 const BINARY_CHANCE := 0.2
 const BELT_CHANCE := 0.45
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -186,6 +189,9 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 ## filled into a system that hasn't got them, so an older save's systems get them too (save_store.gd).
 static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 	var tag := "system:%d/" % int(sys.get("index", 0))
+	for hole in sys.get("wormholes", []):  # (one found before they had their own name)
+		if bool(hole.get("found", false)):
+			hole["name"] = FOUND_NAME
 	if not sys.has("mood"):
 		sys["mood"] = MOODS[SeededRng.make(galaxy_seed, tag + "mood").randi_range(0, MOODS.size() - 1)]
 	var planets: Array = sys.get("planets", [])
@@ -256,7 +262,7 @@ static func find_way(sys: Dictionary, galaxy_seed: int) -> Dictionary:
 	var outer: Array = sys.get("planets", [])
 	var orbit := float(holes[0]["orbit"]) if not holes.is_empty() else (float(outer[-1]["orbit"]) if not outer.is_empty() else 60.0) * 1.15 + 30.0
 	var number := holes.size() + 1
-	var hole := {"id": "w%d" % number, "name": "Wormhole %d" % number, "kind": "wormhole", "orbit": orbit,
+	var hole := {"id": "w%d" % number, "name": FOUND_NAME, "kind": "wormhole", "orbit": orbit,
 		"angle": from + gap * 0.5 + rng.randf_range(-0.15, 0.15) * minf(gap, 1.0), "radius": 6.0, "to": "", "found": true}
 	holes.append(hole)
 	sys["found"] = hole["id"]

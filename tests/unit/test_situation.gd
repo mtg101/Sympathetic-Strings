@@ -196,3 +196,21 @@ func test_putting_the_system_right_opens_a_new_wormhole_in_space_and_says_so() -
 	view.resonance_panel.later.pressed.emit()
 	assert_bool(view.resonance_panel.visible).is_false()
 	assert_str(view.toast.text).is_equal("A new wormhole.")
+
+
+func test_the_talk_stays_at_its_newest_words_as_it_grows() -> void:
+	Game.new_game(SHIP, 3)
+	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
+	add_child(view)
+	var id := str(Trouble.places(view.system)[0])
+	view.game["where"]["at"] = id
+	view._show_map(view.situation_panel, true)
+	var panel: Control = view.situation_panel
+	for i in 5:
+		Trouble.keep(Trouble.part_at(view.system, id), "Try number %d, said at some length so it wraps" % i, "fair", "goes wrong", {}, "It doesn't take. ".repeat(12))
+		panel._refresh()
+		for frame in 4:
+			await get_tree().process_frame
+		var bar: VScrollBar = panel._scroll.get_v_scroll_bar()
+		assert_float(bar.value).is_equal_approx(bar.max_value - bar.page, 2.0)  # (at the end, each time)
+	assert_float(panel._scroll.get_v_scroll_bar().max_value).is_greater(panel._scroll.size.y)  # (and there was more than a pageful)

@@ -27,6 +27,7 @@ const ShipPanel = preload("res://scripts/system/ship_panel.gd")
 const ResonancePanel = preload("res://scripts/system/resonance_panel.gd")
 const Resonance = preload("res://scripts/galaxy/resonance.gd")
 const LogPanel = preload("res://scripts/system/log_panel.gd")
+const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 const CaptainsLog = preload("res://scripts/galaxy/captains_log.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const PlacePanel = preload("res://scripts/system/place_panel.gd")
@@ -65,6 +66,8 @@ var place_panel: PlacePanel
 var situation_panel: SituationPanel
 var deal_button: Button  # shown while the ship's at a place the trouble sent it to
 var trouble_line: Label  # where the trouble sends the ship, under the strings (its words on hover)
+var music_note: Label  # beside the strings: "being composed" till the theme's made
+var making_line: Label  # under it all: what of this system is still to be made (hidden once it all is)
 var strings := {}  # the theme's three strings on the status panel, by part: lit when it's heard
 var trip: Flight
 var status: Label
@@ -223,9 +226,33 @@ func _process(delta: float) -> void:
 		toast_box.modulate.a = clampf(_toast_left, 0.0, 1.0)
 
 
+## What of this system is still to be made, in plain words ("its words", "its music", "2 maps", "5 pictures"): [] once
+## it all is. So what's built and what's building is plain to see (Russell, 25 Dec 2026).
+func still_to_make() -> Array:
+	var left := []
+	if not SystemWords.left(system).is_empty():
+		left.append("its words")
+	if Game.system_writer.uncomposed(game, system):
+		left.append("its music")
+	var maps: int = Game.system_writer.unpainted(system).size()
+	if not SystemWords.written(system):  # (their surfaces aren't written yet: every rocky world's map is still to come)
+		maps = system["planets"].filter(func(b: Dictionary) -> bool: return not SystemWords.giant(b)).size()
+	if maps > 0:
+		left.append("%d map%s" % [maps, "" if maps == 1 else "s"])
+	var pictures: int = Game.system_writer.unpictured(system).size() if SystemWords.written(system) else SystemWords.pictured(system).size()
+	if pictures > 0:
+		left.append("%d picture%s" % [pictures, "" if pictures == 1 else "s"])
+	return left
+
+
 ## The three strings lit by each part's state: heard (back), sour, or still lost; each says where it's held. Under
 ## them, where the trouble still sends the ship, or that it's put right.
 func _show_strings() -> void:
+	if making_line != null:
+		var left := still_to_make()
+		making_line.text = "Still being made: %s." % ", ".join(left)
+		making_line.visible = not left.is_empty()
+		music_note.text = "being composed" if left.has("its music") else ("not made" if not SystemTheme.made(system) else "")
 	if trouble_line != null:
 		var still: Array = Trouble.places(system).filter(func(id: String) -> bool: return Trouble.open_at(system, id)).map(
 			func(id: String) -> String: return str(Galaxy.place(system, id).get("name", id)))
@@ -523,6 +550,7 @@ func _say_where() -> void:
 
 ## This system's theme was made: it plays from now, the parts that are back.
 func _on_composed(system_id: String) -> void:
+	_show_strings.call_deferred()  # (its music's made: no longer "being composed")
 	if system_id == str(system["id"]) and Game.theme_player.play(system) and not jumping:
 		var heard := "The hull picks up this system's music: %d of its %d parts." % [Trouble.back(system), Trouble.PARTS.size()]
 		say(heard if _toast_left <= 0.0 else "%s\n%s" % [toast.text, heard])  # (never over what's still being said: the trouble's hint)
@@ -588,7 +616,7 @@ func _add_wormhole(hole: Dictionary) -> void:
 	square.size = Vector2.ONE * float(hole["radius"]) * 2.0 / 0.42  # (its throat the ring's old size)
 	var look := ShaderMaterial.new()
 	look.shader = WORMHOLE
-	look.set_shader_parameter("colour", Style.COOL)
+	look.set_shader_parameter("colour", Style.RESONANT if bool(hole.get("found", false)) else Style.COOL)  # (rung open: its own colour)
 	var to := str(hole.get("to", ""))
 	if to != "" and game["galaxy"]["systems"].has(to):  # (taken: the star beyond glimpsed down its throat)
 		look.set_shader_parameter("beyond", Galaxy.colour(str(game["galaxy"]["systems"][to]["star"]["colour"])))
@@ -690,6 +718,7 @@ func _on_painted(system_id: String, planet_id: String) -> void:
 				_dress(body)
 		if place_panel.visible:
 			_show_map(place_panel, true)
+		_show_strings()  # (one fewer still to make)
 
 
 ## An extra (a station, wreck, beacon...), till it's made from its picture: its kind's own small model (extra_look.gd).
@@ -746,10 +775,20 @@ func _build_ui() -> void:
 		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		music.add_child(line)
 		strings[part] = line
+	music_note = Style.label("", 13, Style.MUTED)
+	music_note.name = "MusicNote"
+	music_note.autowrap_mode = TextServer.AUTOWRAP_OFF
+	music.add_child(music_note)
 	trouble_line = Style.label("", 15, SOUR)  # (where the trouble sends the ship, all the time; its words on hover)
 	trouble_line.name = "TroubleLine"
 	trouble_line.custom_minimum_size = Vector2(360, 0)
 	col.add_child(trouble_line)
+	making_line = Style.label("", 13, Style.MUTED)
+	making_line.name = "MakingLine"
+	making_line.custom_minimum_size = Vector2(360, 0)
+	making_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Style.tip(making_line, "What of this system isn't made yet. The badge at the top says which is being made right now, and for how long.", "Still being made")
+	col.add_child(making_line)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -847,7 +886,7 @@ func _build_ui() -> void:
 	layer.add_child(resonance_panel)
 	resonance_panel.closed.connect(_resonance_done.bind(""))
 	resonance_panel.picked.connect(func(r: Dictionary) -> void:
-		_resonance_done("Now ringing in your ship: %s." % ShipSheet.double_edged(str(r["what"]), str(r["cost"]))))
+		_resonance_done("Now ringing in your ship: %s." % ShipSheet.resonance_words(r)))
 	resonance_panel.left_behind.connect(func() -> void: _resonance_done("You leave %s's resonance behind." % system["name"]))
 	log_panel = LogPanel.new()
 	layer.add_child(log_panel)

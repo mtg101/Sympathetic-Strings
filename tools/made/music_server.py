@@ -52,7 +52,7 @@ def load() -> float:
         sys.path.insert(0, str(MAKER["ace"]))
     from acestep.handler import AceStepHandler
     dit = AceStepHandler()
-    status, ok = dit.initialize_service(project_root=str(MAKER["ace"]), config_path="acestep-v15-base", device="cuda")
+    status, ok = dit.initialize_service(project_root=str(MAKER["ace"]), config_path="acestep-v15-base", device="cuda", offload_to_cpu=bool(MAKER.get("offload")))
     if not ok:
         raise RuntimeError("ACE-Step's base model didn't load: %s" % status)
     MAKER["dit"] = dit
@@ -172,8 +172,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ace", required=True, help="ACE-Step 1.5's folder")
     ap.add_argument("--port", type=int, default=8198)
+    ap.add_argument("--offload", action="store_true", help="keep only the piece in use on the card (less of the card, a little slower)")
     a = ap.parse_args()
     MAKER["ace"] = Path(a.ace)
+    MAKER["offload"] = a.offload
     print("music server on 127.0.0.1:%d" % a.port, flush=True)
     ThreadingHTTPServer(("127.0.0.1", a.port), Handler).serve_forever()
 

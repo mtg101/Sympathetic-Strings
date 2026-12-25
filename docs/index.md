@@ -16,6 +16,18 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: The whole loop, played
+
+Russell played it through and called each part done, well enough for now: putting a system right, the music played, a way on found, a resonance picked, the captain's log, and a random ship in the yard. "That's the idea: make things first, then worry about tuning later." So the round on the asking waits till more is made, and the next thing to make is his to pick. Seen working in his next play too: the badge saying what's being made, the status panel saying when the music's being composed, the Here pictures and their placeholder; the music's wait is fine for now. The extras work too, in space and on the system map. The random ship is done as it is: its ten-seed measure isn't wanted.
+
+## 2026-12-25: From the first play: cards, names, a wormhole of its own colour
+
+More from Russell's first play. The three resonances are now cards side by side, as a roguelike deals them, each with a name, the gift, "but", its cost, and what it's made from at the foot. And each makes sense on its own: the asking had forbidden names, so every offer read "it hums through clogged pipes"; now it's "Obsidian Bellows: Black stone vents that exhale cold wind to cool overheated oceans, but they freeze breath on lips if the crew speaks too loudly" (15 of 15 named, none beginning "it": `llm-tuning.md`). A wormhole rung open by a system put right is called a Resonance wormhole and is violet in space and on both maps, so it's told from Wormhole 1. The status panel says "being composed" beside the Music strings and lists what's still to come; the badge speaks in plain words (it had said "s0's theme", code's id for the home system). And the Deal with it talk now stays at its newest words: it had been scrolled before its wrapped lines were measured.
+
+## 2026-12-25: Seeing what's being made, and the music model off the edge of the card
+
+Russell's first play of the loop found the home system silent: its theme never arrived. The card was full (11.65 of 12 GB): the music model wanted 9.7 GB on top of the desktop and the game, spilled into system memory and crawled. Started with ACE-Step's offload switch it peaks 1.4 GB lower for 6 s more a theme (`llm-tuning.md`), and the game now starts it that way. His other point was that nothing said what was going on: so the badge at the top of every screen now says what's being made and for how long ("Composing: s0's theme · 0:42, 2 more waiting"), and the Here page keeps the room for a picture or map not yet painted, with "Scan in progress" in it. Every place does get one: a rocky or icy world its map, everything else (gas giants too) a picture; they're painted last, after the music.
+
 ## 2026-12-25: The captain's log, read in the game
 
 Each jump now leaves an entry in the captain's log, about the system just left. Code keeps the facts of the stay (what you tried where, how its dice had it go, what it cost, which parts of the music came back, the wormhole rung open, the resonance taken or left), and the ship words them in its own voice, with its own opinion of you, straight after the next system's words are written: nothing waits on it, and till it's done the entry reads as the plain facts. The Log page (L) lists them newest first, each with a picture of its system and a button to hear its theme as you left it. Going back through a system tells only what's new.

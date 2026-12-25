@@ -1,7 +1,8 @@
 extends Control
 ## Picking a resonance (concept: "Resonances"): a system put right leaves something ringing in the ship, the
 ## captain's pick of three (resonance.gd: code's ingredients, the storyteller's words). Over the system like the
-## maps. Each offer is a card: what it is, its cost, and what of this system it's made from. With the ship full
+## maps. The three offers are cards side by side, as a roguelike deals them (Russell, 25 Dec 2026): on each, the
+## gift, "but", its cost, and at the foot what of this system it's made from. With the ship full
 ## (six), picking one asks which earned one to let go, or to leave the new one behind. Later (Esc) closes it
 ## with nothing picked: it's still owed, and the Resonance button opens it again.
 
@@ -14,6 +15,10 @@ const Resonance = preload("res://scripts/galaxy/resonance.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 
 const WIDTH := 900.0
+## An offer's card, and the gap between cards (three across the page).
+const CARD := Vector2(288, 400)
+const GAP := 18
+const COST_COLOUR := Color(0.93, 0.62, 0.45)
 
 ## The offers' buttons, in order, and (the ship full, one chosen) the earned ones' Let go buttons.
 var cards: Array[Button] = []
@@ -68,16 +73,22 @@ func _fill() -> void:
 	Style.tip(_say("Something of %s stays with your ship" % _system.get("name", "this system"), 26, Style.ACCENT), ShipSheet.RESONANCE_HELP, "Resonances")
 	if _chosen < 0:
 		_say("Its music whole again, it leaves a resonance ringing in the hull. Pick one of three: each a gift, and what it costs.", 16, Style.MUTED)
+		var row := HBoxContainer.new()
+		row.name = "Offers"
+		row.add_theme_constant_override("separation", GAP)
+		_column.add_child(row)
 		for i in offered.size():
-			var card := _card(ShipSheet.double_edged(str(offered[i]["what"]), str(offered[i]["cost"])), "From %s." % " and ".join(offered[i].get("from", [])))
+			var card := _offer_card(offered[i])
 			card.name = "Offer%d" % (i + 1)
 			card.pressed.connect(_choose.bind(i))
+			row.add_child(card)
 			cards.append(card)
 	else:
-		_say("Your ship carries six already. To take \"%s\", let one go (never your keynote):" % offered[_chosen]["what"], 16, Style.MUTED)
+		var wanted := ShipSheet.resonance_words(offered[_chosen]).get_slice(", but ", 0)
+		_say("Your ship carries six already. To take \"%s\", let one go (never your keynote):" % wanted, 16, Style.MUTED)
 		var earned := ShipSheet.resonances(ship)
 		for i in earned.size():
-			var has := ShipSheet.double_edged(str(earned[i].get("what", "")), str(earned[i].get("cost", "")))
+			var has := ShipSheet.resonance_words(earned[i])
 			var card := _card(has, "From %s. Let it go." % earned[i].get("from", "an earlier system"))
 			card.name = "LetGo%d" % (i + 1)
 			card.pressed.connect(_take.bind(_chosen, i))
@@ -126,6 +137,44 @@ func _say(words: String, font_size: int, colour: Color) -> Label:
 	said.custom_minimum_size = Vector2(WIDTH, 0)
 	_column.add_child(said)
 	return said
+
+
+## An offer as a card to pick: the gift at the top, "but", its cost, and at the foot what it's made from. The whole
+## card's the button; its words sit on it and let clicks through.
+func _offer_card(offer: Dictionary) -> Button:
+	var card := Button.new()
+	card.custom_minimum_size = CARD
+	card.clip_contents = true
+	var edge := MarginContainer.new()
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "top", "right", "bottom"]:
+		edge.add_theme_constant_override("margin_" + side, 18)
+	card.add_child(edge)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.add_child(column)
+	var what := str(offer.get("what", ""))
+	var cost := str(offer.get("cost", ""))
+	var called := str(offer.get("name", ""))
+	var parts := [["Name", called, 22, Style.ACCENT], ["Gift", what, 18, Style.WORDS],
+		["But", "but" if cost != "" else "", 14, Style.MUTED], ["Cost", cost, 18, COST_COLOUR],
+		["From", "From %s." % " and ".join(offer.get("from", [])), 13, Style.MUTED]]
+	for each: Array in parts:
+		var said := Style.label(str(each[1]), int(each[2]), each[3])
+		said.name = str(each[0])
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size = Vector2(CARD.x - 36, 0)
+		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		said.visible = str(each[1]) != ""
+		if each[0] == "From":  # (at the foot, whatever the words above take)
+			said.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		column.add_child(said)
+	# (as tall as its words need: a long gift, cost and "From" together never run off its foot)
+	edge.minimum_size_changed.connect(func() -> void: card.custom_minimum_size.y = maxf(CARD.y, edge.get_combined_minimum_size().y))
+	Style.tip(card, "Pick this one: it goes into your ship, with its cost, for the rest of the journey.", "A resonance")
+	return card
 
 
 ## A card: a wide button with the resonance in words, what it's made from on hover and under it.

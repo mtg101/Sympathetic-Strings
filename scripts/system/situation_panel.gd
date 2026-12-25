@@ -123,6 +123,9 @@ func _ready() -> void:
 	tries.add_theme_constant_override("separation", 10)
 	tries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(tries)
+	# (the talk's length is only known once its wrapped words are laid out, a frame or two after they're added:
+	# whenever it changes, the newest is brought into view)
+	_scroll.get_v_scroll_bar().changed.connect(_to_the_end)
 	thinking = Style.label("", 16, Style.MUTED)
 	thinking.name = "Thinking"
 	column.add_child(thinking)
@@ -297,9 +300,15 @@ func busy() -> bool:
 	return _busy
 
 
+## The talk scrolled to its newest words.
+func _to_the_end() -> void:
+	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+
+
 func _refresh(pending := "") -> void:
 	_show_dash()
 	for child in tries.get_children():
+		tries.remove_child(child)  # (out at once: left in till freed, the old talk's height was measured with the new)
 		child.queue_free()
 	var part := Trouble.part_at(system, place_id)
 	for t in part.get("tries", []):
@@ -320,8 +329,7 @@ func _refresh(pending := "") -> void:
 		var which := str(Trouble.PART_NAMES.get(str(part.get("part", "")), "its part"))
 		var line := Style.label("%s is back%s." % [which.left(1).to_upper() + which.substr(1), ", but sour" if state == "sour" else ""], 18, Style.ACCENT)
 		tries.add_child(line)
-	_scroll.scroll_vertical = 1 << 20
-	_scroll.set_deferred("scroll_vertical", 1 << 20)
+	_to_the_end()
 
 
 ## One try, as two bubbles: the captain's words on the right; on the left how it went, in its outcome's colour (its

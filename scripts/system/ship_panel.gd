@@ -111,7 +111,7 @@ func show_ship(ship: Dictionary) -> void:
 		none.name = "NoResonances"
 		_column.add_child(none)
 	for each in earned:
-		var line := ShipSheet.double_edged(str(each.get("what", "")), str(each.get("cost", "")))
+		var line := ShipSheet.resonance_words(each)
 		var from := str(each.get("from", "")).strip_edges()
 		_column.add_child(Style.label(line + ("   (from %s)" % from if from != "" else ""), 16))
 

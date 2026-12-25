@@ -15,6 +15,8 @@ const WIDTH := 640.0
 const MAP := Vector2(640, 320)
 ## Room for a picture (square, centred).
 const PICTURE := Vector2(640, 400)
+const SCAN_HELP := ("Every place gets a picture, painted from its words; a rocky or icy world gets its whole surface as a map. "
+	+ "The badge at the top says what's being made now.")
 
 var back: Button
 var title: Label
@@ -22,6 +24,8 @@ var kind: Label
 var words: Label
 ## Its painted map or picture (hidden when it has none yet).
 var map: TextureRect
+## Shown where the map or picture will go, till it's painted ("Scan in progress").
+var scanning: PanelContainer
 
 
 func _ready() -> void:
@@ -65,6 +69,15 @@ func _ready() -> void:
 	map.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	Style.tip(map, "Its whole surface, painted as a map: the globe unwrapped.", "Its map")
 	column.add_child(map)
+	scanning = Style.panel(12)
+	scanning.name = "Scanning"
+	scanning.self_modulate = Color(1, 1, 1, 0.45)
+	var note := Style.label("Scan in progress\nIts picture or map is still being made.", 18, Style.MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	scanning.add_child(note)
+	Style.tip(scanning, SCAN_HELP, "Scan in progress")
+	column.add_child(scanning)
 	words = Style.label("", 18, Style.WORDS)
 	words.name = "PlaceWords"
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -90,6 +103,9 @@ func show_place(sys: Dictionary, id: String, galaxy := {}) -> void:
 	var image := Image.load_from_file(file) if file != "" and FileAccess.file_exists(file) else null
 	map.texture = ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
 	map.visible = map.texture != null
+	var rocky: bool = p["kind"] == "planet" and not sys["planets"].any(func(b: Dictionary) -> bool: return b["id"] == p["id"] and SystemWords.giant(b))
+	scanning.visible = not map.visible  # (every place gets one: the room it'll take kept, and said)
+	scanning.custom_minimum_size = MAP if rocky else PICTURE
 	map.custom_minimum_size = MAP if is_map else PICTURE
 	Style.tip(map, "Its whole surface, painted as a map: the globe unwrapped." if is_map else "Painted from its words.", "Its map" if is_map else "Its picture")
 

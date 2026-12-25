@@ -140,3 +140,15 @@ func test_a_dead_end_rolled_now_stays_one_till_its_put_right() -> void:
 			assert_int(sys["wormholes"].size()).is_equal(1)
 			return
 	fail("no dead end in sixty systems")
+
+
+func test_a_found_wormhole_is_called_a_resonance_wormhole_an_older_one_too() -> void:
+	var sys := Galaxy.system(7, 1, "Next", Vector2.ZERO)
+	for part in sys["trouble"]["parts"]:
+		part["state"] = "back"
+	var found := Galaxy.find_way(sys, 7)
+	assert_str(str(found["name"])).is_equal("Resonance wormhole")
+	assert_str(str(sys["wormholes"][0]["name"])).is_equal("Wormhole 1")  # (the ones that were there keep their numbers)
+	found["name"] = "Wormhole 9"  # (as an older save has it)
+	Galaxy.fill(sys, 7)
+	assert_str(str(found["name"])).is_equal("Resonance wormhole")
