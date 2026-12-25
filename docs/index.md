@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: The first jumps
+
+Wormholes are open (a stand-in till the music's built): at one, J or the Jump button takes the ship through. Code makes the next system at the "?" its line led to on the galaxy map, its first wormhole leading back, and saves at once; the screen falls through a tunnel (a shader over every screen, kept up while the scene changes beneath it), the hum strains, and the ship says a line or two in its own voice, written by the 9B ahead from the sheet's voice. The tunnel waits for the new system's words and shows how long it's taken; its rocky worlds are painted after arriving. Russell: build it and try it first, timing it into 60 s after. He jumped: "ok nice" (the tunnel's times from his try weren't noted; the 60 s step times them). What it showed: a system with one wormhole only leads back, so two systems were all there was; and a wormhole in space is still a plain ring.
+
 ## 2026-12-25: The star and planets painted
 
 A system's star now churns and glows (a shader, no card time), each rocky world is painted, and each giant has bands. For a rocky world the 9B describes its ground and Klein paints it as one flat map of the whole globe, wrapped once round the planet by a shader that lights it from the star, with an atmosphere's glow and drifting clouds by its kind (a molten world's hot parts glow). For a giant the 9B picks three colours from code's list, and a shader draws its bands, with rings where code rolled them. A place view (P, or Here) says what the place is, its words and its map. Russell picked the way from a try-out sheet: painted planets looked like planets, shader-only ones like cartoons, except the giants. One round on the asking: before, 8 of 14 maps came out as a planet floating on a background, because the 9B described the planet, not its ground; after, 14 of 14 were flat. About 5.5 s a map once Klein's loaded. Russell saw them in the game: "we have planets and suns".

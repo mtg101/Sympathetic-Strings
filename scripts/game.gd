@@ -14,6 +14,7 @@ const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
 const Makers = preload("res://scripts/ai/makers.gd")
 const ShipWorks = preload("res://scripts/ai/ship_works.gd")
 const SystemWriter = preload("res://scripts/ai/system_writer.gd")
+const Tunnel = preload("res://scripts/space/tunnel.gd")
 const LoadingBadge = preload("res://scripts/ui/loading_badge.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
@@ -29,6 +30,7 @@ const INPUTS := {
 	"camera_view": {"key": KEY_C, "pad": JOY_BUTTON_RIGHT_STICK},
 	"ship_panel": {"key": KEY_S, "pad": JOY_BUTTON_X},
 	"place_panel": {"key": KEY_P, "pad": JOY_BUTTON_LEFT_STICK},
+	"jump": {"key": KEY_J, "pad": JOY_BUTTON_RIGHT_SHOULDER},
 }
 
 const SHOT_SECONDS := 4.0
@@ -51,6 +53,8 @@ var makers: Makers
 var ship_works: ShipWorks
 ## The open journey's systems being written in words (system_writer.gd): kept here so it carries on.
 var system_writer: SystemWriter
+## The wormhole's tunnel, over every screen while a jump's under way (tunnel.gd).
+var tunnel: Tunnel
 ## Whether the window's in front (quiet in the background: background_quiet.gd).
 var in_front := true
 var _launched_behind := false
@@ -73,6 +77,8 @@ func _ready() -> void:
 	add_child(ship_works)
 	system_writer = SystemWriter.new()
 	add_child(system_writer)
+	tunnel = Tunnel.new()
+	add_child(tunnel)
 	add_inputs()
 	hum = ShipHum.new()
 	add_child(hum)

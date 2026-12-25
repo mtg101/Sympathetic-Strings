@@ -29,6 +29,7 @@ const EASE := 1.5  # how quickly it moves to a new sound or thrust (per second)
 
 var sound := GENERIC.duplicate(true)  # what it's playing now
 var thrust := 0.0  # 0 to 1: the ship's engines (system_view sets it)
+var strain := 0.0  # 0 to 1: the ship pushing through a wormhole (the tunnel sets it): higher, wavering, beating hard
 var player: AudioStreamPlayer
 var _phases := [0.0, 0.0, 0.0]  # each voice's, in turns of its base note
 var _shimmer_phases := []  # each overtone's swell
@@ -36,6 +37,8 @@ var _breath_phases := [0.0, 0.0, 0.0]
 var _drift := 0.0  # where the pitch has wandered to (-1 to 1)
 var _drift_to := 0.0
 var _shown_thrust := 0.0
+var _shown_strain := 0.0
+var _strain_phase := 0.0
 var _low := 0.0  # the softening filter's memory
 var _air_low := 0.0
 var _air_lower := 0.0
@@ -93,8 +96,13 @@ func _slow_values(seconds: float) -> Dictionary:
 	for i in BREATHS.size():
 		_breath_phases[i] = fmod(_breath_phases[i] + seconds * TAU * BREATHS[i], TAU)
 		swell += sin(_breath_phases[i]) / BREATHS.size()
+	_strain_phase = fmod(_strain_phase + seconds * TAU * 5.5, TAU)  # (a fast waver while it strains)
+	var waver := sin(_strain_phase) * 0.5 + sin(_strain_phase * 0.37) * 0.5
 	var amp := float(sound["level"]) * (1.0 + swell * float(sound["breath"])) * (1.0 + _shown_thrust * 0.6) / loudest(sound)
-	return {"pitch": float(sound["pitch"]) * (1.0 + _drift * float(sound["drift"])) * (1.0 + _shown_thrust * 0.15), "gains": gains, "amp": amp}
+	amp *= 1.0 + _shown_strain * (0.35 + 0.2 * waver)
+	var pitch := float(sound["pitch"]) * (1.0 + _drift * float(sound["drift"])) * (1.0 + _shown_thrust * 0.15)
+	pitch *= 1.0 + _shown_strain * (0.3 + 0.03 * waver)
+	return {"pitch": pitch, "gains": gains, "amp": amp}
 
 
 ## How loud the hum's tones can add up to at most, so a hum with more of them isn't louder for it.
@@ -120,7 +128,8 @@ func _process(delta: float) -> void:
 	if playback == null:
 		return
 	_shown_thrust = lerpf(_shown_thrust, thrust, 1.0 - exp(-EASE * delta))
-	var detune := float(sound["detune"])
+	_shown_strain = lerpf(_shown_strain, strain, 1.0 - exp(-EASE * delta))
+	var detune := float(sound["detune"]) * (1.0 + _shown_strain * 8.0)  # (the voices beating hard against each other)
 	var soften := lerpf(0.5, 0.06, float(sound["warmth"]))  # (the filter's pull each sample: lower is darker)
 	var air := float(sound["air"])
 	var frames := playback.get_frames_available()

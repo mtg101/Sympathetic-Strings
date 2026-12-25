@@ -12,7 +12,7 @@ const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const MapView = preload("res://scripts/system/map_view.gd")
 
 const SPACING := 1.0  # pixels per unit of the galaxy map's own positions
-const LINE := 120.0  # how long an untaken wormhole's line is drawn
+const LINE := 120.0  # how long an untaken wormhole's line is drawn: where its system's made (jump.gd's DISTANCE)
 const PICK_PIXELS := 24.0
 
 var galaxy := {}

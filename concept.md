@@ -180,7 +180,7 @@ What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), 
 | Station or ship | Picture, then 3D model | About 3 s rough (picture and shape), 45 s whole |
 | Theme | Music model | 15 to 28 s for 45 s of music, in three parts |
 
-One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60, with the storyteller, painter and quick shaper all kept loaded; they now take turns, so it's timed again when the jump's built.
+One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60, with the storyteller, painter and quick shaper all kept loaded; they now take turns; the first jumps in the game (25 Dec) are tried before they're timed, so it's timed again in the plan's step for the jump in 60 s.
 
 **The budget to start with:** one or two stations or ships per system, and one or two new wormholes.
 

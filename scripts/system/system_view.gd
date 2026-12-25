@@ -29,6 +29,7 @@ const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const PlanetLook = preload("res://scripts/space/planet_look.gd")
+const Jump = preload("res://scripts/galaxy/jump.gd")
 const STAR := preload("res://shaders/star.gdshader")
 const STAR_GLOW := preload("res://shaders/star_glow.gdshader")
 
@@ -52,6 +53,8 @@ var hud: Array[Control] = []  # the status panel and the buttons: hidden under a
 var toast: Label
 var title: Label  # the system's name, on the status panel
 var labels := {}  # each place's name over it in space, by id
+var jump_button: Button  # shown while the ship's at a wormhole
+var jumping := false
 var _bob := 0.0
 var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
 var _toast_left := 0.0
@@ -81,6 +84,9 @@ func _ready() -> void:
 	Game.system_writer.worded.connect(_on_worded)
 	Game.system_writer.painted.connect(_on_painted)
 	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
+	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
+		Game.tunnel.finish()
+		_say_later.call_deferred("Through to %s." % system["name"])
 	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
 		if arg == "--open=system_map":
 			_show_map.call_deferred(system_map, true)
@@ -217,7 +223,7 @@ func _arrive() -> void:
 	Game.save()
 	RunLog.write("arrived", {"at": p["id"]})
 	if p["kind"] == "wormhole":
-		say("%s is shut. It opens when this system's music is whole." % p["name"])
+		say("%s is open (till the music's built, every wormhole is). Jump through: J." % p["name"])
 	else:
 		var seen := SystemWords.look(system, str(p["id"]))
 		say("Arrived at %s.%s" % [p["name"], "" if seen == "" else " " + seen])
@@ -233,6 +239,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_map(galaxy_map, not galaxy_map.visible)
 	elif event.is_action_pressed("ship_panel"):
 		_show_map(ship_panel, not ship_panel.visible)
+	elif event.is_action_pressed("jump"):
+		jump()
 	elif event.is_action_pressed("place_panel"):
 		_show_map(place_panel, not place_panel.visible)
 	elif event.is_action_pressed("camera_view"):
@@ -281,6 +289,28 @@ func _show_map(which: Control, on: bool) -> void:
 		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
 
 
+## Through the wormhole the ship's at (open for now: concept, "The jump, first build"): the next system made
+## by code if it's new, the tunnel up while its words are written, and the system opened when they're done
+## (or at the tunnel's most time, whatever's made). Saved as it goes, so a quit mid-jump comes out there.
+func jump() -> void:
+	var hole := _here()
+	if jumping or trip != null or str(hole.get("kind", "")) != "wormhole":
+		return
+	jumping = true
+	var from := str(system["id"])
+	var to := Jump.through(game["galaxy"], system, str(hole["id"]))
+	var next: Dictionary = game["galaxy"]["systems"][to]
+	Game.tunnel.start(Jump.lines(system))
+	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
+	game["jumps"] = int(game.get("jumps", 0)) + 1
+	Game.save()
+	RunLog.write("jump", {"from": from, "to": to, "through": hole["id"]})
+	Game.system_writer.write(game, next)  # (its words, first: what the tunnel waits for)
+	var seconds: float = await Game.tunnel.through(func() -> bool: return SystemWords.written(next))
+	RunLog.write("jumped", {"to": to, "seconds": snappedf(seconds, 0.1), "written": SystemWords.written(next), "left": SystemWords.left(next)})
+	Game.to_system()
+
+
 ## Whether a map or a page is open over the system.
 func _covered() -> bool:
 	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible
@@ -309,6 +339,8 @@ func _say_where() -> void:
 	else:
 		doing = "At %s" % Galaxy.place(system, str(game["where"]["at"])).get("name", "?")
 	status.text = "%s\n%s" % [kind, doing]
+	if jump_button != null:
+		jump_button.visible = trip == null and not jumping and str(_here().get("kind", "")) == "wormhole"
 	var seen := [SystemWords.look(system, "star"), SystemWords.look(system, "sky")].filter(func(w: String) -> bool: return w != "")
 	Style.tip(status, "\n\n".join(seen + [Galaxy.star_notes(system)]), "Class %s star" % star["class"])
 
@@ -527,6 +559,12 @@ func _build_ui() -> void:
 	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	layer.add_child(buttons)
 	hud.append(buttons)
+	jump_button = Style.button("Jump  (J)", 17)
+	jump_button.name = "Jump"
+	jump_button.focus_mode = Control.FOCUS_NONE
+	jump_button.pressed.connect(jump)
+	jump_button.visible = false
+	buttons.add_child(jump_button)
 	for b in [["Here  (P)", func() -> void: _show_map(place_panel, not place_panel.visible)],
 			["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
 			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],

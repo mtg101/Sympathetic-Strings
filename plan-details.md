@@ -5,7 +5,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 ## The 60-second jump
 
 - The jump's own making: the new system's text layers and its pictures. Its star, mood and theme were settled before, while the player was in the system behind it.
-- Timed (24 Dec, `tools/jump_try.py`, results in `llm-tuning.md`): 37.6 s for the most the dice give (7 planets, 2 ships) with the 9B, Klein and TripoSR kept loaded; 97.5 s for 4 planets when they were loaded in turn, all from the disk. Risk found since: in the game, the 9B and Klein kept together filled the card and spilled into ordinary memory (a picture took minutes), so the 37.6 s may have been measured spilling, and the game now loads the 9B and Klein in turn (Klein also leaving the card after each picture, about 2.8 s a picture, not 1.3 s). A jump asks all its words first, then paints, so that's one switch, but the pictures alone may go from 15 s to about 30 s: retimed when the jump's built in the game. Other risks: the game's own drawing on the card beside them (not in the timing), and ACE-Step and TRELLIS.2 (the theme and the whole models, in the system) pushing the kept models off the card; measured when the jump is built in the game.
+- Timed (24 Dec, `tools/jump_try.py`, results in `llm-tuning.md`): 37.6 s for the most the dice give (7 planets, 2 ships) with the 9B, Klein and TripoSR kept loaded; 97.5 s for 4 planets when they were loaded in turn, all from the disk. Risk found since: in the game, the 9B and Klein kept together filled the card and spilled into ordinary memory (a picture took minutes), so the 37.6 s may have been measured spilling, and the game now loads the 9B and Klein in turn (Klein also leaving the card after each picture, about 2.8 s a picture, not 1.3 s). A jump asks all its words first, then paints, so that's one switch, but the pictures alone may go from 15 s to about 30 s: retimed in the plan's step for the jump in 60 s (the jump's built, 25 Dec, untimed). Other risks: the game's own drawing on the card beside them (not in the timing), and ACE-Step and TRELLIS.2 (the theme and the whole models, in the system) pushing the kept models off the card; measured in the plan's step for the jump in 60 s.
 - The dice are GDScript, from `seeded_rng.gd`, in the game from the first build.
 
 ## The ship
@@ -52,7 +52,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 ## Music and sound
 
-- The hum: built (made by code, generic till a ship has its own). Still to do: each ship's own hum, the AI turning the sheet's Hum words into its numbers (pitch, overtones, detune, drift, breath, air, warmth); straining near a wormhole and stuttering when damaged.
+- The hum: built (made by code, generic till a ship has its own). Still to do: each ship's own hum, the AI turning the sheet's Hum words into its numbers (pitch, overtones, detune, drift, breath, air, warmth); straining as the ship nears a wormhole (it strains in the tunnel already, 25 Dec) and stuttering when damaged.
 
 - One theme per system from the star and a mood; the next system's theme settled before the jump, so it can leak through near the wormhole.
 - The ship's own theme inside each system's music: tried when the music comes in, if ACE-Step can be asked for it; dropped if not (wanted, not essential).

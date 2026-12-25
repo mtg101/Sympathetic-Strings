@@ -155,13 +155,14 @@ func test_the_system_map_sends_the_ship_and_it_arrives_and_is_saved() -> void:
 	assert_str(view.toast.text).contains("Arrived at")
 
 
-func test_flying_to_a_wormhole_finds_it_shut() -> void:
+func test_flying_to_a_wormhole_finds_it_open_to_jump() -> void:
 	Game.new_game({"name": "Moth"}, 5)
 	var view := _scene("res://scenes/system.tscn")
 	view.fly_to("w1")
 	for i in 200:
 		view._process(0.1)
-	assert_str(view.toast.text).contains("is shut")
+	assert_str(view.toast.text).contains("is open")
+	assert_bool(view.jump_button.visible).is_true()
 
 
 func test_the_galaxy_map_shows_home_and_its_blanks() -> void:

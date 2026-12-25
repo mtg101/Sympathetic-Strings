@@ -2,7 +2,8 @@ extends Node
 ## The system writer (Game's child: Game.system_writer): writes a system's words (system_words.gd), a
 ## layer at a time on the makers, then paints each rocky world's map from them (giants are drawn by shader,
 ## never painted), each saved with its journey as it comes (the maps kept beside it, in sys["maps"] by
-## planet id), so a quit loses at most the one being made and the rest is made next time the system's open. Kept on Game, not the system
+## planet id), so a quit loses at most the one being made and the rest is made next time the system's open;
+## last, the line or two the ship says on jumping out of it (jump.gd), so they're ready before the jump. Kept on Game, not the system
 ## view, so the words carry on through a map or a menu. One system at a time (golden rule 1): a new one
 ## stops the one before. The player flies meanwhile, its stand-in names showing (rule 2).
 
@@ -14,6 +15,7 @@ signal painted(system_id: String, planet_id: String)
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
+const Jump = preload("res://scripts/galaxy/jump.gd")
 ## A planet's map: twice as wide as it's high, as the globe unwrapped.
 const MAP_SIZE := Vector2i(768, 384)
 
@@ -42,7 +44,7 @@ static func unpainted(sys: Dictionary) -> Array:
 ## Starts writing the words a system still lacks, then painting its maps, in game (a journey's dictionary, the one that's saved).
 ## The same system already being written is left as it is.
 func write(game: Dictionary, sys: Dictionary) -> void:
-	if (SystemWords.written(sys) and unpainted(sys).is_empty()) or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
+	if (SystemWords.written(sys) and unpainted(sys).is_empty() and sys.has("jump_lines")) or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
 		return
 	stop()
 	_run += 1
@@ -81,6 +83,17 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		worded.emit(str(sys["id"]), layer)
 	if SystemWords.written(sys):
 		await _paint(run, game, sys)
+	if run == _run and SystemWords.written(sys) and not sys.has("jump_lines"):
+		var q := Jump.question(game.get("ship", {}), sys)
+		_asking = "words"
+		var reply: Dictionary = await Game.makers.ask("jump lines", q["messages"], q["schema"])
+		if run != _run:
+			return
+		_asking = ""
+		if reply["ok"]:
+			Jump.keep_lines(sys, reply["data"])
+			if str(Game.current.get("id", "")) == str(game.get("id", "")):
+				Game.save()
 	if run == _run:
 		game_id = ""
 		system_id = ""

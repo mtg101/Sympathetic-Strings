@@ -11,18 +11,21 @@ const NAMES := ["Aster", "Belloc", "Cinder", "Dunmere", "Elsin", "Farrow", "Gale
 ## The answer to a question by its title, or null if there's no reading for it here.
 static func answer(title: String, messages: Array) -> Variant:
 	var asked := str(messages[-1].get("content", "")) if not messages.is_empty() else ""
+	var said: Variant = null
 	match title:
 		"system star":
-			return {"name": _name(asked), "look": "A steady star, its light even and plain."}
+			said = {"name": _name(asked), "look": "A steady star, its light even and plain."}
 		"system sky":
-			return {"look": "The galaxy's band crosses a sky of quiet stars."}
+			said = {"look": "The galaxy's band crosses a sky of quiet stars."}
 		"system planets":
-			return {"planets": _places(asked, "p", "seen from orbit")}
+			said = {"planets": _places(asked, "p", "seen from orbit")}
 		"system maps":
-			return {"maps": _maps(asked)}
+			said = {"maps": _maps(asked)}
+		"jump lines":
+			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extras":
-			return {"extras": _places(asked, "x", "made long ago, its lights still on")}
-	return null
+			said = {"extras": _places(asked, "x", "made long ago, its lights still on")}
+	return said
 
 
 ## One item per "- <id>: a <what>" line of the question, its look said plainly from the line.

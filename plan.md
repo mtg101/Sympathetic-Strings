@@ -8,13 +8,15 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ## Do next, in order
 
-**The aim:** a game you can start, save and fly about in, never waiting. **Each wormhole jump makes the next system within 60 seconds** (measured at 37.6 s with the 9B, Klein and TripoSR kept loaded, but in the game they spilled off the card and TripoSR has left, so it's retimed as the jump's built).
+**The aim:** a game you can start, save and fly about in, never waiting. **Each wormhole jump makes the next system within 60 seconds** (timed at 37.6 s outside the game on 24 Dec, with TripoSR since gone; the first jumps in the game, 25 Dec, aren't timed into 60 s yet, by Russell's choice: try first, then the jump in 60 s).
 
 ### 1. Now: the actual game
 
-1. **The jump itself:** through the wormhole (open for now, till the music comes back), the making hidden behind the jump, timed on the real models taking turns on the card (the words about 5 s plus the 9B's load, the maps 5.5 s each plus Klein's 31 s: up to seven maps can't all fit, so some may come after arriving). The painter started for the jump, not on every launch (plan-details). *Done when* five jumps each land within 60 s with nothing blank: every place named and described, the star drawn, giants banded; a rocky world still grey while its map's painted after arriving doesn't count as blank.
+The jump first (the system in words, its star and planets painted, and the first jumps done, 25 Dec); then, in order: situations, the music coming back (which is what opens a wormhole for real), the log. Wormholes' looks come before the 60 s timing by Russell's choice (25 Dec).
 
-Then, in order: situations, the music coming back, the log.
+1. **More wormholes** (Russell, 25 Dec: one wormhole a system means only ever two systems): every system two or three, one leading back and at least one on, so the galaxy opens out; dead ends later, as code's choice (now a system rolling one wormhole is already a dead end). *Done when* jumps keep finding new systems.
+2. **Wormholes that look the part** (Russell, 25 Dec): in space a swirling throat with a bright rim and light bent round it, not a plain ring, by shader (no card time). *Done when* Russell says they look cool, or after one round on what he says.
+3. **The jump in 60 s:** timed on the real models (the words about 5 s plus the 9B's load, the maps 5.5 s each plus Klein's 31 s), the painter started for the jump. *Done when* five jumps land within 60 s with nothing blank (every place named and described, the star drawn, giants banded; rocky worlds painting after arriving don't count).
 
 ## Bugs to fix
 
