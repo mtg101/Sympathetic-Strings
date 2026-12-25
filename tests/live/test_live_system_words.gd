@@ -6,7 +6,8 @@ extends GdUnitTestSuite
 ## system's dice, its words, and the times), and flags any word for a thing code didn't roll (a moon, a
 ## nebula, life where there's none), for prompt tuning measured on the same seeds (llm-tuning.md). Then, the
 ## 9B unloaded, Klein paints every rocky world's map as the game asks (ComfyUI started with no window if it
-## isn't up), laid out on a sheet beside the report (a row a system, giants as their three band colours).
+## isn't up), laid out on a sheet beside the report (a row a system, giants as their three band colours), and
+## every other place's Here picture on a second sheet (pictures.png).
 
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
@@ -52,6 +53,7 @@ func test_five_seeded_systems_in_words(do_skip := OS.get_environment("STRINGS_LL
 	var folder := "res://reports/system_words/%s" % label
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	out.append(await _paint(systems, folder))
+	out.append(await _pictures(systems, folder))
 	var path := "res://reports/system_words/%s.md" % label
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("\n".join(out))
@@ -93,6 +95,41 @@ func _paint(systems: Array, folder: String) -> String:
 	var loaded := times.slice(1)
 	var mean := 0.0 if loaded.is_empty() else float(loaded.reduce(func(a: float, b: float) -> float: return a + b, 0.0)) / loaded.size()
 	return "## The maps\n\n%d painted (the sheet: `%s/sheet.png`, a row a system, giants as their band colours): the first %.1f s with Klein's load, then %.1f s each.\n" % [times.size(), folder.get_file(), float(times[0]) if not times.is_empty() else 0.0, mean]
+
+
+## Every Here picture (star, giants, extras, wormholes) painted as the game asks; a sheet (a row a system, in
+## SystemWords.pictured order, listed in the report); the times, as a line.
+func _pictures(systems: Array, folder: String) -> String:
+	var painter: Node = auto_free(ComfyPainter.new())
+	add_child(painter)
+	var cell := 256
+	var columns := 1
+	for sys in systems:
+		columns = maxi(columns, SystemWords.pictured(sys).size())
+	var sheet := Image.create(cell * columns, cell * systems.size(), false, Image.FORMAT_RGB8)
+	sheet.fill(Color(0.03, 0.03, 0.05))
+	var times := []
+	var rows := []
+	for row in systems.size():
+		var sys: Dictionary = systems[row]
+		var ids: Array = SystemWords.pictured(sys)
+		rows.append("- Row %d, %s: %s" % [row + 1, sys["name"], ", ".join(ids.map(func(id: String) -> String: return str(Galaxy.place(sys, id).get("name", id))))])
+		for col in ids.size():
+			var file := "%s/s%d_%s_picture.png" % [folder, row, ids[col]]
+			var ask := {"prompt": SystemWords.picture_prompt(sys, ids[col]), "seed": 1, "reference": "", "width": SystemWriter.PICTURE_SIZE.x, "height": SystemWriter.PICTURE_SIZE.y, "cut": false}
+			var made: Dictionary = await painter.paint(ask, file)
+			assert_bool(made["ok"]).override_failure_message("%s %s: %s" % [sys["name"], ids[col], made["error"]]).is_true()
+			if not made["ok"]:
+				continue
+			times.append(made["ms"] / 1000.0)
+			var image := Image.load_from_file(file)
+			image.resize(cell - 4, cell - 4)
+			sheet.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(col * cell, row * cell))
+	sheet.save_png(folder + "/pictures.png")
+	painter.unload()
+	var loaded := times.slice(1)
+	var mean := 0.0 if loaded.is_empty() else float(loaded.reduce(func(a: float, b: float) -> float: return a + b, 0.0)) / loaded.size()
+	return "## The Here pictures\n\n%d painted (the sheet: `%s/pictures.png`), the first %.1f s, then %.1f s each. Left to right:\n\n%s\n" % [times.size(), folder.get_file(), float(times[0]) if not times.is_empty() else 0.0, mean, "\n".join(rows)]
 
 
 ## One system: its dice as code rolled them, then its words.

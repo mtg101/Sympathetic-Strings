@@ -23,8 +23,9 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"maps": _maps(asked)}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
-		"system extras":
-			said = {"extras": _places(asked, "x", "made long ago, its lights still on")}
+		"system extra":
+			var one: Dictionary = _places(asked, "x", "made long ago, its lights still on")[0]
+			said = {"name": one["name"], "look": one["look"]}
 	return said
 
 

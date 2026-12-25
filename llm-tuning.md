@@ -204,6 +204,34 @@ The game's maps layer (`system_words.gd`: for each rocky world the 9B describes 
 - **After:** every map flat. Still there: seed 3's earth-like world keeps Earth's continents (its words, "continents meet teeming life", say no more than that); the giants' colours are mostly cream, white and grey, and seldom palest first. Some maps read strange but follow their words (an ocean world of blue storms on "deep orange fire").
 - **What it means:** the round stops here. An earth-like world's words need their own shapes of land (code could roll how much is sea and how the land lies, so the 9B describes those); the giants' colours could come from code's dice by kind, the 9B only choosing among them. Both if they look wrong in play.
 
+## 2026-12-25: Each extra asked on its own (one round)
+
+The same five seeds (3, 11, 23, 37, 41), the 9B on Ollama; before is `reports/system_words/round1-after.md`, after `extras-round0.md`. Code also rolls from sixteen kinds of extra now, so the kinds differ between the two (the same seeds give a ship, an obelisk and a station before; a wreck, a station and a solar sail after).
+
+| Round | Extras with a full look | Seen from space | Asking per extra |
+|---|---|---|---|
+| Before (all in one question) | 0 of 3 | 2 of 3 | about 1.2 s (the whole layer) |
+| After (one question each) | 3 of 3 | 3 of 3 | about 1.0 s |
+
+- **Before:** the extras came back as fragments, "Lemur: a station near Sumar V", and an obelisk "rising from Tithra's frozen crust", on the ground.
+- **Changed:** one question per extra, told everything written so far, asking for a name and two or three sentences on its shape, size, colours, lights and who made it, from a ship close by.
+- **After:** every extra a full look, from space ("a shattered husk of dull grey metal floats just outside the haze of Logan I, its hull torn open…"). One flag in the round, on a planet in a system with no extras ("Emon IV (no life) says 'living'"), not from this change.
+- **What it means:** the round stops here; the looks are good enough to paint from, which is the next job.
+
+## 2026-12-25: Here pictures, painted from the looks (one round)
+
+The same five seeds; Klein paints every place but a rocky world (29 pictures: 5 stars, 6 giants, 3 extras, 15 wormholes), its prompt code's frame for its kind round the look the 9B already wrote (no further question to the 9B). Sheets: `reports/system_words/pictures-round0/pictures.png` before, `pictures-round1/pictures.png` after. About 3.3 s a picture once Klein's loaded.
+
+| Round | Stars painted as suns | Pictures with a ship in front |
+|---|---|---|
+| Before | 3 of 5 (two five-pointed stars) | about 9 of 29 |
+| After | 5 of 5 | 0 of 29 |
+
+- **Before:** the frame said "a orange star … seen whole from a passing ship". Klein drew the word "star" as a five-pointed star, and drew the passing ship: a ship's bow at the foot of the picture.
+- **Changed:** a star is "a sun, a huge sphere of glowing plasma"; the frame says "seen whole in space, alone and centred, nothing in the foreground", and no signature.
+- **After:** every star a glowing sphere in its class's colour, giants banded (a ringed one with its ring), the wreck, the station and the solar sail each as their words say. A system's wormholes look alike (one prompt from code's facts; the game gives each its own seed).
+- **What it means:** the round stops here. Giants' pictures don't always show the bands their words picked (cream and grey mostly); fine unless it shows in play.
+
 <!-- Template for an entry:
 
 ## YYYY-MM-DD: What was changed

@@ -3,7 +3,7 @@ extends Node3D
 ## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
 ## it all (its surface churning, a glow round it); a rocky planet wears its painted map once it's made, grey
 ## till then, and a giant its bands (planet_look.gd); the belt is a ring of
-## rocks; a station, ship or obelisk is a small marker till it's painted; the wormholes are throats of light that
+## rocks; a station, wreck or other extra is a small marker till it's painted; the wormholes are throats of light that
 ## bend what's behind them (wormhole.gdshader), open for now till the music's built. Its names and looks are written while the player flies
 ## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
 ## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
@@ -36,6 +36,8 @@ const WORMHOLE := preload("res://shaders/wormhole.gdshader")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
+const TOAST_ABOVE := 64  # how far the toast's box sits off the foot of the screen (over the button row)
+const TOAST_WIDTH := 720.0  # the widest the toast's box gets before it wraps
 const READING := 15.0  # letters a second a toast stays up for, past its first few seconds
 
 var game := {}  # the open game this was built for (Game.current when it opened)
@@ -52,6 +54,8 @@ var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
 var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
 var toast: Label
+## The toast's box: above the buttons, growing upwards, never over them (Russell, 25 Dec: the words were all over the UI).
+var toast_box: PanelContainer
 var title: Label  # the system's name, on the status panel
 var labels := {}  # each place's name over it in space, by id
 var jump_button: Button  # shown while the ship's at a wormhole
@@ -191,7 +195,7 @@ func _process(delta: float) -> void:
 		_circle(delta)
 	if _toast_left > 0.0:
 		_toast_left -= delta
-		toast.modulate.a = clampf(_toast_left, 0.0, 1.0)
+		toast_box.modulate.a = clampf(_toast_left, 0.0, 1.0)
 
 
 ## The place the ship's at, or the star.
@@ -224,10 +228,11 @@ func _arrive() -> void:
 	Game.save()
 	RunLog.write("arrived", {"at": p["id"]})
 	if p["kind"] == "wormhole":
-		say("%s is open (till the music's built, every wormhole is). Jump through: J." % p["name"])
+		var to := Galaxy.leads_to(game["galaxy"], system, str(p["id"]))
+		say("%s is open (till the music's built, every wormhole is)%s. Jump through: J." % [p["name"], ", to %s" % to if to != "" else ", to somewhere not yet seen"])
 	else:
 		var seen := SystemWords.look(system, str(p["id"]))
-		say("Arrived at %s.%s" % [p["name"], "" if seen == "" else " " + seen])
+		say("Arrived at %s.%s" % [p["name"], "" if seen == "" else " " + first_sentence(seen)])
 	_say_where()
 
 
@@ -259,17 +264,25 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The camera's view changed (a button, C, or the player taking it back to Free): its button lit, and
 ## remembered for next time.
 func _on_view_changed(now: String) -> void:
-	if view_buttons.has(now):
-		view_buttons[now].set_pressed_no_signal(true)
+	for v in view_buttons:  # (each set: lit without its signal, the group doesn't unlight the others)
+		view_buttons[v].set_pressed_no_signal(v == now)
 	if str(Settings.value("view", "camera")) != now:
 		Settings.change("view", "camera", now)
 
 
-## A short message at the foot of the screen that fades.
+## A look's first sentence, and where the rest is if there's more (Here, P).
+static func first_sentence(words: String) -> String:
+	var end := words.find(". ")
+	return words if end < 0 else words.left(end + 1) + " (More: Here, P.)"
+
+
+## A short message at the foot of the screen, in its box, that fades.
 func say(words: String) -> void:
 	toast.text = words
 	_toast_left = TOAST_SECONDS + maxf(words.length() - 40, 0) / READING
-	toast.modulate.a = 1.0
+	var wide := toast.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, toast.get_theme_font_size("font_size")).x
+	toast.custom_minimum_size.x = minf(wide + 2.0, TOAST_WIDTH)  # (a short one in a small box; a long one wrapped)
+	toast_box.modulate.a = 1.0
 
 
 func _show_map(which: Control, on: bool) -> void:
@@ -280,12 +293,12 @@ func _show_map(which: Control, on: bool) -> void:
 	for part in hud:
 		part.visible = not _covered()
 	if place_panel.visible:
-		place_panel.show_place(system, str(game["where"]["at"]) if trip == null else trip.destination)
+		place_panel.show_place(system, str(game["where"]["at"]) if trip == null else trip.destination, game["galaxy"])
 	if ship_panel.visible:
 		ship_panel.show_ship(game.get("ship", {}))
 	if system_map.visible:
 		system_map.destination = trip.destination if trip != null else ""
-		system_map.show_system(system)
+		system_map.show_system(system, game["galaxy"])
 	if galaxy_map.visible:
 		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
 
@@ -301,7 +314,7 @@ func jump() -> void:
 	var from := str(system["id"])
 	var to := Jump.through(game["galaxy"], system, str(hole["id"]))
 	var next: Dictionary = game["galaxy"]["systems"][to]
-	Game.tunnel.start(Jump.lines(system))
+	Game.tunnel.start(Jump.lines(system), Jump.tunnel_look(game["galaxy"], system, next))
 	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
 	game["jumps"] = int(game.get("jumps", 0)) + 1
 	Game.save()
@@ -357,7 +370,7 @@ func _on_worded(system_id: String, layer: String) -> void:
 	title.text = str(system["name"])
 	for p in Galaxy.places(system):
 		if labels.has(p["id"]):
-			labels[p["id"]].text = str(p["name"])
+			labels[p["id"]].text = Galaxy.shown_name(game["galaxy"], system, p)
 	_say_where()
 	if place_panel.visible:
 		_show_map(place_panel, true)  # (filled again with what's just come)
@@ -409,7 +422,8 @@ func _build_space() -> void:
 		wormhole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wormhole.position = Galaxy.position(hole)
 		add_child(wormhole)
-		_add_label(str(hole["id"]), str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) * 1.9 + 1.0, 0))  # (over its glow)
+		var over := wormhole.position + Vector3(0, float(hole["radius"]) * 1.9 + 1.0, 0)  # (over its glow)
+		_add_label(str(hole["id"]), Galaxy.shown_name(game["galaxy"], system, hole), over)
 
 
 func _add_star(star: Dictionary, at: Vector3, called: String) -> void:
@@ -500,7 +514,7 @@ func _on_painted(system_id: String, planet_id: String) -> void:
 			_show_map(place_panel, true)
 
 
-## A station, ship or obelisk, till it's painted: a small glowing marker, turned on its point.
+## An extra (a station, wreck, beacon...), till it's painted: a small glowing marker, turned on its point.
 func _add_extra(extra: Dictionary) -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * float(extra["radius"]) * 1.2
@@ -598,15 +612,25 @@ func _build_ui() -> void:
 	views.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
 	camera.view_changed.connect(_on_view_changed)
 
-	toast = Style.label("", 20, Style.WORDS)
+	var foot := MarginContainer.new()  # (the whole screen, its foot kept clear of the buttons; clicks go through)
+	foot.name = "ToastArea"
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	foot.add_theme_constant_override("margin_bottom", TOAST_ABOVE)
+	layer.add_child(foot)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.alignment = BoxContainer.ALIGNMENT_END
+	foot.add_child(column)
+	toast_box = Style.panel(12)
+	toast_box.name = "Toast"
+	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # (as wide as its words, centred; as tall as they wrap)
+	toast_box.modulate.a = 0.0
+	column.add_child(toast_box)
+	toast = Style.label("", 19, Style.WORDS)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	toast.offset_left = -500
-	toast.offset_right = 500
-	toast.offset_top = -110
-	toast.offset_bottom = -70
-	toast.modulate.a = 0.0
-	layer.add_child(toast)
+	toast_box.add_child(toast)
 
 	system_map = SystemMap.new()
 	system_map.ship_at = func() -> Vector3: return ship.position

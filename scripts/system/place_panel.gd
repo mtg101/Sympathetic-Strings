@@ -1,6 +1,7 @@
 extends Control
 ## The page of the place the ship's at (P, or the Here button), like the Ship panel: its name, what it is (its
-## kind, as code rolled it), how it looks in the system's words, and a planet's painted map. Over the system
+## kind, as code rolled it), how it looks in the system's words, and its picture: a rocky world's painted map,
+## anything else's painted picture (system_writer.gd), the words alone till it comes. Over the system
 ## like the maps, the status panel and buttons hidden under it; Back, P or Esc closes it.
 
 signal closed  ## Back pressed
@@ -12,12 +13,14 @@ const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const WIDTH := 640.0
 ## The painted map's size on the page (the globe unwrapped: twice as wide as it's high).
 const MAP := Vector2(640, 320)
+## Room for a picture (square, centred).
+const PICTURE := Vector2(640, 400)
 
 var back: Button
 var title: Label
 var kind: Label
 var words: Label
-## A planet's painted map (hidden when it has none).
+## Its painted map or picture (hidden when it has none yet).
 var map: TextureRect
 
 
@@ -70,24 +73,29 @@ func _ready() -> void:
 
 
 ## Fills the page from a place in the system (an id from galaxy.gd's places).
-func show_place(sys: Dictionary, id: String) -> void:
+func show_place(sys: Dictionary, id: String, galaxy := {}) -> void:
 	var p := Galaxy.place(sys, id)
 	if p.is_empty():
 		p = Galaxy.place(sys, "star")
 	title.text = str(p["name"])
-	kind.text = what(sys, p)
+	kind.text = what(sys, p, Galaxy.leads_to(galaxy, sys, str(p["id"])))
 	var said := SystemWords.look(sys, str(p["id"]))
 	if p["kind"] == "star" and SystemWords.look(sys, "sky") != "":
 		said += "\n\nAll round: " + SystemWords.look(sys, "sky")
 	words.text = said if said != "" else "Its words are still being written."
 	var file := str(sys.get("maps", {}).get(str(p["id"]), ""))
+	var is_map := file != ""
+	if not is_map:
+		file = str(sys.get("pictures", {}).get(str(p["id"]), ""))
 	var image := Image.load_from_file(file) if file != "" and FileAccess.file_exists(file) else null
 	map.texture = ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
 	map.visible = map.texture != null
+	map.custom_minimum_size = MAP if is_map else PICTURE
+	Style.tip(map, "Its whole surface, painted as a map: the globe unwrapped." if is_map else "Painted from its words.", "Its map" if is_map else "Its picture")
 
 
 ## What a place is, in a line, from code's facts ("A small desert world, with simple life").
-static func what(sys: Dictionary, p: Dictionary) -> String:
+static func what(sys: Dictionary, p: Dictionary, leads_to := "") -> String:
 	match str(p["kind"]):
 		"star":
 			var line := "A class %s star" % sys["star"]["class"]
@@ -95,10 +103,12 @@ static func what(sys: Dictionary, p: Dictionary) -> String:
 				line += ", with a class %s companion" % sys["companion"]["class"]
 			return line + ". " + str(Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), "")).get_slice(": ", 1)
 		"wormhole":
-			return "A wormhole, shut till this system's music is whole."
+			var goes := "to %s" % leads_to if leads_to != "" else "to somewhere not yet seen"
+			return "A wormhole %s, open: Jump (J) to go through it." % goes
 		"extra":
 			var extra: Dictionary = sys["extras"].filter(func(e: Dictionary) -> bool: return e["id"] == p["id"])[0]
-			return "A %s, near %s." % [extra["type"], Galaxy.place(sys, str(extra["near"])).get("name", "a planet")]
+			var sort := str(extra["type"])
+			return "%s %s, near %s." % ["An" if "aeiou".contains(sort[0]) else "A", sort, Galaxy.place(sys, str(extra["near"])).get("name", "a planet")]
 	var body: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return b["id"] == p["id"])[0]
 	var how_big := ""
 	if not SystemWords.giant(body):

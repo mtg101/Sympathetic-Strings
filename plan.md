@@ -10,11 +10,7 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 **The aim:** a game you can start, save and fly about in, never waiting on a blank. Whether a jump takes too long is Russell's to judge in play (25 Dec: no timed tests).
 
-### 1. Now: a picture for every place
-
-1. **A picture for everything with a Here page** (Russell, 25 Dec; Here is the P page, fine for now): the star, the gas giants (their page has none now), stations, ships, obelisks and wormholes, each painted from its words; rocky worlds have their maps already. *Done when* every place in a system shows a picture on its Here page that looks like its words. One round on the prompts.
-
-### 2. Later: the game itself
+### 1. Now: the game itself
 
 What you do in a system (Russell, 25 Dec), a quick version of all of it played end to end before any part's tuned:
 
@@ -32,11 +28,12 @@ What you do in a system (Russell, 25 Dec), a quick version of all of it played e
 
 ## Later
 
+- **Extras the 9B invents** (Russell, 25 Dec, "later in concept maybe"): things beyond code's list; still from code's dice (say two rolled words the 9B builds a thing from), never the AI picking from nothing.
 - **More and fewer wormholes** (Russell, 25 Dec): some systems with one (a dead end, only the way back), some with four or five (a crossroads), as code's roll; every system has two or three now.
-- **The other places in a system:** moons, comets, the belt and dwarf planets added, and stations, ships and obelisks in 3D from their pictures, each looking like its words.
+- **The other places in a system:** moons, comets, the belt and dwarf planets added, and the extras in 3D from their pictures, each looking like its words.
 - **A Random ship in the yard** (Russell, 25 Dec): one more choice beside the ready-written ships to start from; the 9B writes a new ship on the spot, from code's dice.
 - **The ship's hum:** the kind of hum it has, set from your words, heard as you choose.
-- **The ship's wormhole jump:** the kind of jump it makes (how it opens, looks and sounds), set from your words, seen as you choose.
+- **The ship's wormhole jump:** the kind of jump it makes (how it opens and sounds, and its own touch on the tunnel), set from your words, seen as you choose; the tunnel itself stays each wormhole's own (code's roll, 25 Dec).
 - **The ship's voice:** how it talks to you, when the voice comes in.
 
 ## Questions for Russell

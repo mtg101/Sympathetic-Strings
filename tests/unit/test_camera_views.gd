@@ -81,6 +81,10 @@ func test_the_system_screen_has_a_button_for_each_view_and_remembers_the_pick() 
 	assert_str(view.camera.view).is_equal("wide")
 	assert_bool(view.view_buttons["wide"].button_pressed).is_true()
 	assert_str(str(Settings.value("view", "camera"))).is_equal("wide")
+	for i in OrbitCamera.VIEWS.size():  # (C goes round: only the view it's on lit, never one it passed)
+		view.camera.next_view()
+		var lit: Array = view.view_buttons.keys().filter(func(v: String) -> bool: return view.view_buttons[v].button_pressed)
+		assert_array(lit).is_equal([view.camera.view])
 
 
 func test_shoulder_looks_the_way_the_ship_points() -> void:

@@ -65,8 +65,15 @@ func _ready() -> void:
 	visible = false
 
 
-## Into the tunnel: it fades in, the hum strains, and the ship's lines begin.
-func start(lines: Array) -> void:
+## Into the tunnel: it fades in, the hum strains, and the ship's lines begin. look: this wormhole's own
+## (jump.gd's tunnel_look); {} the plain one.
+func start(lines: Array, look := {}) -> void:
+	_look.set_shader_parameter("colour", look.get("colour", Style.COOL))
+	_look.set_shader_parameter("throat_colour", look.get("throat", Style.COOL.lerp(Color.WHITE, 0.4)))
+	_look.set_shader_parameter("speed", float(look.get("speed", 1.6)))
+	_look.set_shader_parameter("twist_rate", float(look.get("twist", 0.25)))
+	_look.set_shader_parameter("fineness", float(look.get("fineness", 3.0)))
+	_look.set_shader_parameter("rings", float(look.get("rings", 0.0)))
 	active = true
 	visible = true
 	_fade_to = 1.0

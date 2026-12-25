@@ -7,6 +7,7 @@ extends RefCounted
 ## the music's built.
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 
 ## How far a new system sits from the one its wormhole leads out of, on the galaxy map (where its blank was).
 const DISTANCE := 120.0
@@ -36,6 +37,28 @@ static func through(galaxy: Dictionary, from: Dictionary, hole_id: String) -> St
 	galaxy["systems"][str(sys["id"])] = sys
 	galaxy["known"].append(str(sys["id"]))
 	return str(sys["id"])
+
+
+## How a wormhole's tunnel looks, rolled by code from the two systems it joins (Russell, 25 Dec: every tunnel
+## was the same), so it's the same tunnel both ways: its light any colour round the wheel, its throat a colour
+## near it, each touched by the star at that end; how fast it rushes, which way and how hard it twists, how fine its streaks, and rings.
+static func tunnel_look(galaxy: Dictionary, from: Dictionary, to: Dictionary) -> Dictionary:
+	var ends := [str(from["id"]), str(to["id"])]
+	ends.sort()
+	var rng := SeededRng.make(int(galaxy.get("seed", 0)), "tunnel:%s-%s" % ends)
+	var hue := rng.randf()  # (anywhere round the wheel: the stars' own colours are all pale, so alone they all looked blue-white)
+	var light := Color.from_hsv(hue, rng.randf_range(0.55, 0.9), 1.0)
+	var deep := Color.from_hsv(fposmod(hue + rng.randf_range(-0.35, 0.35), 1.0), rng.randf_range(0.4, 0.8), 1.0)
+	var left := Galaxy.colour(str(from["star"]["colour"]))
+	var ahead := Galaxy.colour(str(to["star"]["colour"]))
+	return {
+		"colour": light.lerp(left, 0.15),
+		"throat": deep.lerp(ahead, 0.15),
+		"speed": rng.randf_range(1.1, 2.6),
+		"twist": rng.randf_range(0.1, 0.6) * (1.0 if rng.randf() < 0.5 else -1.0),
+		"fineness": rng.randf_range(2.0, 6.0),
+		"rings": rng.randf_range(0.0, 1.0) if rng.randf() < 0.5 else 0.0,
+	}
 
 
 ## The wormhole a jump comes out of: the one in the new system leading back to where it came from.

@@ -8,6 +8,7 @@ const Jump = preload("res://scripts/galaxy/jump.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
+const PlacePanel = preload("res://scripts/system/place_panel.gd")
 const SYSTEM_SCENE := preload("res://scenes/system.tscn")
 
 const FOLDER := "user://test_jump_saves/"
@@ -90,3 +91,51 @@ func test_a_jump_goes_through_the_tunnel_to_the_next_system_written_behind_it() 
 	assert_str(str(next["name"])).is_not_equal("Unknown")
 	Game.tunnel.finish()
 	assert_float(Game.hum.strain).is_equal(0.0)
+
+
+func test_a_wormhole_says_where_it_goes_once_thats_known() -> void:
+	var galaxy := Galaxy.make(4)
+	var home: Dictionary = galaxy["systems"]["s0"]
+	var hole: Dictionary = home["wormholes"][0]
+	assert_str(Galaxy.shown_name(galaxy, home, hole)).is_equal(str(hole["name"]))  # (not taken: nothing known)
+	assert_str(PlacePanel.what(home, hole)).contains("not yet seen")
+	Jump.through(galaxy, home, str(hole["id"]))
+	var next: Dictionary = galaxy["systems"]["s1"]
+	next["name"] = "Velora"
+	assert_str(Galaxy.shown_name(galaxy, home, hole)).is_equal("%s · to Velora" % hole["name"])
+	assert_str(PlacePanel.what(home, hole, Galaxy.leads_to(galaxy, home, str(hole["id"])))).contains("to Velora")
+	var back := Jump.way_back(next, "s0")
+	assert_str(Galaxy.leads_to(galaxy, next, back)).is_equal(str(home["name"]))  # (the way back knows where it goes too)
+	assert_str(Galaxy.leads_to(galaxy, home, "p1")).is_empty()
+
+
+func test_the_labels_in_space_and_on_the_map_say_where_a_wormhole_goes() -> void:
+	var game := Game.new_game({"name": "Moth"}, 4)
+	var hole: Dictionary = game["galaxy"]["systems"]["s0"]["wormholes"][0]
+	Jump.through(game["galaxy"], game["galaxy"]["systems"]["s0"], str(hole["id"]))
+	game["galaxy"]["systems"]["s1"]["name"] = "Velora"
+	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
+	add_child(view)
+	assert_str(view.labels[str(hole["id"])].text).ends_with("· to Velora")
+	view._show_map(view.system_map, true)
+	assert_str(Galaxy.shown_name(view.system_map.galaxy, view.system, hole)).ends_with("· to Velora")
+
+
+func test_each_wormhole_has_its_own_tunnel_the_same_both_ways() -> void:
+	var galaxy := Galaxy.make(4)
+	var home: Dictionary = galaxy["systems"]["s0"]
+	var looks := []
+	for hole in home["wormholes"]:
+		var next: Dictionary = galaxy["systems"][Jump.through(galaxy, home, str(hole["id"]))]
+		var look := Jump.tunnel_look(galaxy, home, next)
+		assert_str(str(Jump.tunnel_look(galaxy, next, home)["speed"])).is_equal(str(look["speed"]))  # (the same tunnel coming back)
+		looks.append(look)
+	assert_int(looks.size()).is_greater(1)
+	assert_float(absf((looks[0]["colour"] as Color).h - (looks[1]["colour"] as Color).h)).is_greater(0.02)  # (their colours differ, not only their speed)
+	assert_str(str(looks[0]["speed"])).is_not_equal(str(looks[1]["speed"]))
+	var hues := []
+	for game_seed in 20:  # (across many tunnels, colours all round the wheel, not all blue)
+		var g := Galaxy.make(game_seed)
+		var s0: Dictionary = g["systems"]["s0"]
+		hues.append(int((Jump.tunnel_look(g, s0, g["systems"][Jump.through(g, s0, "w1")])["colour"] as Color).h * 6.0))
+	assert_int(hues.filter(func(h: int) -> bool: return h == hues[0]).size()).is_less(15)

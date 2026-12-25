@@ -2,7 +2,7 @@ extends RefCounted
 ## The galaxy, made as it's discovered (concept: "The galaxy is made as it's discovered"). Code rolls
 ## the dice (golden rule 3): each system's star, how many planets (a fixed budget: golden rule 1),
 ## their sizes, orbits, kinds and any life, which earn a name of their own, an asteroid belt, a station,
-## ship or obelisk or two, the wormholes out, the system's mood, and how the sky looks. The AI's layers
+## wreck, beacon or other extra or two, the wormholes out, the system's mood, and how the sky looks. The AI's layers
 ## put names and looks on these (system_words.gd), music later; until then a system has stand-in names
 ## ("Home II"), its planets plain grey spheres, and only the home system exists.
 ##
@@ -68,7 +68,11 @@ const LIFE := {
 const SPECIAL_NAME_CHANCE := 0.35  # a planet with a name of its own, not "<star> III"
 ## The extras near the planets: how many (a budget: golden rule 1, weighted) and their kinds.
 const EXTRAS := [[0, 3], [1, 4], [2, 3]]
-const EXTRA_KINDS := [["station", 4], ["ship", 3], ["obelisk", 2]]
+## What an extra is, rolled by code (Russell, 25 Dec 2026: three kinds was too few to tell systems apart). Each a thing
+## seen near a planet; the 9B names and describes it, Klein paints it.
+const EXTRA_KINDS := [["station", 4], ["ship", 3], ["wreck", 3], ["obelisk", 2], ["beacon", 2], ["shipyard", 2],
+	["mining rig", 2], ["relay satellite", 2], ["mirror array", 1], ["research outpost", 2], ["ship graveyard", 1],
+	["alien artefact", 1], ["seed vault", 1], ["solar sail", 1], ["lighthouse", 1], ["monastery", 1]]
 ## The sound each name begins with, rolled by code (small models give the same few names: two stars called
 ## Cinder on five seeds, 25 Dec 2026, llm-tuning.md): the star's, each named planet's, each extra's.
 const SOUNDS := ["Ka", "Ve", "Tor", "Mi", "Sha", "Or", "Le", "Bri", "Du", "Ys", "Qua", "Ne", "Zo", "Ar", "Il", "Fen", "Go", "Ru", "Thal",
@@ -232,6 +236,21 @@ static func places(sys: Dictionary) -> Array:
 	for body in sys["planets"] + sys.get("extras", []) + sys["wormholes"]:
 		out.append({"id": str(body["id"]), "name": str(body["name"]), "kind": str(body["kind"]), "position": position(body), "radius": float(body["radius"])})
 	return out
+
+
+## The name of the system a wormhole leads to, once it's known (taken, or the way back); "" till then, or for
+## anything that isn't a wormhole.
+static func leads_to(galaxy: Dictionary, sys: Dictionary, id: String) -> String:
+	for hole in sys["wormholes"]:
+		if str(hole["id"]) == id and str(hole.get("to", "")) != "":
+			return str(galaxy.get("systems", {}).get(str(hole["to"]), {}).get("name", ""))
+	return ""
+
+
+## A place's name as shown: a wormhole's with where it goes once that's known ("Wormhole 1 · to Velora").
+static func shown_name(galaxy: Dictionary, sys: Dictionary, p: Dictionary) -> String:
+	var to := leads_to(galaxy, sys, str(p["id"]))
+	return str(p["name"]) if to == "" else "%s · to %s" % [p["name"], to]
 
 
 ## One place by its id, or {} if the system has none.

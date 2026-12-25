@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends GdUnitTestSuite
 ## A system in words (system_words.gd, system_writer.gd): the dice added for it (galaxy.gd's fill), the
 ## questions told the facts and the layers before, the answers read back with code keeping the facts
@@ -94,7 +95,7 @@ func test_extras_keep_to_their_budget_and_sit_by_a_real_planet() -> void:
 			var near := Galaxy.place(sys, str(extra["near"]))
 			assert_str(str(near.get("kind", ""))).is_equal("planet")
 			assert_float((Galaxy.position(extra) - near["position"]).length()).is_less(40.0)
-			assert_bool(["station", "ship", "obelisk"].has(extra["type"])).is_true()
+			assert_bool(Galaxy.EXTRA_KINDS.map(func(k: Array) -> String: return k[0]).has(extra["type"])).is_true()
 			assert_dict(Galaxy.place(sys, str(extra["id"]))).is_not_empty()  # (somewhere to fly to)
 	assert_int(seen).is_greater(20)
 
@@ -239,7 +240,7 @@ func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 		await get_tree().process_frame
 	Game.system_writer.worded.disconnect(listen)
 	assert_bool(Game.system_writer.busy()).is_false()
-	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() - (1 if sys["extras"].is_empty() else 0))
+	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() + sys["extras"].size())  # (the four, then each extra on its own)
 	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["galaxy"]["systems"]["s0"]
 	assert_bool(SystemWords.written(saved)).is_true()
 	assert_str(str(saved["name"])).is_equal(str(sys["name"]))
@@ -248,6 +249,8 @@ func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 		var why := "%s (%s): %s" % [body["id"], body["type"], kept]
 		assert_bool(FileAccess.file_exists(kept)).override_failure_message(why).is_equal(not SystemWords.giant(body))
 	assert_array(SystemWriter.unpainted(saved)).is_empty()
+	for id in SystemWords.pictured(saved):  # (every place but a rocky world has its Here picture, kept)
+		assert_bool(FileAccess.file_exists(str(saved.get("pictures", {}).get(id, "")))).override_failure_message(id).is_true()
 
 
 func test_the_system_view_shows_the_names_as_they_come() -> void:
@@ -267,7 +270,18 @@ func test_the_system_view_shows_the_names_as_they_come() -> void:
 	view.fly_to("p2")
 	for i in 400:
 		view._process(0.1)
-	assert_str(view.toast.text).contains(SystemWords.look(sys, "p2"))
+	assert_str(view.toast.text).contains(view.first_sentence(SystemWords.look(sys, "p2")).get_slice(" (More", 0))  # (its first sentence; the rest on Here)
+	await get_tree().process_frame
+	assert_float(view.toast_box.get_global_rect().end.y).is_less_equal(view.get_viewport().get_visible_rect().size.y - 60.0)  # (clear of the buttons)
+	view.say("Arrived at Ysel.")
+	await get_tree().process_frame
+	assert_float(view.toast_box.size.y).is_less(70.0)  # (a short one: one line, a small box)
+	assert_float(view.toast_box.size.x).is_less(400.0)
+	view.say("A slender white spire rises from the frozen waste, its glass lens glowing with a steady amber pulse that cuts the twilight. ".repeat(2))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(view.toast_box.size.x).is_less_equal(view.TOAST_WIDTH + 30.0)  # (a long one wrapped, a few lines)
+	assert_float(view.toast_box.size.y).is_less(200.0)
 	var star: MeshInstance3D = view.find_child("Star", false, false)
 	assert_object((star.material_override as ShaderMaterial).shader).is_equal(view.STAR)
 	assert_object(view.find_child("StarGlow", false, false)).is_not_null()
@@ -277,7 +291,7 @@ func test_the_system_view_shows_the_names_as_they_come() -> void:
 		assert_bool(dressed.get_shader_parameter("has_map")).is_true()  # (its painting put on as it came)
 
 
-func test_the_place_view_says_what_a_place_is_and_shows_its_map() -> void:
+func test_the_place_view_says_what_a_place_is_and_shows_its_map_or_picture() -> void:
 	Game.new_game({"name": "Moth"}, 11)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
@@ -294,7 +308,58 @@ func test_the_place_view_says_what_a_place_is_and_shows_its_map() -> void:
 	assert_bool(view.place_panel.map.visible).is_true()
 	view.place_panel.show_place(sys, "star")
 	assert_str(view.place_panel.kind.text).contains("class %s star" % sys["star"]["class"])
-	assert_bool(view.place_panel.map.visible).is_false()
+	assert_bool(view.place_panel.map.visible).is_true()  # (its painted picture, square)
+	assert_vector(view.place_panel.map.custom_minimum_size).is_equal(view.place_panel.PICTURE)
 	view._show_map(view.place_panel, true)
 	assert_bool(view.place_panel.visible).is_true()
 	assert_bool(view.hud[0].visible).is_false()
+
+
+func test_each_extra_is_asked_on_its_own() -> void:
+	var sys := {}
+	for game_seed in 40:
+		sys = _system(game_seed)
+		if sys["extras"].size() == 2:
+			break
+	assert_int(sys["extras"].size()).is_equal(2)
+	var layers := SystemWords.left(sys)
+	assert_array(layers.slice(-2)).is_equal(["extra:x1", "extra:x2"])
+	var asked := str(SystemWords.question(sys, "extra:x2")["messages"][-1]["content"])
+	assert_str(asked).contains("- x2:")
+	assert_str(asked).not_contains("- x1:")
+	_written(sys)
+	for extra in sys["extras"]:
+		assert_str(SystemWords.look(sys, str(extra["id"]))).is_not_empty()
+		assert_str(str(extra["name"])).is_not_equal("%s %s" % [str(extra["type"]).capitalize(), str(extra["id"]).trim_prefix("x")])
+
+
+func test_an_older_save_with_its_extras_worded_is_not_asked_again() -> void:
+	var sys := _written(_system(3))
+	sys["words"]["done"] = ["star", "sky", "planets", "maps", "extras"]
+	assert_array(SystemWords.left(sys)).is_empty()
+
+
+func test_each_picture_is_framed_by_codes_kind_round_its_words() -> void:
+	var sys := _system(3)
+	assert_str(SystemWords.picture_prompt(sys, "star")).is_empty()  # (no words yet, no picture)
+	assert_str(SystemWords.picture_prompt(sys, "w1")).contains("wormhole")  # (a wormhole's from code's facts alone)
+	_written(sys)
+	var star := SystemWords.picture_prompt(sys, "star")
+	assert_str(star).contains(str(SystemWords.STAR_COLOURS[str(sys["star"]["class"])]))
+	assert_str(star).contains(SystemWords.look(sys, "star"))
+	for id in SystemWords.pictured(sys):
+		assert_str(SystemWords.picture_prompt(sys, id)).contains("No text")
+	for body in sys["planets"]:
+		if SystemWords.giant(body):
+			assert_str(SystemWords.picture_prompt(sys, str(body["id"]))).contains("with bands of " + str(sys["words"]["bands:" + str(body["id"])][0]))
+		else:
+			assert_array(SystemWords.pictured(sys)).not_contains([str(body["id"])])  # (a rocky world shows its map)
+	for extra in sys["extras"]:
+		assert_str(SystemWords.picture_prompt(sys, str(extra["id"]))).contains(str(extra["type"]))
+
+
+func test_the_place_the_ships_at_is_painted_first() -> void:
+	var sys := _written(_system(3))
+	var last: String = SystemWords.pictured(sys)[-1]
+	assert_str(str(SystemWriter.unpictured(sys, last)[0])).is_equal(last)
+	assert_str(str(SystemWriter.unpictured(sys)[0])).is_equal("star")

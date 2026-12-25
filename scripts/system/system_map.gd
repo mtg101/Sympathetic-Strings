@@ -14,6 +14,8 @@ const PICK_PIXELS := 22.0
 const MARGIN := 0.43  # of the shorter side: the furthest wormhole's distance from the centre
 
 var system := {}
+## The galaxy the system's in (for where its wormholes go).
+var galaxy := {}
 ## Where the ship is now (a Callable giving a Vector3), and where it's going ("" if nowhere).
 var ship_at: Callable
 var destination := ""
@@ -49,8 +51,9 @@ func _ready() -> void:
 
 
 ## The system to show.
-func show_system(sys: Dictionary) -> void:
+func show_system(sys: Dictionary, in_galaxy := {}) -> void:
 	system = sys
+	galaxy = in_galaxy
 	_places = Galaxy.places(sys)
 	view.reset()
 	_heading.text = "System map: %s" % str(sys.get("name", ""))
@@ -128,7 +131,8 @@ func _draw() -> void:
 				draw_circle(at, _dot(p), Color(grey, grey, grey * 1.05))
 		if bright:
 			draw_arc(at, _dot(p) + 6.0, 0, TAU, 32, Style.ACCENT, 1.5, true)
-		draw_string(font, at + Vector2(_dot(p) + 8.0, 5.0), str(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Style.ACCENT if bright else Style.MUTED)
+		var shown := Galaxy.shown_name(galaxy, system, p)  # (a wormhole's with where it goes, once known)
+		draw_string(font, at + Vector2(_dot(p) + 8.0, 5.0), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Style.ACCENT if bright else Style.MUTED)
 	if ship_at.is_valid():
 		var s := to_screen(ship_at.call())
 		draw_colored_polygon(PackedVector2Array([s + Vector2(0, -9), s + Vector2(7, 7), s + Vector2(-7, 7)]), Style.ACCENT)

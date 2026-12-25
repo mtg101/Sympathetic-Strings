@@ -16,6 +16,16 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: Wormholes that say where they go, tunnels of their own, words in a box
+
+From Russell's play. A wormhole whose far end is known (one taken, or the way back) now says where it goes, on its label in space ("Wormhole 1 · to Velora"), on the system map and on its Here page; an untaken one is "to somewhere not yet seen". Every tunnel had looked the same: now each wormhole's is rolled by code from the two systems it joins, so it's the same both ways: its colour (any round the wheel, the throat a colour near it), how fast it rushes, which way it twists, how fine its streaks, and sometimes rings of light rushing past. And arriving somewhere spilled a whole paragraph across the buttons: messages now sit in a box above the button row, growing upwards, and arriving says only the place's first sentence, the rest on its Here page (P). And the View (C) bar lit every view C passed through instead of only the one it was on; fixed.
+
+## 2026-12-25: Pictures for every Here page
+
+More kinds of extra first: Russell pointed out that station, ship and obelisk were the only three, too few to tell systems apart. Code now rolls from sixteen by weight (a station, wreck, beacon, shipyard, mining rig, relay satellite, mirror array, research outpost, ship graveyard, alien artefact, seed vault, solar sail, lighthouse, monastery and the rest). Saved systems keep the extras they had. An extra the 9B invents itself, beyond any list, is in the plan's Later, still from code's dice. The Here page stopped calling wormholes shut: they've been open since the jump. Then each extra's look asked on its own, not all in one question: on the five seeds the looks went from fragments ("a station near Sumar V") to two sentences each, seen from space, in about a second each (llm-tuning.md). Then the pictures: every place but a rocky world (which shows its map) gets one, painted after the maps, the place the ship's at first, about 3 s each. Each prompt is code's frame for its kind (a star's colour, a giant's band colours, an extra's kind) round the look the 9B already wrote, so no new question was needed; a wormhole's comes from code's facts alone. One round: Klein first drew "star" as a five-pointed star and "seen from a passing ship" as a ship's bow in the foreground; calling it a sun and asking for nothing in front fixed both on all 29 pictures.
+
+![The Here pictures on five seeds, a row a system: the star, giants, extras, wormholes](media/2026-12-25-here-pictures.webp)
+
 ## 2026-12-25: More wormholes, and wormholes that look the part
 
 Every system now has two or three wormholes, one back and at least one on (an older system with one gets a second, opposite it, when its journey's read), so the galaxy opens out. In space a wormhole is a throat of light spiralling down to a dark middle, the star beyond glimpsed there once it's been taken, a flickering rim, and the stars and planets behind it bent round it. Russell: "ok they look the part".
