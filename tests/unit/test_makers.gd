@@ -133,6 +133,37 @@ func test_models_are_glb_files_read_back_with_their_meshes() -> void:
 	assert_object(Shaper.load_model(FOLDER + "nothing.glb")).is_null()
 
 
+func test_jobs_waiting_are_taken_model_by_model_and_no_model_has_more_than_its_run() -> void:
+	var order: Array[String] = []
+	makers.started.connect(func(card: String, what: String) -> void: order.append("%s %s" % [card, what]))
+	var ask := {"prompt": "x", "seed": 1, "reference": ""}
+	makers.paint("p1", ask, FOLDER + "p1.png")  # (has the card)
+	makers.ask("w1", [{"role": "user", "content": "hello"}], SCHEMA)  # (asked before the pictures behind it)
+	makers.paint("p2", ask, FOLDER + "p2.png")
+	makers.paint("p3", ask, FOLDER + "p3.png")
+	await _idle()
+	assert_array(order).is_equal(["painter p1", "painter p2", "painter p3", "words w1"])  # (one change of model, not three)
+	order.clear()
+	makers.paint("q0", ask, FOLDER + "q0.png")
+	makers.ask("w2", [{"role": "user", "content": "hello"}], SCHEMA)
+	var asked := 1
+	while asked < Makers.RUN + 3:  # (pictures kept coming, each asked as the one before starts: never more waiting than the limit)
+		if makers.waiting() < 2:
+			makers.paint("q%d" % asked, ask, FOLDER + "q.png")
+			asked += 1
+		await get_tree().process_frame
+	await _idle()
+	assert_int(order.find("words w2")).is_less_equal(Makers.RUN)  # (the words model's job isn't kept waiting for ever: rule 1)
+	assert_int(order.size()).is_equal(Makers.RUN + 4)
+
+
+func _idle() -> void:
+	for i in 600:
+		await get_tree().process_frame
+		if not makers.busy() and makers.waiting() == 0:
+			return
+
+
 func test_stopping_drops_the_jobs_waiting() -> void:
 	FakeTime.scale = 1.0  # (the first job takes long enough to stop)
 	var results: Array = []
@@ -145,6 +176,16 @@ func test_stopping_drops_the_jobs_waiting() -> void:
 	await await_millis(100)
 	assert_array(results).is_equal([false, false])
 	assert_bool(makers.busy()).is_false()
+	FakeTime.scale = 0.0
+	makers.paint("waits", {"prompt": "x"}, FOLDER + "y.png")
+	makers.ask("dropped", [], SCHEMA)
+	makers.stop()
+	var later: Array = []
+	var next := func() -> void: later.append((await makers.ask("straight after a stop", [], SCHEMA))["ok"])
+	next.call()
+	for i in 120:
+		await get_tree().process_frame
+	assert_array(later).is_equal([true])  # (never behind the dropped ones)
 	assert_bool(FileAccess.file_exists(FOLDER + "x.png")).is_false()
 
 

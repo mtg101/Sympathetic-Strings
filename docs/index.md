@@ -24,6 +24,12 @@ The new dice are rolled after the old ones, so a wormhole already taken keeps it
 
 Russell's look (25 Dec): they draw, "and it's cool". Done.
 
+## 2026-12-25: The models and system memory
+
+Russell had felt the game crawl, most in the tunnel and on arriving, and put it down to a model spilling off the 12 GB card into ordinary memory. A watcher (`tools/card_watch.py`) sampled the card once a second through a play and lined it up with the run log's jobs. Nothing spilled. But at one hand-over two models were on the card together, 10.8 of 12.3 GB: the game told the last model to leave and didn't wait. Now it waits, and a second watched play had one model at a time throughout; "it works smoothly".
+
+What the watching really showed is where the minutes go: loading. A job straight after a change of model waits 19 to 26 s; the same job with its model already there, 2 to 7 s; and there were a dozen changes in a few minutes. So the jobs waiting are now taken model by model (three pictures and a question cost one change, not three; no model more than six in a row while another's job waits), and the chatter makes its spare bursts only while the storyteller's on the card anyway. That part isn't measured: Russell called the speed good enough and moved on.
+
 ## 2026-12-25: The ship and crew talking
 
 The ship has a chat channel now, always showing under the system's name box: the ship's own AI, in the personality on its sheet, and three heads of department, talking about what's just happened and about dinner, debts and who snores. Code decides who they are (three of nine departments, each with a manner and a thing they go on about), who speaks, in what order and about what; the 9B writes the words. It only ever talks when the graphics card has nothing else to do, never queues, keeps two bursts of everyday talk ready for when the card's busy (the jump), and stops at twelve bursts a system. The tunnel's lines are on the channel too.

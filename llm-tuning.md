@@ -381,3 +381,15 @@ The same five seeds; Klein paints every place but a rocky world (29 pictures: 5 
 
 What was asked before and after, on what, with the scores either side, and what it means for what's next.
 -->
+
+## 2026-12-25: The card through a play (the models and system memory, before the fix)
+
+`tools/card_watch.py`, one play of 8 minutes: the yard (five pictures, a shape, five hums, the crew), a launch, two jumps. 50 jobs. Record: `reports/card_watch/play-2.md`.
+
+- **Nothing spilled in this play:** the most in ordinary memory was 1.3 GB, of which the desktop's own share is about 0.8 GB and the 9B's 0.7 GB whenever it's loaded.
+- **Two models were on the card at once at a hand-over:** at the second jump the music model (3.7 GB) was still there as the painter loaded (5.1 GB): 10.8 of 12.3 GB, the play's peak. The hand-over told the last model to go and didn't wait.
+- **The waits were loading, not spilling:** a job straight after a change of model took 19 to 26 s for the 9B, 22 s (median) for the music model, 21 s for the painter after the 9B; the same jobs with the model already there took 2.5 s, 7 s and 5 s. The first hum, after the shaper, took 62 s; a theme after the 9B 47 s. Twelve changes of model in 8 minutes.
+
+Changed after it (`makers.gd`, each maker's `unload`): the hand-over waits for each model's unload to answer before the next loads, and logs how long (`ai_unloaded`).
+
+After it, a second play (`reports/card_watch/play-3.md`: 5.5 minutes, a saved journey, four jumps, 40 jobs): no sample with two models on the card (the first play had the music model and the painter together), the peak 10.4 GB and that the music model alone (7.9 GB while it makes a theme, with its offload switch), ordinary memory 1.3 GB at most. A model leaving takes 0.3 s (the 9B, the painter) to 6 or 7 s (the music model, which answers only once it's gone). Russell: "it works smoothly". Thirteen changes of model in the 5.5 minutes; jumps took 66, 6, 6 and 33 s.

@@ -116,8 +116,8 @@ func _process(delta: float) -> void:
 		_name_crew(game)
 	elif _fact != "" and _showing.is_empty() and Chatter.room(sys):
 		_talk(game, _fact)
-	elif kept.size() < READY:
-		_talk(game, "")
+	elif kept.size() < READY and (Game.makers.card in ["words", ""] or (kept.is_empty() and _quiet >= EVERY)):
+		_talk(game, "")  # (made ahead while the words model's on the card anyway; fetched back for it only once it's run dry)
 	elif _quiet >= EVERY and _showing.is_empty() and Chatter.room(sys):
 		_show(kept.pop_front())
 

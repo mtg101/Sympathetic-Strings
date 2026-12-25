@@ -84,7 +84,8 @@ def _jobs(since: float, until: float) -> list[dict]:
                 rows.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-        if not rows or "fake" in str(rows[0].get("words", "")) or not (since - 60 <= _when(rows[-1]["t"]) and _when(rows[0]["t"]) <= until + 60):
+        real = any(r.get("event") == "makers" and "fake" not in str(r.get("words", "fake")) for r in rows)  # (not a test's run)
+        if not real or not (since - 60 <= _when(rows[-1]["t"]) and _when(rows[0]["t"]) <= until + 60):
             continue
         before = ""
         for row in rows:

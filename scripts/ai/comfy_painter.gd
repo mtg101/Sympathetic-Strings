@@ -116,9 +116,9 @@ func stop() -> void:
 	_ask(HTTPClient.METHOD_POST, COMFY + "/interrupt", "{}", 5.0)
 
 
-## Lets the card go (ComfyUI moves its models off it, keeping them in ordinary memory), not waited for.
+## Lets the card go (ComfyUI moves its models off it, keeping them in ordinary memory); the makers wait for its answer.
 func unload() -> void:
-	_ask(HTTPClient.METHOD_POST, COMFY + "/free", JSON.stringify({"unload_models": true, "free_memory": false}), 5.0)  # (free_memory would drop its copy in ordinary memory too: read off the disk again)
+	await _ask(HTTPClient.METHOD_POST, COMFY + "/free", JSON.stringify({"unload_models": true, "free_memory": false}), 5.0)  # (free_memory would drop its copy in ordinary memory too: read off the disk again)
 
 
 func _exit_tree() -> void:

@@ -8,11 +8,11 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ## Do next, in order
 
-The whole loop is built and played (devlog, 25 Dec). Russell's way of working from here: make things first, tune later. The next things to make, in his order (25 Dec: each ship's hum, the livelier tunnel and the ship and crew talking done; the models kept off system memory next); each stops at a quick version he plays once before the next starts. Whether a wait is too long is his to judge in play (no timed tests).
+The whole loop is built and played (devlog, 25 Dec). Russell's way of working from here: make things first, tune later. The next things to make, in his order (25 Dec: each ship's hum, the livelier tunnel and the ship and crew talking done; the models kept off system memory done too, and speed left there: "it's smooth now", back to it only if Russell sees it stutter again; the ship's facing and engines now); each stops at a quick version he plays once before the next starts. Whether a wait is too long is his to judge in play (no timed tests).
 
-### 1. Now: the models kept off system memory
+### 1. Now: the ship's facing and its engines, chosen in the yard
 
-When the 12 GB card fills, a model spills into system memory and crawls (Russell, 25 Dec; seen twice: a theme that never finished before the music server's offload switch, and a hum that took 206 s against 7 with the 9B still on the card). Where Russell's noticed it (25 Dec): most in the wormhole tunnel, and when newly in a system; the yard's generally fine but still to check. So everywhere's checked, and the chatter's a new thing to watch: it brings the 9B onto the card whenever it's free. Measure first: what's on the card, and what's spilled, as each maker takes its turn through a real play: the yard (the hums add the music model there, beside the painter and the shaper), the tunnel, arriving, and a system being made. Then make each hand-over leave room before the next model loads. *Done when* a play from the yard through a jump shows no maker's job run with the card full. It stops at one round of measuring and fixing.
+The fix for the ring ship flying edge first with its engines out to one side (Russell, 25 Dec): the player chooses which way their ship faces and where its engines sit, in the yard once its shape's made; the game's guess from the picture is where that starts. Kept with the ship; used for flying, the engine glow and the camera (details in plan-details). No model asked. *Done when* Russell has set Halo Wanderer right and flown it, and a ship the guess got right needed no touching.
 
 ### 2. Each ship's own take on the tunnel
 
@@ -34,7 +34,7 @@ Nothing waiting (25 Dec): the hum's loop and the ship's channel are played and k
 
 ## Bugs to fix
 
-- **A ring ship faces the wrong way in flight** (Russell, 25 Dec, seen on Halo Wanderer): it flies edge first, rolling like a wheel, its hub's engines out to one side. Not now: fixed when the ships are next worked on (details in plan-details).
+- **A ring ship faces the wrong way in flight, and the engines sit in the wrong place** (Russell, 25 Dec, seen on Halo Wanderer): fixed by the step "The ship's facing and its engines, chosen in the yard".
 
 ## Later
 

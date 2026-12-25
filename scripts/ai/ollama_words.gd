@@ -62,10 +62,10 @@ func stop() -> void:
 		http.request_completed.emit(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
 
 
-## Lets the card go (keep_alive 0 unloads it), not waited for.
+## Lets the card go (keep_alive 0 unloads it); the makers wait for its answer.
 func unload() -> void:
 	_warm = false
-	_post("/api/generate", {"model": model, "keep_alive": 0}, 10.0)
+	await _post("/api/generate", {"model": model, "keep_alive": 0}, 10.0)
 
 
 ## A POST to Ollama: {"ok", "data" (the parsed reply), "error"}.

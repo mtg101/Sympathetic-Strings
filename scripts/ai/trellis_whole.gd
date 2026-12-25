@@ -103,9 +103,9 @@ func stop() -> void:
 	_ask(HTTPClient.METHOD_POST, COMFY + "/interrupt", "{}", 5.0)
 
 
-## TRELLIS.2's models moved off the card (kept in ordinary memory, as the painter's are), not waited for.
+## TRELLIS.2's models moved off the card (kept in ordinary memory, as the painter's are); the makers wait for its answer.
 func unload() -> void:
-	_ask(HTTPClient.METHOD_POST, COMFY + "/free", JSON.stringify({"unload_models": true, "free_memory": false}), 5.0)
+	await _ask(HTTPClient.METHOD_POST, COMFY + "/free", JSON.stringify({"unload_models": true, "free_memory": false}), 5.0)
 
 
 func _comfy_up(was: int) -> bool:

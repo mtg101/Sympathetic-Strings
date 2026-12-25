@@ -81,10 +81,10 @@ func stop() -> void:
 		_ask(HTTPClient.METHOD_POST, SERVER + "/stop", "{}", 5.0)
 
 
-## The music model moves off the card for another model's turn; not waited for.
+## The music model moves off the card for another model's turn; answers once it's gone (the makers wait for it).
 func unload() -> void:
 	if _pid > 0 or broken == "":
-		_ask(HTTPClient.METHOD_POST, SERVER + "/rest", "{}", 30.0)
+		await _ask(HTTPClient.METHOD_POST, SERVER + "/rest", "{}", 30.0)  # (waited for: it answers once the model's off the card)
 
 
 func _exit_tree() -> void:

@@ -31,6 +31,10 @@ const FakeComposer = preload("res://scripts/ai/fake_composer.gd")
 ## five pictures and one shape at once; past this an ask is refused at once (FULL).
 const MAX_WAITING := 6
 const FULL := "too many jobs waiting"
+## The most jobs one model does in a row while another model's job waits (a change of model costs 7 to 26 s of
+## loading, measured 25 Dec: so the jobs waiting are taken model by model, not in the order asked; past this
+## the longest-waiting job of another model has its turn, so nothing waits for ever: rule 1).
+const RUN := 6
 ## The models kept on the card together; any other one has it to itself. Not the words model beside the
 ## painter: in the game (24 Dec), the 9B (6.3 GB with its context) and Klein didn't fit beside Godot and
 ## the desktop, and spilled into ordinary memory, a picture taking minutes. (TripoSR's rough shaper shared
@@ -48,6 +52,11 @@ var card := ""
 var _busy := false
 ## How many jobs are waiting their turn now.
 var _waiting := 0
+## The jobs waiting their turn, longest first: each {which, nth}.
+var _queue: Array[Dictionary] = []
+## How many jobs in a row the model on the card has done.
+var _run := 0
+var _tickets := 0
 ## Bumped by stop(): a job waiting its turn from before is dropped.
 var _stops := 0
 ## The job that has the card now ("" none) and when it took it (ticks, ms): what the badge shows.
@@ -171,6 +180,7 @@ func compose(what: String, ask_for: Dictionary) -> Dictionary:
 ## Stops the job on the card and drops every one waiting (leaving the yard, say).
 func stop() -> void:
 	_stops += 1
+	_queue.clear()  # (the jobs waiting are dropped now: one asked next never waits behind them)
 	for maker: Node in _all():
 		maker.call("stop")
 	RunLog.write("ai_stop", {"card": card})
@@ -184,8 +194,12 @@ func _turn(which: String, what: String) -> String:
 		RunLog.write("ai_full", {"card": which, "what": what, "waiting": _waiting})
 		return FULL
 	_waiting += 1
-	while _busy and _stops == was:
+	_tickets += 1
+	var ticket := {"which": which, "nth": _tickets}  # (its own number: two jobs for one model are never taken for each other)
+	_queue.append(ticket)
+	while (_busy or not is_same(_next(), ticket)) and _stops == was:
 		await card_freed
+	_queue.erase(ticket)
 	_waiting -= 1
 	if _stops != was:
 		return Words.STOPPED
@@ -193,14 +207,33 @@ func _turn(which: String, what: String) -> String:
 	if card != which:
 		var before := card
 		if not (which in KEPT and before in KEPT):  # (the kept ones share; anything else has the card alone)
+			var leaving := Time.get_ticks_msec()
 			for maker: Node in _all():
-				maker.call("unload")
+				@warning_ignore("redundant_await")
+				await maker.call("unload")  # (each waited for: the next model never loads on top of the last, 25 Dec)
+			RunLog.write("ai_unloaded", {"before": before, "for": which, "ms": Time.get_ticks_msec() - leaving})
+			if _stops != was:
+				_busy = false
+				card = ""  # (stopped while the last was leaving: whatever's asked next clears the card again)
+				card_freed.emit()
+				return Words.STOPPED
 		card = which
+		_run = 0
 		RunLog.write("ai_card", {"from": before, "to": which})
+	_run += 1
 	_what = what
 	_since = Time.get_ticks_msec()
 	started.emit(which, what)
 	return ""
+
+
+## Whose turn it is of the jobs waiting: the longest-waiting one for the model already on the card (no change
+## of model), till that model's done RUN in a row; then, and when none's for it, the longest-waiting of all.
+func _next() -> Dictionary:
+	var others := _queue.filter(func(t: Dictionary) -> bool: return str(t["which"]) != card)
+	if others.size() == _queue.size() or (_run >= RUN and not others.is_empty()):
+		return others[0] if not others.is_empty() else {}
+	return _queue.filter(func(t: Dictionary) -> bool: return str(t["which"]) == card)[0]
 
 
 func _all() -> Array:

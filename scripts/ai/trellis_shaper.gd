@@ -68,9 +68,9 @@ func stop() -> void:
 	whole_maker.call("stop")
 
 
-## TRELLIS.2's models move off the card for another model's turn; not waited for.
+## TRELLIS.2's models move off the card for another model's turn; the makers wait for its answer.
 func unload() -> void:
-	whole_maker.call("unload")
+	await whole_maker.call("unload")
 
 
 func _exit_tree() -> void:
