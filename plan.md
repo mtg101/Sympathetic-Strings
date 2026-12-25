@@ -12,11 +12,14 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the game itself
 
-Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order (the places, the music and the way on are built, 25 Dec, and wait to be played: "For Russell to try"):
+Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order (the places, the music, the way on and resonances are built, 25 Dec, and wait to be played: "For Russell to try"):
 
-1. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
-2. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
-3. **The log:** the captain's log of what happened, read in the game.
+1. **The log** (Russell, 25 Dec: before the round on the asking): the captain's log of what happened, read in the game. Its quick version, in order:
+   1. **The facts of a stay,** kept by code at each jump: what was tried where, how it went, what it cost, the resonance picked, the way on found (rule 3).
+   2. **The entry worded** by the storyteller in the ship's voice, with its opinion, behind the next system's words so nothing waits on it (rule 2); code's plain entry till then, and for good with no storyteller. One entry a jump, a few sentences at most (rule 1).
+   3. **The Log page** in the system view (L): the entries, newest first, each with a picture of its system and its theme to play.
+   4. **Tests on the stand-in AI, one live look** at five entries, and the docs.
+2. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; the resonances' offers, only what play turns up (they've had their one round: `llm-tuning.md`); the log's entries; anything Russell's play turned up); then it stops.
 
 Each step stops at its quick version, played once by Russell (one round on the asking at most), before the next starts.
 
@@ -47,6 +50,11 @@ What's built and not yet played (25 Dec); each comes out of this list once tried
   - **A dead end:** some systems you jump into have only the way back (about one in three): is that clear, or does it feel broken?
   - **Put right:** with the third part back, does a new wormhole appear in space and on both maps, the ship saying so? Does the moment land, or want more?
   - **Through it:** fly there, Here (P) says how it was found, and jump.
+- **A resonance, picked:**
+  - **The pick:** put a system right and close the telling: do three offers open, each a gift and a cost you can tell apart? Do they read as of this system, and as things your ship could have?
+  - **Later:** Esc puts it off; the A resonance button (R) brings it back. Leave it behind takes none.
+  - **Kept:** it's on the Ship page (S), and in the next system's Deal with it screen under what you can use. Try something that leans on it: does the judge notice?
+  - **Bad words kept:** an offer that reads badly, contradicts your ship or repeats your keynote, word for word, for the round on the asking.
 - **The extras in space:** fly to a station, wreck, beacon or other extra (System map, M). Does each look like what it's called, is it the right size beside the ship and its planet, and does its name sit clear above it? Not yet seen by anyone: the alien artefact and the research outpost as changed after the check sheet.
 - **The extras on the system map:** can you tell the marks apart and pick them, even close in by the star? Only one of the sixteen has been seen, small, in GitHub's picture.
 - **A random ship, on the stand-in AI** (`godot --path . -- --fake`): in the yard, Start from, A random ship. It should fill every field with a plain ship from the dice; ask first if you've typed anything; keep what you type while it's being written.
@@ -64,6 +72,7 @@ What's built and not yet played (25 Dec); each comes out of this list once tried
 - **How a journey ends** (Russell, 25 Dec: decide once one system plays well): turning for home, autopilot back through known systems, the log published.
 - **The next system's theme heard near each wormhole,** to choose by ear (2 to 3 more themes made a system); the ship's own theme in each system's music; the log as a web page and read aloud; a ship that refuses or obeys grudgingly; refits. All after the first whole loop plays (Russell, 25 Dec).
 - **The ship and crew talking** (Russell, 25 Dec): the chatter heard in the wormhole made a regular thing in a system: remarks on what they see as they fly, on how a situation's going and how you handled it, in the ship's own voice; written ahead or between tries so it never makes you wait (rule 2), a budget a system (rule 1), never contradicting the ship's own words (rule 4).
+- **Resonances that grow or sour** (concept, 24 Dec): retold as the journey goes on, only ever as a line added beside the words they were earned with.
 - **A found wormhole better than an ordinary one** (Russell, 25 Dec), somehow: to be decided.
 - **Crossroads** (Russell, 25 Dec): some systems with four or five wormholes, as code's roll.
 - **The other places in a system:** moons, comets, the belt and dwarf planets added, and the extras in 3D from their pictures, each looking like its words.

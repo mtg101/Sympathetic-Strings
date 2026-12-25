@@ -192,4 +192,7 @@ func test_putting_the_system_right_opens_a_new_wormhole_in_space_and_says_so() -
 	view._said_under = "A new wormhole."
 	view.toast.text = ""
 	view.situation_panel.closed.emit()
+	assert_bool(view.resonance_panel.visible).is_true()  # (its resonance picked first)
+	view.resonance_panel.later.pressed.emit()
+	assert_bool(view.resonance_panel.visible).is_false()
 	assert_str(view.toast.text).is_equal("A new wormhole.")

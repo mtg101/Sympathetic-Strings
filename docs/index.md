@@ -16,6 +16,12 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: Resonances, earned
+
+A system put right now leaves something ringing in your ship. Code rolls three pairs of things from the system (its star, what broke its music, what was at fault at a place, a planet or a wreck by name, a sound from its theme) and the 9B makes one resonance of each pair, a gift and its cost, told your ship's own words so it can't contradict them. They're worded as you arrive, with the system's other words, so when the last part comes back there's nothing to wait for: close the telling and the three are there to pick from. Put it off and a button keeps it; leave all three behind if none suits. The one you pick goes on the Ship page, and from the next place on the judge weighs what you try against it, as it does your keynote. Six at most: a seventh means letting one go.
+
+Asked the first way, the 9B wrote "but" at the start of nearly every cost (14 of 15: "...sensing cracks before they break, but but only when a cymbal strikes..."), and one cost froze the captain's heart to stone for ever. One round on the asking, showing it how the two halves are printed: none of either. For the whaler: "It tastes the flow of unblocked rivers in the ship's cooling water lines, but it leaks cold, stagnant brine from every vent when the mood stales." Not played yet, so not known: whether a cost ever bites in a situation, or is only colour.
+
 ## 2026-12-25: A way on, found
 
 Wormholes are never locked, but now they're not all there from the start. A system you jump into has its way back and none to two ways on, so about one in three is a dead end; the home system always has one or two (Russell: "home system needs at least one exit"). Put a system right and the whole tune rings one more wormhole open: code places it in the widest gap between the others, from the system's own dice, and keeps it in the save. It appears in space and on both maps at once, the ship says so, and its Here page says how it was found. A sour part still counts: you're never stuck. Journeys already saved keep the wormholes they had, and any system in them already put right gets its new one the next time it's read. Not played yet.

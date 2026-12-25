@@ -39,6 +39,12 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = RandomShip.plain(asked)
 		"system theme":  # (plain: code's own stand-in instruments)
 			said = {"low": "a plain low drone", "high": "plain ticking", "melody": "a plain whistle", "melody_kind": "woodwinds"}
+		"resonances":  # (plain: one for each numbered pair of the question)
+			var offers := []
+			for line in asked.split("\n"):
+				if line.length() > 3 and line[0].is_valid_int() and line.substr(1, 2) == ". ":
+					offers.append({"what": "A plain echo of %s" % line.substr(3).get_slice(";", 0), "cost": "it hums at the wrong moments"})
+			said = {"offers": offers}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":

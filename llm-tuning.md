@@ -110,6 +110,22 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **Spilling into ordinary memory** (Russell, painting in the yard): with the 9B loaded (5.3 GB on the card) and ComfyUI keeping Klein and its encoder loaded beside it, the card was full (11.6 of 12.3 GB, ComfyUI 0.3 GB free) and 1.3 GB had spilled into ordinary memory (Windows' shared GPU memory), which slows everything on the card. Starting ComfyUI with `--disable-smart-memory` (Klein leaving the card after each picture) wasn't enough: restarted, the 9B's server still held 6.3 GB (0.9 GB of it spilled), ComfyUI 3.4 GB, and the first picture was still painting minutes after it started. The two don't fit together beside Godot and the desktop, so the 9B now lets the card go whenever the painter takes it (`makers.gd`'s `KEPT`: the painter and the rough shaper only); the background question took 7.4 s with the 9B loading. Measured in the game when Russell next plays.
 
+## 2026-12-25: Resonances' three offers (one round)
+
+`tests/live/test_live_resonance.gd` (`run_tests.py --llm test_live_resonance`): five systems rolled by code (seeds 1 to 5, each as jumped into) and worded by the 9B in every layer, then each one's three offers asked exactly as the game asks (`resonance.gd`: one ask, code's three pairs of ingredients, the concept's whaler as the ship). 1.3 to 2.2 s an ask. The two runs' asks aren't word for word the same: each run has the 9B word the systems afresh (seed 3's bass "lower strings" one run, "deep strings" the next), and code's "a ice world" became "an ice world" between them. Records in `reports/resonance_live/live-1.md` (before) and `live-2.md` (after).
+
+**The asking, before:** the cost "written to follow the word \"but\" (begin with a small letter, not with \"but\")". **After:** "The game prints the two as \"<what>, but <cost>\", so write only the words after \"but\": begin with \"it\" or \"they\" (as in \"it only works in the dark\"...). A small, lasting nuisance in the ship's day-to-day working, never a death, a curse, or anything done to the captain."
+
+| Measured on the fifteen offers | Before (`live-1`) | After (`live-2`) |
+|---|---|---|
+| The cost brings its own "but" or "yet" (read as "..., but but..."): counted by hand in `live-1.md`, whose own flags, narrower then, say 10 | 14 | 0 |
+| A grand, permanent cost ("freezes the captain's own heart into stone forever") | 1 | 0 |
+| An offer left empty (code's plain one stood in) | 0 | 0 |
+| A gift or cost over its limit before code cut it | 1 | 0 |
+| The keynote's words repeated; "the ship" in a gift | 0; 0 | 0; 1 |
+
+**What it means:** told a clause "follows the word but", the 9B writes the word; shown how the two are printed, and given two costs to copy the shape of, it doesn't. Every offer used both its ingredients and none repeated the whaler's keynote, though nearly all lean on its brass pipes and its sad songs (its own words: rule 4 kept, perhaps too eagerly). One round, and it stops. Left for the plan's round on the asking, if they read badly in play: gifts that say what the ship does without saying what use it is ("it hums V's silence against the rock"); costs still heavier than a nuisance ("it eats all hope from crew dreams"); a gift beginning with a small letter or "They" for one thing.
+
 ## 2026-12-25: Themes in the game: the composer timed, and what plays each part (one round)
 
 `tests/live/test_live_theme.gd` (`run_tests.py --llm test_live_theme`): five systems rolled by code (seeds 1 to 5: eerie, stately, lonely, restless, tense), each one's star and theme layers worded by the 9B and its theme made by ACE-Step 1.5's base model, through the game's own makers, so the card changes hands for real. Records and the sounds in `reports/theme_live/live-1/` (before) and `live-2/` (after).

@@ -24,6 +24,9 @@ const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 const SystemMap = preload("res://scripts/system/system_map.gd")
 const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const ShipPanel = preload("res://scripts/system/ship_panel.gd")
+const ResonancePanel = preload("res://scripts/system/resonance_panel.gd")
+const Resonance = preload("res://scripts/galaxy/resonance.gd")
+const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const PlacePanel = preload("res://scripts/system/place_panel.gd")
 const SituationPanel = preload("res://scripts/system/situation_panel.gd")
 const Trouble = preload("res://scripts/galaxy/trouble.gd")
@@ -53,6 +56,8 @@ var menu: GameMenu
 var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var ship_panel: ShipPanel
+var resonance_panel: ResonancePanel
+var resonance_button: Button  # shown while the system owes the ship a resonance
 var place_panel: PlacePanel
 var situation_panel: SituationPanel
 var deal_button: Button  # shown while the ship's at a place the trouble sent it to
@@ -288,9 +293,32 @@ func _on_part_changed(_part: Dictionary) -> void:
 
 ## What was said while the Deal with it screen covered it (the system put right, its new wormhole), said again.
 func _say_what_was_missed() -> void:
-	if _said_under != "":
+	if Resonance.owed(system) and _said_under != "":
+		_show_map(resonance_panel, true)  # (just put right: its resonance picked first, then what was missed)
+	elif _said_under != "":
 		say(_said_under)
 		_said_under = ""
+
+
+## The resonance page, opened (R, or its button) while the system owes one.
+func choose_resonance() -> void:
+	if resonance_panel.visible:
+		_resonance_done("")
+	elif trip == null and not jumping and Resonance.owed(system):
+		_show_map(resonance_panel, true)
+
+
+## The resonance page closed: picked, left behind, or put off (said ""); saved, and said with what was missed under it.
+func _resonance_done(said: String) -> void:
+	if said != "":
+		Game.save()
+		RunLog.write("resonance", {"system": system["id"], "picked": system.get("resonance", -1), "said": said})
+	_show_map(null, false)
+	var both := [said, _said_under].filter(func(line: String) -> bool: return line != "")
+	_said_under = ""
+	if not both.is_empty():
+		say("\n".join(both))
+	_say_where()
 
 
 ## The place the ship's at, or the star.
@@ -348,10 +376,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_map(place_panel, not place_panel.visible)
 	elif event.is_action_pressed("situation"):
 		deal()
+	elif event.is_action_pressed("resonance"):
+		choose_resonance()
 	elif event.is_action_pressed("camera_view"):
 		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
-		if _covered():
+		if resonance_panel.visible:
+			_resonance_done("")  # (put off: still owed)
+		elif _covered():
 			_show_map(null, false)
 		else:
 			menu.open()
@@ -385,11 +417,15 @@ func say(words: String) -> void:
 
 
 func _show_map(which: Control, on: bool) -> void:
+	var was_dealing := situation_panel.visible
 	system_map.visible = which == system_map and on
 	galaxy_map.visible = which == galaxy_map and on
 	ship_panel.visible = which == ship_panel and on
 	place_panel.visible = which == place_panel and on
 	situation_panel.visible = which == situation_panel and on
+	resonance_panel.visible = which == resonance_panel and on
+	if resonance_panel.visible:
+		resonance_panel.show_offers(game, system)
 	for part in hud:
 		part.visible = not _covered()
 	if place_panel.visible:
@@ -403,6 +439,8 @@ func _show_map(which: Control, on: bool) -> void:
 		system_map.show_system(system, game["galaxy"])
 	if galaxy_map.visible:
 		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
+	if was_dealing and not _covered():
+		_say_what_was_missed()  # (however it was closed: Back, Esc or T)
 
 
 ## Through the wormhole the ship's at (never locked: concept, "The jump, first build"): the next system made
@@ -430,7 +468,7 @@ func jump() -> void:
 
 ## Whether a map or a page is open over the system.
 func _covered() -> bool:
-	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible or situation_panel.visible
+	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible or situation_panel.visible or resonance_panel.visible
 
 
 func _on_place_picked(id: String) -> void:
@@ -459,6 +497,8 @@ func _say_where() -> void:
 	if jump_button != null:
 		jump_button.visible = trip == null and not jumping and str(_here().get("kind", "")) == "wormhole"
 	_show_strings()
+	if resonance_button != null:
+		resonance_button.visible = trip == null and not jumping and Resonance.owed(system)
 	if deal_button != null:
 		var part := Trouble.part_at(system, str(game["where"]["at"]))
 		deal_button.visible = trip == null and not jumping and not part.is_empty()
@@ -715,6 +755,13 @@ func _build_ui() -> void:
 	deal_button.pressed.connect(deal)
 	deal_button.visible = false
 	buttons.add_child(deal_button)
+	resonance_button = Style.button("A resonance  (R)", 17)
+	resonance_button.name = "Resonance"
+	resonance_button.focus_mode = Control.FOCUS_NONE
+	resonance_button.pressed.connect(choose_resonance)
+	resonance_button.visible = false
+	Style.tip(resonance_button, "This system's put right: pick what it leaves ringing in your ship, one of three.", "A resonance")
+	buttons.add_child(resonance_button)
 	for b in [["Here  (P)", func() -> void: _show_map(place_panel, not place_panel.visible)],
 			["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
 			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
@@ -781,13 +828,18 @@ func _build_ui() -> void:
 	ship_panel = ShipPanel.new()
 	layer.add_child(ship_panel)
 	ship_panel.closed.connect(_show_map.bind(null, false))
+	resonance_panel = ResonancePanel.new()
+	layer.add_child(resonance_panel)
+	resonance_panel.closed.connect(_resonance_done.bind(""))
+	resonance_panel.picked.connect(func(r: Dictionary) -> void:
+		_resonance_done("Now ringing in your ship: %s." % ShipSheet.double_edged(str(r["what"]), str(r["cost"]))))
+	resonance_panel.left_behind.connect(func() -> void: _resonance_done("You leave %s's resonance behind." % system["name"]))
 	place_panel = PlacePanel.new()
 	layer.add_child(place_panel)
 	place_panel.closed.connect(_show_map.bind(null, false))
 	situation_panel = SituationPanel.new()
 	layer.add_child(situation_panel)
 	situation_panel.closed.connect(_show_map.bind(null, false))
-	situation_panel.closed.connect(_say_what_was_missed)
 	situation_panel.part_changed.connect(_on_part_changed)
 
 	menu = GameMenu.new()

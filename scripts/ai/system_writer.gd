@@ -21,6 +21,7 @@ const RunLog = preload("res://scripts/util/run_log.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
 const SystemTheme = preload("res://scripts/galaxy/theme.gd")
+const Resonance = preload("res://scripts/galaxy/resonance.gd")
 ## A planet's map: twice as wide as it's high, as the globe unwrapped.
 const MAP_SIZE := Vector2i(768, 384)
 ## A place's Here picture: square.
@@ -65,10 +66,16 @@ func uncomposed(game: Dictionary, sys: Dictionary) -> bool:
 	return sys.has("theme") and not SystemTheme.made(sys) and not _no_theme.has("%s/%s" % [game.get("id", ""), sys["id"]])
 
 
+## Whether a system's offers need no wording: worded, shown already (plain ones), or its resonance picked or left.
+static func _offered(sys: Dictionary) -> bool:
+	return sys.has("offers") or sys.has("resonance")
+
+
 ## Starts writing the words a system still lacks, then painting its maps, in game (a journey's dictionary, the one that's saved).
 ## The same system already being written is left as it is.
 func write(game: Dictionary, sys: Dictionary) -> void:
-	var made := SystemWords.written(sys) and not uncomposed(game, sys) and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
+	var made := SystemWords.written(sys) and _offered(sys) and not uncomposed(game, sys)
+	made = made and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
 	if made or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
 		return
 	stop()
@@ -108,7 +115,9 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		if str(Game.current.get("id", "")) == str(game.get("id", "")):
 			Game.save()
 		worded.emit(str(sys["id"]), layer)
-	if SystemWords.written(sys) and uncomposed(game, sys):
+	if SystemWords.written(sys) and not _offered(sys):
+		await _offer(run, game, sys)  # (its three resonances, worded now: ready long before it's put right)
+	if run == _run and SystemWords.written(sys) and uncomposed(game, sys):
 		await _compose(run, game, sys)  # (before the pictures: the music's the heart of the place)
 	if run == _run and SystemWords.written(sys):
 		await _paint(run, game, sys)
@@ -128,6 +137,25 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 	if run == _run:
 		game_id = ""
 		system_id = ""
+
+
+## The three resonances the system will offer once it's put right (resonance.gd): code's ingredients, worded in one
+## ask, told the ship's own words. Not worded (the words model away): code's plain ones are offered instead.
+func _offer(run: int, game: Dictionary, sys: Dictionary) -> void:
+	var sets := Resonance.ingredients(sys, int(game.get("galaxy", {}).get("seed", 0)))
+	var q := Resonance.question(game.get("ship", {}), sys, sets)
+	_asking = "words"
+	var reply: Dictionary = await Game.makers.ask("resonances", q["messages"], q["schema"])
+	if run != _run:
+		return
+	_asking = ""
+	if not reply["ok"]:
+		RunLog.write("resonances_failed", {"system": sys["id"], "error": reply["error"]})
+		return
+	if not _offered(sys):  # (not once they've been shown or picked from: the page keeps what it showed)
+		sys["offers"] = Resonance.read(reply["data"], sets)
+		if str(Game.current.get("id", "")) == str(game.get("id", "")):
+			Game.save()
 
 
 ## The system's theme, its three parts kept beside the journey. A failure's logged and not tried again this run.
