@@ -6,8 +6,8 @@ There are two ways to run it:
 
 | | What you get | What you need |
 |---|---|---|
-| **1. With stand-in AI** | The whole game to click round, with placeholder pictures and ships made by code | Git with Git LFS, and Godot. Any PC that runs Godot |
-| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card | The above, plus Windows, an NVIDIA card, ComfyUI, Ollama and about 21 GB of models |
+| **1. With stand-in AI** | The whole game to click round, with placeholder pictures, ships and music (a few plain notes) made by code | Git with Git LFS, and Godot. Any PC that runs Godot |
+| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card; systems written and painted as you reach them, each with its own music | The above, plus Windows, an NVIDIA card, ComfyUI, Ollama, ACE-Step and about 35 GB of models |
 
 Do the first one first: the second builds on it. Nothing here needs an account, a key or a paid service.
 
@@ -83,14 +83,36 @@ The storyteller: it names and describes each system you reach, says what's wrong
 
 Without it the game still runs: systems keep their plain stand-in names, a system's trouble is never worded (every try is judged fair and told in a plain line), and the yard says a random ship couldn't be written.
 
+### ACE-Step
+
+The composer: it makes each system's music, three parts at a time, so a part can go missing and come back.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which sets up ACE-Step's own Python.
+2. In PowerShell, somewhere with about 20 GB free, fetch [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5)'s own code and its models (the usual set, then the base model the game uses; about 14 GB in all):
+
+   ```powershell
+   git clone https://github.com/ace-step/ACE-Step-1.5
+   cd ACE-Step-1.5
+   uv sync
+   .\.venv\Scripts\acestep-download
+   .\.venv\Scripts\acestep-download --model acestep-v15-base
+   ```
+
+   The folder this makes, `ACE-Step-1.5`, is the **ACE-Step folder** below.
+
+The game starts its own small music server with no window (on this PC only, port 8198; one already answering there is used as it is).
+
+Without ACE-Step the game still runs, with no music: the three strings on the console still show which parts are back.
+
 ### Telling the game where they are
 
-Make two plain text files in this repo's `tools` folder, one line each. Git ignores them.
+Make three plain text files in this repo's `tools` folder, one line each. Git ignores them.
 
 | File | What goes in it | For example |
 |---|---|---|
 | `tools/comfyui_path.txt` | The portable folder | `C:\AI\ComfyUI_windows_portable` |
 | `tools/shape_python.txt` | ComfyUI's own Python | `C:\AI\ComfyUI_windows_portable\python_embeded\python.exe` |
+| `tools/acestep_path.txt` | The ACE-Step folder | `C:\AI\ACE-Step-1.5` |
 
 ### Play
 
@@ -98,17 +120,18 @@ Make two plain text files in this repo's `tools` folder, one line each. Git igno
 godot --path .
 ```
 
-Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds.
+Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
 
 ## Not needed yet
 
-- **ACE-Step, Demucs, Kokoro, whisper.cpp and TripoSR:** used only by the try-out tools, or planned.
+- **Demucs, Kokoro, whisper.cpp and TripoSR:** used only by the try-out tools, or planned. Nor ACE-Step's files inside ComfyUI: the game uses ACE-Step's own code.
 
 [toolchain.md](toolchain.md) covers all of these, along with VS Code. For the tests, see [tests.md](tests.md).
 
 ## If it doesn't work
 
-- **The yard says why** when a picture or a model can't be made. "No ComfyUI" or "isn't there" means one of the two path files is missing or wrong.
+- **The yard says why** when a picture or a model can't be made. "No ComfyUI" or "isn't there" means one of the path files is missing or wrong.
+- **No music:** the game's log (`logs/run_*.jsonl`) has a `composer_broken` or `system_theme_failed` line saying why: usually `tools/acestep_path.txt` missing or wrong, or the base model not fetched.
 - **Path files:** save them as plain UTF-8 or ANSI, with no quotes round the path. Windows PowerShell's `>` adds a marker at the start that can break them, so use a text editor.
 - **ComfyUI won't start:** run `run_nvidia_gpu.bat` in the portable folder, and it'll show its errors. A missing model or node is named there too. Close it again before playing: the game uses whatever is already answering on port 8188.
 - **Very slow:** the card is probably full. Close anything else using it.

@@ -26,6 +26,7 @@ var options_page: VBoxContainer
 var title: Label
 var volume: HSlider
 var hum: HSlider
+var music: HSlider
 var quiet_behind: CheckButton
 var turn_speed: HSlider
 var zoom_speed: HSlider
@@ -75,6 +76,7 @@ func build(where: String) -> void:
 	_heading("SOUND")
 	volume = _slider("Volume", 0.0, 1.0, 0.05, float(Settings.value("sound", "volume")), _set_volume)
 	hum = _slider("Ship hum", 0.0, 1.0, 0.05, float(Settings.value("sound", "hum")), _set_hum)
+	music = _slider("Music", 0.0, 1.0, 0.05, float(Settings.value("sound", "music")), _set_music)
 	quiet_behind = CheckButton.new()
 	quiet_behind.button_pressed = bool(Settings.value("sound", "quiet_in_background"))
 	quiet_behind.toggled.connect(func(on: bool) -> void: Settings.change("sound", "quiet_in_background", on))
@@ -147,6 +149,10 @@ func _set_volume(now: float) -> void:
 
 func _set_hum(now: float) -> void:
 	Settings.change("sound", "hum", now)
+
+
+func _set_music(now: float) -> void:
+	Settings.change("sound", "music", now)
 
 
 func _set_turn_speed(now: float) -> void:

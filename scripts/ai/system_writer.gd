@@ -1,6 +1,7 @@
 extends Node
 ## The system writer (Game's child: Game.system_writer): writes a system's words (system_words.gd), a
-## layer at a time on the makers, then paints each rocky world's map from them (giants are drawn by shader in
+## layer at a time on the makers, then has its theme composed (theme.gd: its three parts, each its own sound,
+## kept beside the journey in sys["theme"]["files"]), then paints each rocky world's map from the words (giants are drawn by shader in
 ## space), then each other place's picture for its Here page (the ship's place first). Each is saved with its
 ## journey as it comes (maps and pictures kept beside it, in sys["maps"] and sys["pictures"] by id), so a quit
 ## loses at most the one being made and the rest is made next time the system's open; last, the line or two
@@ -12,11 +13,14 @@ extends Node
 signal worded(system_id: String, layer: String)
 ## A planet's map or a place's Here picture was painted: its look to be put on again.
 signal painted(system_id: String, place_id: String)
+## The system's theme was made: its music to be played.
+signal composed(system_id: String)
 
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
+const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 ## A planet's map: twice as wide as it's high, as the globe unwrapped.
 const MAP_SIZE := Vector2i(768, 384)
 ## A place's Here picture: square.
@@ -26,7 +30,9 @@ const PICTURE_SIZE := Vector2i(512, 512)
 var game_id := ""
 var system_id := ""
 var _run := 0
-var _asking := ""  # which maker is working for it now ("words", "painter"; "" none), stopped with it
+var _asking := ""  # which maker is working for it now ("words", "painter", "composer"; "" none), stopped with it
+## The systems whose theme failed this run of the game (no music model, say): not asked again till the game's next started.
+var _no_theme := {}
 
 
 func _init() -> void:
@@ -54,10 +60,15 @@ static func unpictured(sys: Dictionary, at := "") -> Array:
 	return out
 
 
+## Whether the system's theme is still to be made (and hasn't failed this run: no music model, say).
+func uncomposed(game: Dictionary, sys: Dictionary) -> bool:
+	return sys.has("theme") and not SystemTheme.made(sys) and not _no_theme.has("%s/%s" % [game.get("id", ""), sys["id"]])
+
+
 ## Starts writing the words a system still lacks, then painting its maps, in game (a journey's dictionary, the one that's saved).
 ## The same system already being written is left as it is.
 func write(game: Dictionary, sys: Dictionary) -> void:
-	var made := SystemWords.written(sys) and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
+	var made := SystemWords.written(sys) and not uncomposed(game, sys) and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
 	if made or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
 		return
 	stop()
@@ -73,6 +84,8 @@ func stop() -> void:
 		Game.makers.words.stop()
 	elif _asking == "painter":
 		Game.makers.painter.stop()
+	elif _asking == "composer":
+		Game.makers.composer.stop()
 	_asking = ""
 	_run += 1
 	game_id = ""
@@ -95,7 +108,9 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		if str(Game.current.get("id", "")) == str(game.get("id", "")):
 			Game.save()
 		worded.emit(str(sys["id"]), layer)
-	if SystemWords.written(sys):
+	if SystemWords.written(sys) and uncomposed(game, sys):
+		await _compose(run, game, sys)  # (before the pictures: the music's the heart of the place)
+	if run == _run and SystemWords.written(sys):
 		await _paint(run, game, sys)
 	if run == _run and SystemWords.written(sys):
 		await _picture(run, game, sys)
@@ -113,6 +128,25 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 	if run == _run:
 		game_id = ""
 		system_id = ""
+
+
+## The system's theme, its three parts kept beside the journey. A failure's logged and not tried again this run.
+func _compose(run: int, game: Dictionary, sys: Dictionary) -> void:
+	var folder := SaveStore.made_folder(str(game.get("id", "demo")))
+	_asking = "composer"
+	var made: Dictionary = await Game.makers.compose("%s's theme" % sys["id"], SystemTheme.ask(sys, folder, "%s_theme" % sys["id"]))
+	if run != _run:
+		return
+	_asking = ""
+	if not made["ok"]:
+		RunLog.write("system_theme_failed", {"system": sys["id"], "error": made["error"]})
+		if not str(made["error"]) in [Game.makers.FULL, Game.makers.Words.STOPPED]:  # (stopped or refused for another job: made next time, not given up on)
+			_no_theme["%s/%s" % [game.get("id", ""), sys["id"]]] = true
+		return
+	sys["theme"]["files"] = made["files"]
+	if str(Game.current.get("id", "")) == str(game.get("id", "")):
+		Game.save()
+	composed.emit(str(sys["id"]))
 
 
 func _paint(run: int, game: Dictionary, sys: Dictionary) -> void:

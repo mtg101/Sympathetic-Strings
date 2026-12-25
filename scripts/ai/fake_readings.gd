@@ -37,6 +37,8 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"telling": "You try it, and the place answers: %s" % asked.get_slice("What happens: ", 1).strip_edges()}
 		"random ship":  # (plain, straight from code's rolls: random_ship.gd)
 			said = RandomShip.plain(asked)
+		"system theme":  # (plain: code's own stand-in instruments)
+			said = {"low": "a plain low drone", "high": "plain ticking", "melody": "a plain whistle", "melody_kind": "woodwinds"}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":

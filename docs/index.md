@@ -16,6 +16,14 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: Each system's music, a part at a time
+
+The music's in the game. Each system rolls its theme's tempo and key from its mood (code's dice: a mournful system is slow and minor, a restless one fast), the 9B says only what plays each of its three parts, and ACE-Step's base model makes them in turn: the bass line from words, then the percussion and the melody each added onto what's there, so every part is its own sound. Code does the rest: it brings each part to the same loudness, fades its ends so the loop turns over, and plays all three in step, the lost ones silent. Put a place right and its part swells in; let it go sour and it comes back a little flat. The same tune plays when you come back to a system.
+
+The composer is a fourth maker beside the words, the painter and the shaper, behind a small server of its own that the game starts with no window. It has the card to itself for about 21 seconds a theme (5 to load, under 5 a part) and then lets it go, so a new system's music arrives about half a minute after you do: made after the system's words and before its pictures. Themes made ahead, for the systems behind each wormhole, come later. Without ACE-Step the game plays on in silence, the three strings still showing what's back.
+
+One round on the asking, measured on five systems: the 9B had been writing the field's name into the melody's words and filing an oboe under strings; asked a field a line, with each family explained, it stopped (labels 5 of 5 down to none, the family fitting 1 of 5 up to 5). Not yet heard by Russell in play: whether three parts made in turn sound like one tune, and whether a sour part sounds sour.
+
 ## 2026-12-25: A random ship in the yard (on the stand-in AI so far)
 
 One more choice in the yard's Start from, beside the six ready-written ships: A random ship. Code rolls what it's made of (a shape, what it's built of in two colours, a temperament, an oddity, and the letter its name begins with, since small models hand out the same few names) and the 9B makes one ship of them: name, description, the sheet and the keynote, all yours to change, and yours once kept. The AI never invents a ship from nothing (rule 3), one ship a press (rule 1), and it asks before replacing anything you've typed; words typed while it's being written are kept. Built and tested on the stand-in AI only: the graphics card was busy with the game itself, so the real measure (ten seeds written by the 9B and painted by Klein, ten ships to tell apart by their pictures) is written and waiting. Not yet known: how good the 9B's ships are, or how long the wait is in the yard.

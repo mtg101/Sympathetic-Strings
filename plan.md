@@ -12,13 +12,12 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the game itself
 
-Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order:
+Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order (the places and the music are built, 25 Dec, and wait to be played: "For Russell to try"):
 
-1. **The music:** each system's theme made a part at a time, one part heard on arriving, the others as they're won. The riskiest step (the 9B, Klein and the music model taking turns on the card in the game), not first only because it needs the places to hand its parts back (rule 6); its timing watched from the start.
-2. **A way on found:** wormholes never locked; a new system rolls none to two out (beside the way back), and the tune whole always reveals one more.
-3. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
-4. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
-5. **The log:** the captain's log of what happened, read in the game.
+1. **A way on found:** wormholes never locked; a new system rolls none to two out (beside the way back), and the tune whole always reveals one more.
+2. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
+3. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
+4. **The log:** the captain's log of what happened, read in the game.
 
 Each step stops at its quick version, played once by Russell (one round on the asking at most), before the next starts.
 
@@ -36,6 +35,14 @@ What's built and not yet played (25 Dec); each comes out of this list once tried
   - **The screen:** what you can use, the talk, the dashboard: anything cramped, cut off or hard to read?
   - **Flying there:** no crawl at the end of a trip.
   - **Bad words kept:** a goal or telling that reads badly, word for word, for the round on the asking.
+- **The music, played** (needs ACE-Step set up as running-it.md says; this PC has it):
+  - **Heard on arriving:** in a new system, does its music come in (about half a minute after arriving, a line saying so), one part only? Is the wait a bother?
+  - **A part back:** put a place right: does its part swell in, and can you tell it's joined? A sour one (six tries): does it sound wrong enough, or just bad?
+  - **Together:** do the three parts sound like one tune, in time and in key? Does the loop turn over without a jolt (45 s)?
+  - **The pictures' wait:** the music's made before a new system's maps and pictures: is the place you're at too slow to get its picture now?
+  - **Levels:** the music against the hum; Options has a Music level.
+  - **Going back:** jump away and back: the same tune, at once.
+  - **Five to listen to without playing:** `reports/theme_live/live-2/` (three files a system); the words behind them in `live-2.md`.
 - **The extras in space:** fly to a station, wreck, beacon or other extra (System map, M). Does each look like what it's called, is it the right size beside the ship and its planet, and does its name sit clear above it? Not yet seen by anyone: the alien artefact and the research outpost as changed after the check sheet.
 - **The extras on the system map:** can you tell the marks apart and pick them, even close in by the star? Only one of the sixteen has been seen, small, in GitHub's picture.
 - **A random ship, on the stand-in AI** (`godot --path . -- --fake`): in the yard, Start from, A random ship. It should fill every field with a plain ship from the dice; ask first if you've typed anything; keep what you type while it's being written.

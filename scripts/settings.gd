@@ -1,16 +1,17 @@
 extends RefCounted
 ## The player's options, kept between journeys in user://settings.cfg: the sound (all of it, the
-## ship's hum on a bus of its own, and quiet in the background), how the view turns and zooms, and the
+## ship's hum and the systems' music each on a bus of its own, and quiet in the background), how the view turns and zooms, and the
 ## window's size and place as it was last left (Russell, 24 Dec: kept between plays; Game puts it back).
 ## Read once and written whenever one changes (the Esc menu's Options).
 
 const DEFAULTS := {
-	"sound": {"volume": 0.8, "hum": 0.7, "quiet_in_background": true},
+	"sound": {"volume": 0.8, "hum": 0.7, "music": 0.8, "quiet_in_background": true},
 	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false, "camera": "free"},
 	"window": {"size": Vector2i.ZERO, "position": Vector2i.ZERO, "maximized": false},  # (size zero: never left yet, the project's own)
 }
 
 const HUM_BUS := "Hum"
+const MUSIC_BUS := "Music"
 
 ## Where they're kept. Tests point this somewhere of their own.
 static var kept_in := "user://settings.cfg"
@@ -48,6 +49,10 @@ static func apply() -> void:
 	var level := float(value("sound", "hum"))
 	AudioServer.set_bus_volume_db(hum, linear_to_db(maxf(level, 0.0001)))
 	AudioServer.set_bus_mute(hum, level <= 0.0)
+	var music := bus(MUSIC_BUS)
+	var music_level := float(value("sound", "music"))
+	AudioServer.set_bus_volume_db(music, linear_to_db(maxf(music_level, 0.0001)))
+	AudioServer.set_bus_mute(music, music_level <= 0.0)
 
 
 ## Whether everything's muted for being behind another window.
@@ -57,12 +62,17 @@ static func quiet_now() -> bool:
 
 ## The hum's bus, made (sent to the master) the first time it's wanted.
 static func hum_bus() -> int:
-	var index := AudioServer.get_bus_index(HUM_BUS)
+	return bus(HUM_BUS)
+
+
+## A bus by name, made the first time it's wanted, sent to another (the master, or the music's for a theme's parts).
+static func bus(called: String, send := "Master") -> int:
+	var index := AudioServer.get_bus_index(called)
 	if index == -1:
 		index = AudioServer.bus_count
 		AudioServer.add_bus(index)
-		AudioServer.set_bus_name(index, HUM_BUS)
-		AudioServer.set_bus_send(index, "Master")
+		AudioServer.set_bus_name(index, called)
+		AudioServer.set_bus_send(index, send)
 	return index
 
 

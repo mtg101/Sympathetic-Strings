@@ -110,6 +110,22 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **Spilling into ordinary memory** (Russell, painting in the yard): with the 9B loaded (5.3 GB on the card) and ComfyUI keeping Klein and its encoder loaded beside it, the card was full (11.6 of 12.3 GB, ComfyUI 0.3 GB free) and 1.3 GB had spilled into ordinary memory (Windows' shared GPU memory), which slows everything on the card. Starting ComfyUI with `--disable-smart-memory` (Klein leaving the card after each picture) wasn't enough: restarted, the 9B's server still held 6.3 GB (0.9 GB of it spilled), ComfyUI 3.4 GB, and the first picture was still painting minutes after it started. The two don't fit together beside Godot and the desktop, so the 9B now lets the card go whenever the painter takes it (`makers.gd`'s `KEPT`: the painter and the rough shaper only); the background question took 7.4 s with the 9B loading. Measured in the game when Russell next plays.
 
+## 2026-12-25: Themes in the game: the composer timed, and what plays each part (one round)
+
+`tests/live/test_live_theme.gd` (`run_tests.py --llm test_live_theme`): five systems rolled by code (seeds 1 to 5: eerie, stately, lonely, restless, tense), each one's star and theme layers worded by the 9B and its theme made by ACE-Step 1.5's base model, through the game's own makers, so the card changes hands for real. Records and the sounds in `reports/theme_live/live-1/` (before) and `live-2/` (after).
+
+**The timing** (the same in both runs): a theme about 21.5 s from asking to three files, 5.2 s of it the model's load and 4.6 to 5.1 s a part (36 s for a run's first, its load 15 s; 53 s the very first time, read from the disk). The 9B's two layers 6.2 to 7 s once loaded. The music model holds about 7.5 GB of the card while it works and lets it go after (9 MB left). No part came out all but empty, 30 of 30; every part 45 s and readable.
+
+**The asking, before:** "middle: the lead melody: one instrument... Say its kind in melody_kind, from the list." **After:** each answer "only an instrument and how it's played... with no label in front"; the bass "a deep, low-pitched instrument that can carry a bass line (a double bass, a tuba, a low organ, a bass synth...)"; the melody's family asked first, each family explained by its instruments, then the instrument "of that family" (the schema's order changed to match, and its field named `melody`).
+
+| Measured on the five | Before (`live-1`) | After (`live-2`) |
+|---|---|---|
+| The melody's words begin with a label ("melody_kind: 'glass_flute' played...") | 5 | 0 |
+| The melody's kind fits its instrument | 1 (an oboe as strings, a harmonica as brass, a harp's the only fit) | 5 |
+| The bass line is given a low instrument | 3 (tuned glass bowls; a glass harmonica) | 4 (seed 4: "rusted metal cylinder scraped with a wire loop") |
+
+**What it means:** the 9B copied the field's name into its answer when two fields were described in one line, and guessed a family from a bare list; a field a line, explained, and asked in the order it's needed fixed both. One round, as planned, and it stops: the restless system's scraped cylinder is left as it is (odd instruments are wanted; whether it carries a bass line is for Russell's ears). Not measured: whether the themes are told apart (the fingerprints of `theme_try.py`), and what they sound like, which is Russell's listen.
+
 ## 2026-12-24: Themes on ACE-Step 1.5, told apart and split
 
 `tools/theme_try.py` made five 45-second themes on ACE-Step 1.5 turbo (ComfyUI's template: 8 steps, the 0.6B and 1.7B text encoders, instrumental), from five stars and moods worded by hand (red dwarf, mournful; blue giant, triumphant; yellow star, hopeful; pulsar, tense; white dwarf, eerie). 45 s for the first with its load, then 19 to 20 s each. Each was split into low, middle and high parts by filters (200 Hz and 2 kHz) and by Demucs stems (htdemucs: bass, the rest, drums; 1.1 s a theme on the card). Records and the sounds in `reports/theme_try/night-1/`.

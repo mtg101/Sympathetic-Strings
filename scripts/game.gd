@@ -19,6 +19,8 @@ const LoadingBadge = preload("res://scripts/ui/loading_badge.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
 const TrellisShaper = preload("res://scripts/ai/trellis_shaper.gd")
+const AceComposer = preload("res://scripts/ai/ace_composer.gd")
+const ThemePlayer = preload("res://scripts/sound/theme_player.gd")
 
 const TITLE := "res://scenes/title.tscn"
 const YARD := "res://scenes/yard.tscn"
@@ -48,6 +50,8 @@ const QUIET_ARGS := ["--behind", "--minimized", "--quiet"]
 var current := {}
 ## The ship's hum, kept here so it carries on between screens (each screen says which hum: use()).
 var hum: ShipHum
+## The system's theme, its three parts (theme_player.gd): kept here so it plays on under the maps and the menu.
+var theme_player: ThemePlayer
 ## The words model, painter and shaper, and the graphics card they share (makers.gd).
 var makers: Makers
 ## The player's ship's 3D model being made (ship_works.gd): kept here so it carries on after launch.
@@ -70,10 +74,12 @@ func _ready() -> void:
 	makers = Makers.new()
 	add_child(makers)
 	if wants_real_makers():
-		makers.use(OllamaWords.new(), ComfyPainter.new(), TrellisShaper.new())  # (TRELLIS.2, in the painter's ComfyUI)
-		makers.call_deferred("start_up")  # (ComfyUI and the shape server started from the title screen, before anyone paints: rule 2)
+		# (TRELLIS.2 is in the painter's ComfyUI; ACE-Step behind the music server)
+		makers.use(OllamaWords.new(), ComfyPainter.new(), TrellisShaper.new(), AceComposer.new())
+		makers.call_deferred("start_up")  # (ComfyUI, the shape server and the music server started from the title screen: rule 2)
 	add_child(LoadingBadge.new())  # (a model loading, shown on every screen)
-	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe()})
+	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe(),
+		"composer": makers.composer.describe()})
 	ship_works = ShipWorks.new()
 	add_child(ship_works)
 	system_writer = SystemWriter.new()
@@ -83,6 +89,8 @@ func _ready() -> void:
 	add_inputs()
 	hum = ShipHum.new()
 	add_child(hum)
+	theme_player = ThemePlayer.new()
+	add_child(theme_player)
 	RunLog.write("started", {"version": ProjectSettings.get_setting("application/config/version", "")})
 	var quiet := false
 	for arg in OS.get_cmdline_user_args():
@@ -226,12 +234,14 @@ func system() -> Dictionary:
 func to_title() -> void:
 	save()
 	system_writer.stop()
+	theme_player.stop()
 	current = {}
 	_go(TITLE)
 
 
 func to_yard() -> void:
 	save()
+	theme_player.stop()
 	current = {}
 	_go(YARD)
 

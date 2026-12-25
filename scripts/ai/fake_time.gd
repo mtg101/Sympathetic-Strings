@@ -15,6 +15,8 @@ const TIMES := {
 	"load_painter": 21.0,  # Klein (15 to 27 s)
 	"load_rough": 30.0,  # TripoSR (21 to 42 s)
 	"load_whole": 15.0,  # TRELLIS.2 (its load not timed alone)
+	"music": 16.0,  # a theme's three parts on ACE-Step's base model (4.6 to 6.3 s a part, 25 Dec 2026)
+	"load_music": 5.0,  # ACE-Step's base model, once the disk has it (53 s the very first time)
 }
 
 ## Every fake's times multiplied by this: 0 in tests (a frame each), 1 in the game.

@@ -1,5 +1,5 @@
 extends Node
-## The makers (Game's child: Game.makers): the words model, the painter and the shaper, and the
+## The makers (Game's child: Game.makers): the words model, the painter, the shaper and the composer, and the
 ## graphics card they share. One heavy job at a time (concept: "Why it's shaped this way"): a job
 ## waits its turn. The painter is kept on the card between pictures once loaded; the words model and
 ## the whole shaper each need the card to itself, so each lets the others go, and they load again after it. Everything asked and answered goes in the run log.
@@ -9,8 +9,9 @@ extends Node
 ##   var reply := await Game.makers.ask("a question", messages, schema)   # {ok, text, data, error, ms}
 ##   var made := await Game.makers.paint("picture 2", ask, path)      # {ok, path, error, ms}
 ##   var shape := await Game.makers.shape(Shaper.WHOLE, picture, path)
+##   var theme := await Game.makers.compose("s3's theme", SystemTheme.ask(sys, folder, "s3"))   # {ok, files, error, ms}
 
-## A job has started on the card: which model ("words", "painter", "whole") and what for.
+## A job has started on the card: which model ("words", "painter", "whole", "music") and what for.
 signal started(card: String, what: String)
 ## A job is done (ok or not).
 signal finished(card: String, what: String, ok: bool)
@@ -24,6 +25,8 @@ const Shaper = preload("res://scripts/ai/shaper.gd")
 const FakeWords = preload("res://scripts/ai/fake_words.gd")
 const FakePainter = preload("res://scripts/ai/fake_painter.gd")
 const FakeShaper = preload("res://scripts/ai/fake_shaper.gd")
+const Composer = preload("res://scripts/ai/composer.gd")
+const FakeComposer = preload("res://scripts/ai/fake_composer.gd")
 ## The most jobs waiting their turn (golden rule 1: the queue always empties). The yard asks for at most
 ## five pictures and one shape at once; past this an ask is refused at once (FULL).
 const MAX_WAITING := 6
@@ -37,6 +40,7 @@ const KEPT := ["painter"]
 var words: Words
 var painter: Painter
 var shaper: Shaper
+var composer: Composer
 ## Which model has the card ("" none yet).
 var card := ""
 var _busy := false
@@ -51,15 +55,16 @@ func _init() -> void:
 	use(FakeWords.new(), FakePainter.new(), FakeShaper.new())
 
 
-## Puts these makers in (tests, and the real models later), freeing the ones before.
-func use(new_words: Words, new_painter: Painter, new_shaper: Shaper) -> void:
-	for old: Node in [words, painter, shaper]:
+## Puts these makers in (tests, and the real models later), freeing the ones before. No composer given: the fake one.
+func use(new_words: Words, new_painter: Painter, new_shaper: Shaper, new_composer: Composer = null) -> void:
+	for old: Node in [words, painter, shaper, composer]:
 		if old != null:
 			old.queue_free()
 	words = new_words
 	painter = new_painter
 	shaper = new_shaper
-	for maker: Node in [words, painter, shaper]:
+	composer = new_composer if new_composer != null else FakeComposer.new()
+	for maker: Node in _all():
 		add_child(maker)
 	card = ""
 
@@ -73,7 +78,7 @@ func busy() -> bool:
 ## painted or loaded on the card. Called as the game starts. (A throwaway warm-up picture was painted
 ## here till Russell, 24 Dec: it seldom saved time, and cost it for anyone loading a ship from a save.)
 func start_up() -> void:
-	for maker: Node in [painter, shaper]:
+	for maker: Node in [painter, shaper, composer]:
 		if maker.has_method("get_ready"):
 			maker.call("get_ready")
 
@@ -81,7 +86,7 @@ func start_up() -> void:
 ## What's loading or starting now, each maker's own word ("Starting the painter"), for the loading badge.
 func loading() -> Array[String]:
 	var now: Array[String] = []
-	for maker: Node in [words, painter, shaper]:
+	for maker: Node in _all():
 		var said: String = maker.call("loading")
 		if said != "":
 			now.append(said)
@@ -132,10 +137,22 @@ func shape(stage: String, picture_path: String, out_path: String) -> Dictionary:
 	return made
 
 
+## A system's theme, its three parts each their own sound (the music model, the card to itself); ask as theme.gd's.
+func compose(what: String, ask_for: Dictionary) -> Dictionary:
+	var refused: String = await _turn("music", what)
+	if refused != "":
+		return {"ok": false, "files": {}, "error": refused, "ms": 0}
+	RunLog.write("ai_ask", {"card": "music", "maker": composer.describe(), "what": what, "ask": ask_for})
+	var made := await composer.compose(ask_for)
+	RunLog.write("ai_answer", {"card": "music", "what": what, "ok": made["ok"], "files": made["files"], "error": made["error"], "ms": made["ms"]})
+	_done("music", what, made["ok"])
+	return made
+
+
 ## Stops the job on the card and drops every one waiting (leaving the yard, say).
 func stop() -> void:
 	_stops += 1
-	for maker: Node in [words, painter, shaper]:
+	for maker: Node in _all():
 		maker.call("stop")
 	RunLog.write("ai_stop", {"card": card})
 
@@ -157,12 +174,16 @@ func _turn(which: String, what: String) -> String:
 	if card != which:
 		var before := card
 		if not (which in KEPT and before in KEPT):  # (the kept ones share; anything else has the card alone)
-			for maker: Node in [words, painter, shaper]:
+			for maker: Node in _all():
 				maker.call("unload")
 		card = which
 		RunLog.write("ai_card", {"from": before, "to": which})
 	started.emit(which, what)
 	return ""
+
+
+func _all() -> Array:
+	return [words, painter, shaper, composer]
 
 
 func _done(which: String, what: String, ok: bool) -> void:

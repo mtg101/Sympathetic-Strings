@@ -4,7 +4,7 @@ extends Node3D
 ## it all (its surface churning, a glow round it); a rocky planet wears its painted map once it's made, grey
 ## till then, and a giant its bands (planet_look.gd); the belt is a ring of
 ## rocks; a station, wreck or other extra is its kind's own small model (extra_look.gd); the wormholes are throats of light that
-## bend what's behind them (wormhole.gdshader), open for now till the music's built. Its names and looks are written while the player flies
+## bend what's behind them (wormhole.gdshader), never locked. Its names and looks are written while the player flies
 ## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
 ## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
 ## trip takes (flight.gd). Esc pauses, with the options. Saved on every arrival, and on leaving.
@@ -97,6 +97,9 @@ func _ready() -> void:
 	_say_where()
 	Game.system_writer.worded.connect(_on_worded)
 	Game.system_writer.painted.connect(_on_painted)
+	Game.system_writer.composed.connect(_on_composed)
+	if not Game.theme_player.play(system):  # (its music, if it's made: the parts that are back)
+		Game.theme_player.stop()
 	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
@@ -267,6 +270,7 @@ func deal() -> void:
 ## A try was kept: the status and the strings shown again; the system put right said once.
 func _on_part_changed(_part: Dictionary) -> void:
 	_say_where()
+	Game.theme_player.play(system)  # (a part back swells in; a sour one out of tune)
 	if Trouble.solved(system):
 		say("All of %s's music is back: the system's put right." % system["name"])
 
@@ -395,6 +399,7 @@ func jump() -> void:
 	var to := Jump.through(game["galaxy"], system, str(hole["id"]))
 	var next: Dictionary = game["galaxy"]["systems"][to]
 	Game.tunnel.start(Jump.lines(system), Jump.tunnel_look(game["galaxy"], system, next))
+	Game.theme_player.stop()  # (this system's music left behind)
 	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
 	game["jumps"] = int(game.get("jumps", 0)) + 1
 	Game.save()
@@ -442,6 +447,13 @@ func _say_where() -> void:
 		deal_button.text = "Deal with it  (T)" if str(part.get("state", "")) == "lost" else "What happened  (T)"
 	var seen := [SystemWords.look(system, "star"), SystemWords.look(system, "sky")].filter(func(w: String) -> bool: return w != "")
 	Style.tip(status, "\n\n".join(seen + [Galaxy.star_notes(system)]), "Class %s star" % star["class"])
+
+
+## This system's theme was made: it plays from now, the parts that are back.
+func _on_composed(system_id: String) -> void:
+	if system_id == str(system["id"]) and Game.theme_player.play(system) and not jumping:
+		var heard := "The hull picks up this system's music: %d of its %d parts." % [Trouble.back(system), Trouble.PARTS.size()]
+		say(heard if _toast_left <= 0.0 else "%s\n%s" % [toast.text, heard])  # (never over what's still being said: the trouble's hint)
 
 
 ## A layer of this system's words came: its names shown again (the looks are read as they're needed).

@@ -18,10 +18,12 @@ extends RefCounted
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const Trouble = preload("res://scripts/galaxy/trouble.gd")
+const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 
 ## Then one layer per extra, "extra:x1" and on: each asked on its own (all together, their looks came out as
 ## fragments: llm-tuning.md, 25 Dec 2026). An older save's "extras" layer, done, counts for them all.
-const LAYERS := ["star", "sky", "planets", "maps"]
+## "theme" is what plays each part of the system's music (theme.gd keeps it, in sys["theme"]): asked third, so it's told the star.
+const LAYERS := ["star", "sky", "theme", "planets", "maps"]
 ## The colours a giant's bands are picked from (the model picks names; code holds the colours).
 const BAND_COLOURS := {
 	"cream": "efe3c4", "sand": "d9b98a", "ochre": "c48a3f", "rust": "a5502e", "brick": "8a3b2a", "chestnut": "6b3f2a",
@@ -48,7 +50,7 @@ const SYSTEM := "You write the places in a space game, a few at a time. Code has
 ## The layers still to write, in order: the four, then one per extra.
 static func left(sys: Dictionary) -> Array:
 	var done: Array = sys.get("words", {}).get("done", [])
-	var all := LAYERS.duplicate()
+	var all := LAYERS.filter(func(layer: String) -> bool: return layer != "theme" or sys.has("theme"))
 	if not done.has("extras"):
 		all.append_array(sys.get("extras", []).map(func(e: Dictionary) -> String: return "extra:" + str(e["id"])))
 	if sys.has("trouble"):
@@ -75,6 +77,8 @@ static func look(sys: Dictionary, id: String) -> String:
 
 ## The question for one layer, told the layers before it: {messages, schema}.
 static func question(sys: Dictionary, layer: String) -> Dictionary:
+	if layer == "theme":
+		return SystemTheme.question(sys, str(Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), "")))
 	var asked := ""
 	var schema := {}
 	if layer.begins_with("extra:"):
@@ -124,6 +128,8 @@ static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
 		if named != "":
 			extra["name"] = named
 	match layer:
+		"theme":
+			SystemTheme.apply(sys, answer)
 		"trouble":
 			words["trouble"] = _clean(answer.get("trouble", ""), LOOK_LIMIT)
 			for each in answer.get("places", []):

@@ -12,6 +12,7 @@ extends RefCounted
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 const Trouble = preload("res://scripts/galaxy/trouble.gd")
+const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 
 ## Star classes, coolest first, with how often each turns up, its colour and its size on screen.
 const STARS := [
@@ -223,6 +224,7 @@ static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 		for body in planets + sys["extras"]:
 			body["sound"] = SOUNDS[rng.randi_range(0, SOUNDS.size() - 1)]
 	Trouble.roll(sys, galaxy_seed)  # (its trouble and the two places holding its other parts: trouble.gd)
+	SystemTheme.roll(sys, galaxy_seed)  # (its music's tempo, key and seed: theme.gd)
 
 
 ## Every system in a galaxy given the later rolls (an older save, read).

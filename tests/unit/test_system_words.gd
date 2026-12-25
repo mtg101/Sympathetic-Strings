@@ -336,7 +336,7 @@ func test_each_extra_is_asked_on_its_own() -> void:
 
 func test_an_older_save_with_its_extras_worded_is_not_asked_again() -> void:
 	var sys := _written(_system(3))
-	sys["words"]["done"] = ["star", "sky", "planets", "maps", "extras", "trouble"]
+	sys["words"]["done"] = ["star", "sky", "theme", "planets", "maps", "extras", "trouble"]
 	assert_array(SystemWords.left(sys)).is_empty()
 
 
