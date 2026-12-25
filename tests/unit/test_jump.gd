@@ -74,6 +74,8 @@ func test_a_jump_goes_through_the_tunnel_to_the_next_system_written_behind_it() 
 	view.jump()
 	assert_bool(Game.tunnel.active).is_true()
 	assert_float(Game.hum.strain).is_equal(1.0)
+	await get_tree().process_frame
+	assert_int(Game.tunnel.clock.get_line_count()).is_equal(1)  # (its time on one line, not a letter a line)
 	assert_str(str(game["where"]["system"])).is_equal("s1")
 	var saved := SaveStore.load_game(str(game["id"]))
 	assert_str(str(saved["where"]["system"])).is_equal("s1")  # (saved at once: a quit mid-jump comes out there)

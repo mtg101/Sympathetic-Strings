@@ -58,6 +58,7 @@ func _ready() -> void:
 	add_child(said)
 	clock = Style.label("", 18, Style.MUTED)
 	clock.name = "Clock"
+	clock.autowrap_mode = TextServer.AUTOWRAP_OFF  # (the style wraps; with no width of its own it wrapped a letter a line)
 	clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 28)
 	clock.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(clock)

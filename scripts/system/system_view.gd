@@ -3,8 +3,8 @@ extends Node3D
 ## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
 ## it all (its surface churning, a glow round it); a rocky planet wears its painted map once it's made, grey
 ## till then, and a giant its bands (planet_look.gd); the belt is a ring of
-## rocks; a station, ship or obelisk is a small marker till it's painted; the wormholes are rings, shut
-## until the system's music is whole. Its names and looks are written while the player flies
+## rocks; a station, ship or obelisk is a small marker till it's painted; the wormholes are throats of light that
+## bend what's behind them (wormhole.gdshader), open for now till the music's built. Its names and looks are written while the player flies
 ## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
 ## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
 ## trip takes (flight.gd). Esc pauses, with the options. Saved on every arrival, and on leaving.
@@ -32,6 +32,7 @@ const PlanetLook = preload("res://scripts/space/planet_look.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
 const STAR := preload("res://shaders/star.gdshader")
 const STAR_GLOW := preload("res://shaders/star_glow.gdshader")
+const WORMHOLE := preload("res://shaders/wormhole.gdshader")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
@@ -392,25 +393,23 @@ func _build_space() -> void:
 	if not system.get("belt", {}).is_empty():
 		_add_belt(system["belt"])
 	for hole in system["wormholes"]:
-		var ring := TorusMesh.new()
-		ring.inner_radius = float(hole["radius"]) * 0.85
-		ring.outer_radius = float(hole["radius"])
-		ring.rings = 48
-		var glow := StandardMaterial3D.new()
-		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow.albedo_color = Style.COOL
-		glow.emission_enabled = true
-		glow.emission = Style.COOL
-		glow.emission_energy_multiplier = 1.5
+		var square := QuadMesh.new()
+		square.size = Vector2.ONE * float(hole["radius"]) * 2.0 / 0.42  # (its throat the ring's old size)
+		var look := ShaderMaterial.new()
+		look.shader = WORMHOLE
+		look.set_shader_parameter("colour", Style.COOL)
+		var to := str(hole.get("to", ""))
+		if to != "" and game["galaxy"]["systems"].has(to):  # (taken: the star beyond glimpsed down its throat)
+			look.set_shader_parameter("beyond", Galaxy.colour(str(game["galaxy"]["systems"][to]["star"]["colour"])))
+		look.set_shader_parameter("seed", float(absi(hash(str(system["id"]) + str(hole["id"]))) % 100))
 		var wormhole := MeshInstance3D.new()
 		wormhole.name = str(hole["id"])
-		wormhole.mesh = ring
-		wormhole.material_override = glow
+		wormhole.mesh = square
+		wormhole.material_override = look
+		wormhole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wormhole.position = Galaxy.position(hole)
 		add_child(wormhole)
-		wormhole.look_at(Vector3.ZERO, Vector3.UP)
-		wormhole.rotate_object_local(Vector3.RIGHT, PI / 2.0)  # (the ring faces the star)
-		_add_label(str(hole["id"]), str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) + 2.0, 0))
+		_add_label(str(hole["id"]), str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) * 1.9 + 1.0, 0))  # (over its glow)
 
 
 func _add_star(star: Dictionary, at: Vector3, called: String) -> void:

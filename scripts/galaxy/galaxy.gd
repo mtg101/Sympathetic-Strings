@@ -38,7 +38,8 @@ const CLASS_ORDER := (
 	+ " Sol, Earth's own star, is a G: yellow, about 5,500 °C at its surface."
 )
 const PLANETS := Vector2i(2, 7)  # how many planets a system can have: the budget
-const WORMHOLES := Vector2i(1, 3)  # how many wormholes lead out
+## How many wormholes lead out: one back and one on at least (Russell, 25 Dec: with one, two systems were all there was).
+const WORMHOLES := Vector2i(2, 3)
 const BINARY_CHANCE := 0.2
 const BELT_CHANCE := 0.45
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -166,7 +167,8 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 
 
 ## The rolls added after the first galaxies were saved (25 Dec 2026: the mood, each planet's kind, life
-## and name of its own, the extras, the sound each name begins with), each from its own roll's name so the older rolls come out the same:
+## and name of its own, the extras, the sound each name begins with, a second wormhole where there was one),
+## each from its own roll's name so the older rolls come out the same:
 ## filled into a system that hasn't got them, so an older save's systems get them too (save_store.gd).
 static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 	var tag := "system:%d/" % int(sys.get("index", 0))
@@ -204,6 +206,12 @@ static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 				"radius": 1.2,
 			})
 		sys["extras"] = extras
+	var holes: Array = sys.get("wormholes", [])
+	if holes.size() == 1:  # (a system rolled when one was allowed: a second added, opposite, so the galaxy opens out)
+		var only: Dictionary = holes[0]
+		var rng := SeededRng.make(galaxy_seed, tag + "second wormhole")
+		holes.append({"id": "w2", "name": "Wormhole 2", "kind": "wormhole", "orbit": only["orbit"],
+			"angle": float(only["angle"]) + PI + rng.randf_range(-0.5, 0.5), "radius": only["radius"], "to": ""})
 	if not sys.has("sound"):
 		var rng := SeededRng.make(galaxy_seed, tag + "name sounds")
 		sys["sound"] = SOUNDS[rng.randi_range(0, SOUNDS.size() - 1)]

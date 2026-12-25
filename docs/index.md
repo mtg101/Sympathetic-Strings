@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: More wormholes, and wormholes that look the part
+
+Every system now has two or three wormholes, one back and at least one on (an older system with one gets a second, opposite it, when its journey's read), so the galaxy opens out. In space a wormhole is a throat of light spiralling down to a dark middle, the star beyond glimpsed there once it's been taken, a flickering rim, and the stars and planets behind it bent round it. Russell: "ok they look the part".
+
 ## 2026-12-25: The first jumps
 
 Wormholes are open (a stand-in till the music's built): at one, J or the Jump button takes the ship through. Code makes the next system at the "?" its line led to on the galaxy map, its first wormhole leading back, and saves at once; the screen falls through a tunnel (a shader over every screen, kept up while the scene changes beneath it), the hum strains, and the ship says a line or two in its own voice, written by the 9B ahead from the sheet's voice. The tunnel waits for the new system's words and shows how long it's taken; its rocky worlds are painted after arriving. Russell: build it and try it first, timing it into 60 s after. He jumped: "ok nice" (the tunnel's times from his try weren't noted; the 60 s step times them). What it showed: a system with one wormhole only leads back, so two systems were all there was; and a wormhole in space is still a plain ring.

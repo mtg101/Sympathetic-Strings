@@ -8,15 +8,13 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ## Do next, in order
 
-**The aim:** a game you can start, save and fly about in, never waiting. **Each wormhole jump makes the next system within 60 seconds** (timed at 37.6 s outside the game on 24 Dec, with TripoSR since gone; the first jumps in the game, 25 Dec, aren't timed into 60 s yet, by Russell's choice: try first, then the jump in 60 s).
+**The aim:** a game you can start, save and fly about in, never waiting on a blank. Whether a jump takes too long is Russell's to judge in play (25 Dec: no timed tests).
 
 ### 1. Now: the actual game
 
-The jump first (the system in words, its star and planets painted, and the first jumps done, 25 Dec); then, in order: situations, the music coming back (which is what opens a wormhole for real), the log. Wormholes' looks come before the 60 s timing by Russell's choice (25 Dec).
+1. **A picture for everything with a Here page** (Russell, 25 Dec; Here is the P page, fine for now): the star, the gas giants (their page has none now), stations, ships, obelisks and wormholes, each painted from its words; rocky worlds have their maps already. *Done when* every place in a system shows a picture on its Here page that looks like its words. One round on the prompts.
 
-1. **More wormholes** (Russell, 25 Dec: one wormhole a system means only ever two systems): every system two or three, one leading back and at least one on, so the galaxy opens out; dead ends later, as code's choice (now a system rolling one wormhole is already a dead end). *Done when* jumps keep finding new systems.
-2. **Wormholes that look the part** (Russell, 25 Dec): in space a swirling throat with a bright rim and light bent round it, not a plain ring, by shader (no card time). *Done when* Russell says they look cool, or after one round on what he says.
-3. **The jump in 60 s:** timed on the real models (the words about 5 s plus the 9B's load, the maps 5.5 s each plus Klein's 31 s), the painter started for the jump. *Done when* five jumps land within 60 s with nothing blank (every place named and described, the star drawn, giants banded; rocky worlds painting after arriving don't count).
+Then, in order: situations, the music coming back (which is what opens a wormhole for real), the log.
 
 ## Bugs to fix
 
@@ -24,7 +22,8 @@ The jump first (the system in words, its star and planets painted, and the first
 
 ## Later
 
-- **The other places in a system:** moons, comets, stations, ships, obelisks, the belt and dwarf planets, each looking like its words.
+- **More and fewer wormholes** (Russell, 25 Dec): some systems with one (a dead end, only the way back), some with four or five (a crossroads), as code's roll; every system has two or three now.
+- **The other places in a system:** moons, comets, the belt and dwarf planets added, and stations, ships and obelisks in 3D from their pictures, each looking like its words.
 - **The ship's hum:** the kind of hum it has, set from your words, heard as you choose.
 - **The ship's wormhole jump:** the kind of jump it makes (how it opens, looks and sounds), set from your words, seen as you choose.
 - **The ship's voice:** how it talks to you, when the voice comes in.

@@ -82,3 +82,17 @@ func test_every_star_class_is_explained_for_the_hover() -> void:
 		assert_str(str(Galaxy.CLASS_NOTES.get(star["class"], ""))).starts_with("Class %s:" % star["class"])
 	var notes := Galaxy.star_notes({"star": {"class": "F"}, "companion": {"class": "M"}})
 	assert_str(notes).contains("yellow-white").contains("Its companion: Class M").contains("O, B, A, F, G, K, M").contains("Sol, Earth's own star, is a G")
+
+
+func test_every_system_has_a_way_back_and_a_way_on() -> void:
+	for game_seed in 40:
+		assert_int(Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)["wormholes"].size()).is_between(2, 3)
+
+
+func test_an_older_system_with_one_wormhole_gets_a_second() -> void:
+	var sys := Galaxy.system(3, 0, "Home", Vector2.ZERO)
+	sys["wormholes"] = sys["wormholes"].slice(0, 1)
+	Galaxy.fill(sys, 3)
+	assert_int(sys["wormholes"].size()).is_equal(2)
+	assert_str(str(sys["wormholes"][1]["to"])).is_equal("")
+	assert_float(absf(angle_difference(float(sys["wormholes"][0]["angle"]), float(sys["wormholes"][1]["angle"])))).is_greater(2.0)
