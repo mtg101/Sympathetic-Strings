@@ -56,8 +56,8 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 - The hum: built (made by code, generic till a ship has its own). Still to do: each ship's own hum, the AI turning the sheet's Hum words into its numbers (pitch, overtones, detune, drift, breath, air, warmth); straining as the ship nears a wormhole (it strains in the tunnel already, 25 Dec) and stuttering when damaged.
 
-- One theme per system from the star and a mood; the next system's theme settled before the jump, so it can leak through near the wormhole.
-- The ship's own theme inside each system's music: tried when the music comes in, if ACE-Step can be asked for it; dropped if not (wanted, not essential).
+- One theme per system from the star and a mood; the next system's theme made while the player's in the system behind it (in flight, not inside the jump: 6.6 s to load and 15 to 28 s a theme would be a wait, rule 2). Leaking through near its wormhole, to choose by ear, is Later (Russell, 25 Dec).
+- The ship's own theme inside each system's music: after the first whole loop plays (Russell, 25 Dec), if ACE-Step can be asked for it; dropped if not (wanted, not essential).
 - **Themes are made a part at a time** (decided 25 Dec, concept's "Themes"): a bass line from words, then percussion and a melody added by ACE-Step 1.5's lego on its base model, each its own track (`tools/layer_try.py`, `llm-tuning.md`); code sets each part's level, though no level can rescue a part that's empty or wrong. Splitting a finished theme (filters, Demucs stems, a prompt naming three layers; 24 to 25 Dec) was dropped: some parts came out nearly empty.
 - **Who words each part:** in the try-outs the instruments are hand-written stand-ins; in the game the storyteller words each part's instrument from code's star and mood (rule 3), measured like any prompt.
 - **In time and in key together:** lego is meant to follow its context, and Russell heard one theme play well together; checked again on every theme he listens to, and in the game.
@@ -67,14 +67,20 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 
 - Code keeps the facts and rolls the outcome; the AI judges how well the attempt fits (good, fair, poor) and tells what happened. Never stuck: a part always comes back, sour if things went badly.
 - Different ships get different options from the same situation: tested by playing the same system with two ships.
+- The game's first build (Russell, 25 Dec): code rolls one trouble a system and which three of its places hold the theme's three parts; at each, a text box for what you try, the cost shown (code's: what it hits and how long), a string on the console lit as each part comes back (no music yet), and the first system saying what to do. Risk: the storyteller's wait at each try (two questions, a few seconds each), so the box shows the ship thinking, never a blank.
 - Tried in text (24 Dec, `tools/situation_try.py`, three plays with the 9B as the player; `llm-tuning.md`). It runs end to end. Russell played it (25 Dec, in the try-out pages): "quite interesting", so situations go ahead; the asking is fixed when they come into the game:
   - **The judge leans "good":** 7 of 10 ideas good, none poor; an idea repeated word for word was judged good again.
   - **The teller broke rule 4:** it decided the engineer could no longer talk to the machinery, against the player's own words, and made costs permanent (a crew member's voice lost for ever). A cost's facts are code's (rule 3): code rolls what it hits and keeps it; the teller only tells it.
   - **The teller's telling:** it echoes the player's words, once replayed the last telling whole, lets the mechanics show ("the dice say", "2 of 3 steps"), drifts between I, you and we, and opened the wormhole a step early.
 
+## The wormhole and resonances
+
+- The wormholes out stay hidden until the system's three parts are back, then appear and unlock (Russell, 25 Dec: no steering by hand); the way back is open from arriving. Risk: a player who wants to leave before it's solved; never stuck (a part always comes back, sour at worst) answers it.
+- Resonances: the three offers made before the last part comes back, so picking one never waits (rule 2); each with an upside and a cost, code keeping what it does. Risk: offers that read alike, or contradict the player's ship (rule 4).
+
 ## The captain's log
 
-- One entry per jump in the ship's voice, a picture and the theme with each; the voyage published as a page.
+- One entry per jump in the ship's voice, a picture and the theme with each, read in the game first; the voyage published as a page, and read aloud, after the first whole loop plays (Russell, 25 Dec).
 
 ## Tests and tools
 
