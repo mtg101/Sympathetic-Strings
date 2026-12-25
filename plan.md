@@ -21,6 +21,12 @@ The yard's done for now (Russell, 24 Dec: the ship made from words, its look and
 
 - **A ring ship faces the wrong way in flight** (Russell, 25 Dec, seen on Halo Wanderer): it flies edge first, rolling like a wheel, its hub's engines out to one side. Not now: fixed when the ships are next worked on (details in plan-details).
 
+## Later: the rest of what makes the ship yours
+
+- **Its hum:** the kind of hum it has, set from your words, heard as you choose.
+- **Its wormhole jump:** the kind of jump it makes (how it opens, looks and sounds), set from your words, seen as you choose.
+- **Its voice:** how it talks to you, when the voice comes in.
+
 ## Questions for Russell
 
 None just now.
