@@ -285,7 +285,7 @@ func go_to_look() -> void:
 ## On to how it moves: picked meanwhile if the shape's still being made.
 func go_to_moves() -> void:
 	stage = "moves"
-	status.text = "How it flies, its engines and its lights. Watch it lean as it would into a turn, then launch." if model_path != "" else "Pick how it moves while its shape is made, or launch now."
+	status.text = "How it flies, its engines and its lights. Facing the wrong way, or its engines in the wrong place? Turn it and move them here: it flies nose first, its engines' glow at its back." if model_path != "" else "Pick how it moves while its shape is made, or launch now."
 	_show_stage()
 
 

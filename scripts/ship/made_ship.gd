@@ -23,6 +23,8 @@ const FLARE := preload("res://shaders/flare.gdshader")
 const LENGTH := 3.4
 ## How deep a slice of the model counts as its back (a share of its length).
 const BACK_SLICE := 0.08
+## How near a placed engine looks for hull to sit on (a share of the ship's length).
+const ENGINE_REACH := 0.12
 
 ## The model file shown, the look it wears and how it moves.
 var path := ""
@@ -43,6 +45,11 @@ var pivot: Node3D
 var engine_glow: Node3D
 var lamps: Array[MeshInstance3D] = []
 var _model: Node3D
+## The player's turn of it, degrees about its up (ShipMoves.placed), as fitted.
+var _turn := 0
+## Every corner of the model, in the ship's own space, and the box they fill (measured).
+var _points := PackedVector3Array()
+var _extent := AABB()
 var _thrust := 0.0
 var _clock := 0.0
 var _roll := 0.0
@@ -58,6 +65,7 @@ func _init(model_path: String = "", wearing: String = ShipLooks.PLAIN, moving: S
 	name = "Ship"
 	look = wearing
 	moves = moving
+	_turn = int(ShipMoves.placed(moves)["turn"])
 	pivot = Node3D.new()
 	pivot.name = "Pivot"
 	add_child(pivot)
@@ -112,6 +120,11 @@ func move(moving: String) -> void:
 		engine_glow = null
 	if _model == null or path == "":
 		return
+	var chosen := ShipMoves.placed(moves)
+	if int(chosen["turn"]) != _turn:  # (faced another way: fitted and measured afresh, its back the new +Z end)
+		_turn = int(chosen["turn"])
+		_fit()
+		_measure()
 	var picked := ShipMoves.read(moves)
 	if picked["engines"] != "none":
 		_engine(ShipMoves.ENGINES[picked["engines"]]["colour"])
@@ -140,7 +153,9 @@ func thrust() -> float:
 
 ## How long the model is, nose to tail, as fitted (0 with none).
 func length() -> float:
-	return _bounds().size.z * _model.scale.z if _model != null else 0.0
+	if _model == null:
+		return 0.0
+	return _extent.size.z if not _points.is_empty() else _bounds().size.z * _model.scale.z
 
 
 func _process(delta: float) -> void:
@@ -195,7 +210,7 @@ func _show_thrust() -> void:
 func _engine(colour: Color) -> void:
 	engine_glow = Node3D.new()
 	engine_glow.name = "Engine"
-	engine_glow.position = back
+	engine_glow.position = engine_at(ShipMoves.placed(moves))
 	pivot.add_child(engine_glow)
 	var wide := maxf(back_size, 0.15) * 0.5
 	_plume = MeshInstance3D.new()
@@ -244,6 +259,22 @@ func _engine(colour: Color) -> void:
 	engine_glow.add_child(_sparks)
 
 
+## Where its engines sit: at its measured back, or where the player's put them (ShipMoves.placed): across its
+## width and up its height, on the hull's rearmost point near there (the ship's middle if there's no hull near:
+## the hole of a ring).
+func engine_at(chosen: Dictionary) -> Vector3:
+	if not chosen.get("placed", false) or _points.is_empty():
+		return back
+	var middle := _extent.get_center()
+	var at := Vector2(middle.x + float(chosen["across"]) * _extent.size.x * 0.5, middle.y + float(chosen["up"]) * _extent.size.y * 0.5)
+	var reach := LENGTH * ENGINE_REACH
+	var far := -INF
+	for p in _points:
+		if p.z > far and Vector2(p.x, p.y).distance_to(at) < reach:
+			far = p.z
+	return Vector3(at.x, at.y, far if far > -INF else middle.z)
+
+
 ## Where its back, widest points and top are, from its corners (rule 3: measured on the mesh).
 func _measure() -> void:
 	var points := PackedVector3Array()
@@ -251,8 +282,12 @@ func _measure() -> void:
 		var into := _model.transform * _local(mesh)
 		for face_point in mesh.mesh.get_faces():
 			points.append(into * face_point)
+	_points = points
 	if points.is_empty():
 		return
+	_extent = AABB(points[0], Vector3.ZERO)
+	for p in points:
+		_extent = _extent.expand(p)
 	var far := -INF
 	var low_x := INF
 	var high_x := -INF
@@ -307,15 +342,15 @@ static func _shaded(shader: Shader, told: Dictionary) -> ShaderMaterial:
 
 ## Scales the model so its longest side is the ship's length, and centres it.
 func _fit() -> void:
-	_model.scale = Vector3.ONE
-	_model.position = Vector3.ZERO
+	_model.transform = Transform3D.IDENTITY
 	var box := _bounds()
 	var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
 	if longest <= 0.0:
 		return
 	var s := LENGTH / longest
-	_model.scale = Vector3.ONE * s
-	_model.position = -box.get_center() * s
+	var turned := Basis(Vector3.UP, deg_to_rad(float(_turn)))  # (the player's facing, about its up)
+	_model.basis = turned.scaled(Vector3.ONE * s)
+	_model.position = -(_model.basis * box.get_center())
 
 
 ## The model's extent, in its own space.

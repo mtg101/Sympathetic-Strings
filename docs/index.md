@@ -24,6 +24,10 @@ The new dice are rolled after the old ones, so a wormhole already taken keeps it
 
 Russell's look (25 Dec): they draw, "and it's cool". Done.
 
+## 2026-12-25: Which way the ship faces, and where its engines sit
+
+Halo Wanderer, a ring ship, flew edge first, rolling like a wheel with its engines out to one side: the game works out a ship's nose from its picture's outline, and a ring's rim looked like one. Rather than a cleverer guess, Russell's fix: the player chooses. The yard's Moves stage has two more rows: turn the ship left or right an eighth of a turn at a time, and move the engines' glow across and up its back with four arrows; either goes back to the game's guess with a button. It's kept with how the ship moves, so it's in the save and survives a new picture. Not yet played.
+
 ## 2026-12-25: The models and system memory
 
 Russell had felt the game crawl, most in the tunnel and on arriving, and put it down to a model spilling off the 12 GB card into ordinary memory. A watcher (`tools/card_watch.py`) sampled the card once a second through a play and lined it up with the run log's jobs. Nothing spilled. But at one hand-over two models were on the card together, 10.8 of 12.3 GB: the game told the last model to leave and didn't wait. Now it waits, and a second watched play had one model at a time throughout; "it works smoothly".

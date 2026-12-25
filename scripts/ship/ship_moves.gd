@@ -3,7 +3,9 @@ extends RefCounted
 ## How a made ship moves (concept: "The yard", how it moves; Russell, 24 Dec: a step of its own): how it
 ## flies (its hover, its banking into turns, a swimming sway), its engines' glow and its lights, all
 ## code's (golden rule 3), worn by made_ship.gd at the places it measures on the mesh. Kept in the save
-## beside the look as one string, "flies,engines,lights".
+## beside the look as one string, "flies,engines,lights". And which way it faces and where its engines sit,
+## the player's to choose (Russell, 25 Dec 2026: the game's guess from the picture is only where it starts),
+## kept on the end of the same string when chosen: "flies,engines,lights,turn,across,up" (placed()).
 
 ## How it flies: its hover (height and speed), how far it banks into a turn and how quickly it gets
 ## there, and a sway nose to tail (swimming).
@@ -30,6 +32,10 @@ const LIGHTS := {
 	"running": {"words": "Running lights", "hint": "Red on its left, green on its right, at its widest points, blinking."},
 	"beacon": {"words": "Beacon", "hint": "A slow amber pulse on its top."},
 }
+## A turn of the ship about its up, each press (degrees), and a nudge of its engines' place (a share of its
+## half-width or half-height).
+const TURN_STEP := 45
+const NUDGE := 0.25
 ## How a ship moves till it's told otherwise.
 const PLAIN := "steady,blue,none"
 
@@ -44,6 +50,28 @@ static func read(moves: String) -> Dictionary:
 	}
 
 
-## How it moves, as kept in the save.
-static func written(flies: String, engines: String, lights: String) -> String:
-	return "%s,%s,%s" % [flies, engines, lights]
+## How it moves, as kept in the save. set: placed()'s, added only when the player's chosen something there.
+static func written(flies: String, engines: String, lights: String, chosen := {}) -> String:
+	var plain := "%s,%s,%s" % [flies, engines, lights]
+	var turn := posmod(int(chosen.get("turn", 0)), 360)
+	if turn == 0 and not chosen.get("placed", false):
+		return plain
+	if not chosen.get("placed", false):
+		return "%s,%d,," % [plain, turn]
+	return "%s,%d,%s,%s" % [plain, turn, _share(chosen.get("across", 0.0)), _share(chosen.get("up", 0.0))]
+
+
+## The player's own facing and engine place, read from its string: {turn: degrees about its up, from how the
+## game faced it; placed: whether they've put the engines somewhere; across, up: where, -1 to 1 across its width
+## (left to right, seen from behind) and its height}. Nothing chosen: no turn, the engines where code measures
+## its back.
+static func placed(moves: String) -> Dictionary:
+	var parts := moves.split(",")
+	var turn := posmod(int(parts[3]), 360) if parts.size() > 3 and parts[3].is_valid_int() else 0
+	var put := parts.size() > 5 and parts[4].is_valid_float() and parts[5].is_valid_float()
+	return {"turn": turn, "placed": put,
+		"across": clampf(float(parts[4]), -1.0, 1.0) if put else 0.0, "up": clampf(float(parts[5]), -1.0, 1.0) if put else 0.0}
+
+
+static func _share(value: float) -> String:
+	return str(snappedf(clampf(value, -1.0, 1.0), 0.01))

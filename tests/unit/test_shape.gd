@@ -254,6 +254,28 @@ func test_how_it_moves_is_its_own_step_its_glow_at_the_back_its_lights_where_mea
 	assert_object(made.engine_glow).is_null()
 	assert_str(made.moves).is_equal("swims,none,running")
 	assert_str(yard.ship_from_fields()["model"]["moves"]).is_equal("swims,none,running")
+	yard.strip.moving.engine_buttons["blue"].pressed.emit()
+	var guessed: Vector3 = made.engine_glow.position
+	var long: float = made.length()
+	var wide: float = made.right.x - made.left.x
+	yard.find_child("TurnLeft", true, false).pressed.emit()  # (the player's own facing: an eighth of a turn a press)
+	yard.find_child("TurnLeft", true, false).pressed.emit()
+	assert_str(made.moves).is_equal("swims,blue,running,90,,")
+	assert_float(made.length()).is_equal_approx(wide, 0.02)  # (a quarter turn: what was its width is its length)
+	assert_float(made.right.x - made.left.x).is_equal_approx(long, 0.02)
+	assert_float(made.engine_glow.position.z).is_greater(made.length() * 0.4)  # (its engines at the new back)
+	assert_str(yard.strip.moving.faces_note.text).is_equal("Turned 90° left")
+	yard.find_child("FacesAsMade", true, false).pressed.emit()
+	assert_bool(made.engine_glow.position.is_equal_approx(guessed)).is_true()  # (back as the game faced it)
+	yard.find_child("EngineUp", true, false).pressed.emit()  # (the engines put where the player says)
+	yard.find_child("EngineRight", true, false).pressed.emit()
+	assert_str(made.moves).is_equal("swims,blue,running,0,0.25,0.25")
+	assert_float(made.engine_glow.position.x).is_greater(guessed.x)
+	assert_float(made.engine_glow.position.y).is_greater(guessed.y)
+	assert_str(yard.ship_from_fields()["model"]["moves"]).is_equal("swims,blue,running,0,0.25,0.25")  # (kept with the ship)
+	yard.find_child("EnginesAsMade", true, false).pressed.emit()
+	assert_str(made.moves).is_equal("swims,blue,running")
+	assert_bool(made.engine_glow.position.is_equal_approx(guessed)).is_true()
 
 
 func test_a_made_ship_banks_into_a_turn_and_hovers() -> void:
