@@ -110,6 +110,22 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **Spilling into ordinary memory** (Russell, painting in the yard): with the 9B loaded (5.3 GB on the card) and ComfyUI keeping Klein and its encoder loaded beside it, the card was full (11.6 of 12.3 GB, ComfyUI 0.3 GB free) and 1.3 GB had spilled into ordinary memory (Windows' shared GPU memory), which slows everything on the card. Starting ComfyUI with `--disable-smart-memory` (Klein leaving the card after each picture) wasn't enough: restarted, the 9B's server still held 6.3 GB (0.9 GB of it spilled), ComfyUI 3.4 GB, and the first picture was still painting minutes after it started. The two don't fit together beside Godot and the desktop, so the 9B now lets the card go whenever the painter takes it (`makers.gd`'s `KEPT`: the painter and the rough shaper only); the background question took 7.4 s with the 9B loading. Measured in the game when Russell next plays.
 
+## 2026-12-25: The captain's log entries (one round)
+
+`tests/live/test_live_log.gd` (`run_tests.py --llm test_live_log`): five systems rolled by code (seeds 1 to 5) and worded by the 9B in every layer, a different stay played out in each by code (set tries, code's dice for how they went: put right and a resonance taken; one part back and left; passed through; a sour part and the resonance left behind; a few tries and left), then each entry asked exactly as the game asks (`captains_log.gd`: one ask, the concept's whaler as the ship, "dry, fond of the captain, and never impressed" as its voice). 1.1 to 1.8 s an ask (1.2 and 1.4 on average). As with the resonances, each run has the 9B word the systems afresh, so the two runs' asks aren't word for word the same. Records in `reports/log_live/live-1.md` (before) and `live-2.md` (after).
+
+**The asking, before:** "\"I\" for yourself and \"the captain\" for the captain", and a stay left unfinished said as "1 of its 3 parts heard". **After:** "The captain is only ever \"the captain\" or \"they\": never \"he\" or \"she\", you don't know which", and "2 parts still lost".
+
+| Measured on the five entries | Before (`live-1`) | After (`live-2`) |
+|---|---|---|
+| The captain called "he" (counted by hand before; a flag after) | 5 | 0 |
+| The parts still lost got wrong ("leaving one part silent among three") | 1 | 0 |
+| Left empty; not first person; a list or heading; over four sentences | 0 | 0 |
+| Over its limit before code cut it (600 then; one of 708 letters) | 0 | 1 |
+| Something told that isn't in the facts, read by hand | 2 small ("sing louder"; "his own resonance") | 5 small ("silence the low bass"; "their own resonance"; a shimmer that "returned to sleep"; power "low enough to keep us running"; "a fragment of melody" where no part came back) |
+
+**What it means:** given code's facts as a list and told to have an opinion, the 9B writes a readable entry in the ship's voice, tells the tries in order without listing them, and adds no new happenings, though it muddles some of what it was given (the table's last row); unless told, it makes the captain a man. The limit's now 800 letters (the 708 one read well whole; cut at a sentence it lost its opinion). One round, and it stops. Left for the plan's round on the asking, if play shows them: the voice leaning on one phrase of the personality ("not impressed" in three of five after); the resonance left behind called the captain's own; small muddles of who did what.
+
 ## 2026-12-25: Resonances' three offers (one round)
 
 `tests/live/test_live_resonance.gd` (`run_tests.py --llm test_live_resonance`): five systems rolled by code (seeds 1 to 5, each as jumped into) and worded by the 9B in every layer, then each one's three offers asked exactly as the game asks (`resonance.gd`: one ask, code's three pairs of ingredients, the concept's whaler as the ship). 1.3 to 2.2 s an ask. The two runs' asks aren't word for word the same: each run has the 9B word the systems afresh (seed 3's bass "lower strings" one run, "deep strings" the next), and code's "a ice world" became "an ice world" between them. Records in `reports/resonance_live/live-1.md` (before) and `live-2.md` (after).

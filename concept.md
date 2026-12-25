@@ -160,7 +160,7 @@ You type or say what you try. The AI judges how well it fits the ship sheet and 
 
 ## The captain's log
 
-- One entry per jump, written by the ship in its own voice, with its own opinion of your decisions.
+- One entry per jump, written by the ship in its own voice, with its own opinion of your decisions. Built (25 Dec 2026): the entry's about the system just left, from code's facts of the stay; the ship never calls the captain he or she.
 - A picture and the system's theme with each entry, so a voyage reads as a short book and plays as an album.
 - Published as a web page the player can share.
 - **Later: the page carries the ship.** A friend loads it, and your ship turns up in their galaxy, already modelled and with its memories. Just an idea for later, not planned (Russell, 24 Dec 2026); when it comes, someone else's words would be shown and fed to the AI, so how they're kept safe is decided then.

@@ -35,6 +35,7 @@ const INPUTS := {
 	"jump": {"key": KEY_J, "pad": JOY_BUTTON_RIGHT_SHOULDER},
 	"situation": {"key": KEY_T, "pad": JOY_BUTTON_LEFT_SHOULDER},
 	"resonance": {"key": KEY_R, "pad": JOY_BUTTON_DPAD_UP},
+	"log": {"key": KEY_L, "pad": JOY_BUTTON_DPAD_DOWN},
 }
 
 const SHOT_SECONDS := 4.0

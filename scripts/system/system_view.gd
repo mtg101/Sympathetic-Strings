@@ -26,6 +26,8 @@ const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const ShipPanel = preload("res://scripts/system/ship_panel.gd")
 const ResonancePanel = preload("res://scripts/system/resonance_panel.gd")
 const Resonance = preload("res://scripts/galaxy/resonance.gd")
+const LogPanel = preload("res://scripts/system/log_panel.gd")
+const CaptainsLog = preload("res://scripts/galaxy/captains_log.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const PlacePanel = preload("res://scripts/system/place_panel.gd")
 const SituationPanel = preload("res://scripts/system/situation_panel.gd")
@@ -57,6 +59,7 @@ var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var ship_panel: ShipPanel
 var resonance_panel: ResonancePanel
+var log_panel: LogPanel
 var resonance_button: Button  # shown while the system owes the ship a resonance
 var place_panel: PlacePanel
 var situation_panel: SituationPanel
@@ -104,6 +107,7 @@ func _ready() -> void:
 	Game.system_writer.worded.connect(_on_worded)
 	Game.system_writer.painted.connect(_on_painted)
 	Game.system_writer.composed.connect(_on_composed)
+	Game.system_writer.logged.connect(func(_jump: int) -> void: log_panel.reword(game))
 	if not Game.theme_player.play(system):  # (its music, if it's made: the parts that are back)
 		Game.theme_player.stop()
 	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
@@ -378,6 +382,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		deal()
 	elif event.is_action_pressed("resonance"):
 		choose_resonance()
+	elif event.is_action_pressed("log"):
+		_show_map(log_panel, not log_panel.visible)
 	elif event.is_action_pressed("camera_view"):
 		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
@@ -418,12 +424,18 @@ func say(words: String) -> void:
 
 func _show_map(which: Control, on: bool) -> void:
 	var was_dealing := situation_panel.visible
+	var was_reading := log_panel.visible
 	system_map.visible = which == system_map and on
 	galaxy_map.visible = which == galaxy_map and on
 	ship_panel.visible = which == ship_panel and on
 	place_panel.visible = which == place_panel and on
 	situation_panel.visible = which == situation_panel and on
 	resonance_panel.visible = which == resonance_panel and on
+	log_panel.visible = which == log_panel and on
+	if log_panel.visible:
+		log_panel.show_log(game)
+	elif was_reading and not jumping and not Game.theme_player.play(system):
+		Game.theme_player.stop()  # (an entry's music was playing: back to this system's, or none)
 	if resonance_panel.visible:
 		resonance_panel.show_offers(game, system)
 	for part in hud:
@@ -448,7 +460,7 @@ func _show_map(which: Control, on: bool) -> void:
 ## (or at the tunnel's most time, whatever's made). Saved as it goes, so a quit mid-jump comes out there.
 func jump() -> void:
 	var hole := _here()
-	if jumping or trip != null or str(hole.get("kind", "")) != "wormhole":
+	if jumping or trip != null or str(hole.get("kind", "")) != "wormhole" or _covered():  # (never under an open page)
 		return
 	jumping = true
 	var from := str(system["id"])
@@ -458,6 +470,8 @@ func jump() -> void:
 	Game.theme_player.stop()  # (this system's music left behind)
 	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
 	game["jumps"] = int(game.get("jumps", 0)) + 1
+	var entry := CaptainsLog.enter(game, system)  # (the stay's facts, code's; worded behind the next system's words)
+	RunLog.write("log_entry", {"jump": entry["jump"], "system": from, "facts": entry["facts"]})
 	Game.save()
 	RunLog.write("jump", {"from": from, "to": to, "through": hole["id"]})
 	Game.system_writer.write(game, next)  # (its words, first: what the tunnel waits for)
@@ -468,7 +482,7 @@ func jump() -> void:
 
 ## Whether a map or a page is open over the system.
 func _covered() -> bool:
-	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible or situation_panel.visible or resonance_panel.visible
+	return [system_map, galaxy_map, ship_panel, place_panel, situation_panel, resonance_panel, log_panel].any(func(page: Control) -> bool: return page.visible)
 
 
 func _on_place_picked(id: String) -> void:
@@ -764,6 +778,7 @@ func _build_ui() -> void:
 	buttons.add_child(resonance_button)
 	for b in [["Here  (P)", func() -> void: _show_map(place_panel, not place_panel.visible)],
 			["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
+			["Log  (L)", func() -> void: _show_map(log_panel, not log_panel.visible)],
 			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
 			["Galaxy map  (G)", func() -> void: _show_map(galaxy_map, not galaxy_map.visible)],
 			["Menu  (Esc)", func() -> void: menu.open()]]:
@@ -834,6 +849,10 @@ func _build_ui() -> void:
 	resonance_panel.picked.connect(func(r: Dictionary) -> void:
 		_resonance_done("Now ringing in your ship: %s." % ShipSheet.double_edged(str(r["what"]), str(r["cost"]))))
 	resonance_panel.left_behind.connect(func() -> void: _resonance_done("You leave %s's resonance behind." % system["name"]))
+	log_panel = LogPanel.new()
+	layer.add_child(log_panel)
+	log_panel.closed.connect(_show_map.bind(null, false))
+	log_panel.theme_asked.connect(func(id: String) -> void: Game.theme_player.play(game["galaxy"]["systems"].get(id, {})))
 	place_panel = PlacePanel.new()
 	layer.add_child(place_panel)
 	place_panel.closed.connect(_show_map.bind(null, false))

@@ -16,6 +16,12 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: The captain's log, read in the game
+
+Each jump now leaves an entry in the captain's log, about the system just left. Code keeps the facts of the stay (what you tried where, how its dice had it go, what it cost, which parts of the music came back, the wormhole rung open, the resonance taken or left), and the ship words them in its own voice, with its own opinion of you, straight after the next system's words are written: nothing waits on it, and till it's done the entry reads as the plain facts. The Log page (L) lists them newest first, each with a picture of its system and a button to hear its theme as you left it. Going back through a system tells only what's new.
+
+The first five live entries read well ("I suppose he thinks running away is a decision, but all I heard was brass pipes humming sad songs we never asked for") but called the captain "he" every time. One round on the asking: never again in five, measured in `llm-tuning.md`. With the log the whole loop is built: a system put right, its resonance, its new wormhole, a jump, and the log of it. None of it has been played by a person yet; that's next.
+
 ## 2026-12-25: Resonances, earned
 
 A system put right now leaves something ringing in your ship. Code rolls three pairs of things from the system (its star, what broke its music, what was at fault at a place, a planet or a wreck by name, a sound from its theme) and the 9B makes one resonance of each pair, a gift and its cost, told your ship's own words so it can't contradict them. They're worded as you arrive, with the system's other words, so when the last part comes back there's nothing to wait for: close the telling and the three are there to pick from. Put it off and a button keeps it; leave all three behind if none suits. The one you pick goes on the Ship page, and from the next place on the judge weighs what you try against it, as it does your keynote. Six at most: a seventh means letting one go.

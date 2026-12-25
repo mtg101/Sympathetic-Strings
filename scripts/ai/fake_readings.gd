@@ -45,6 +45,8 @@ static func answer(title: String, messages: Array) -> Variant:
 				if line.length() > 3 and line[0].is_valid_int() and line.substr(1, 2) == ". ":
 					offers.append({"what": "A plain echo of %s" % line.substr(3).get_slice(";", 0), "cost": "it hums at the wrong moments"})
 			said = {"offers": offers}
+		"log entry":  # (plain: the ship counting the facts it was given)
+			said = {"entry": "I have logged %d things from that system. The captain did what the captain does." % asked.count("\n- ")}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":
