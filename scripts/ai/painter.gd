@@ -27,7 +27,9 @@ func describe() -> String:
 	return "none"
 
 
-## ask: {"prompt": words, "seed": int, "reference": a PNG to start from, or ""}.
+## ask: {"prompt": words, "seed": int, "reference": a PNG to start from, or ""}, and for a picture that isn't
+## the yard's: "width", "height" (384 each if not said) and "cut" (false: kept whole, not cut out on black;
+## a planet's map).
 func paint(_ask: Dictionary, _out_path: String) -> Dictionary:
 	await get_tree().process_frame
 	return {"ok": false, "path": "", "error": "no painter", "ms": 0}

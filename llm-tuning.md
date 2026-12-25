@@ -184,7 +184,25 @@ The game's own questions (`scripts/galaxy/system_words.gd`), asked by the live t
 - **Changed:** code rolls the sound each name begins with (`galaxy.gd` SOUNDS: better dice, not a rule that corrects the model); the system prompt says everything is seen from a passing ship, not to say the mood's word, repeat what's been said, restate a kind or start "From orbit"; the sky is told the star's been described; each unnamed planet's line gives its numbered name.
 - **After:** the names, the viewpoint, the sky and the leaked name were fixed. Still there: a long list (seed 41, six planets) restates each kind and its lack of life flatly ("an ice world stripped of life"); "Logan" is an everyday name; two stars rolled the same sound ("Su") and sound alike. **Worse:** the extras' looks shrank to fragments ("a station near Sumar V"), the "who made it" lost.
 - **Read as one place:** both rounds judged by Claude reading the five reports whole (not blind): each system holds together (its star's colour carried into its planets, the mood kept), seed 41's flat list the weakest. Russell's read comes from playing it.
-- **What it means:** the round stops here, as agreed. The extras' looks are fixed in the next step, where the painter needs a real description of each station (an extra asked on its own, as each picture will be); the long list, if it reads flat in play, splits into a question a planet.
+- **What it means:** the round stops here, as agreed. The extras' looks are fixed when the other places are painted (in the plan's Later), where the painter needs a real description of each station (an extra asked on its own, as each picture will be); the long list, if it reads flat in play, splits into a question a planet.
+
+## 2026-12-25: Planets, painted or drawn (a try-out sheet)
+
+A scratch script painted three whole-planet maps on Klein (768 x 384, the yard's 2 steps, no cut-out) from code's frame ("a flat texture map of the whole surface of a {kind}, the globe unwrapped … as an equirectangular world map … no space, no stars, no planet edge"), wrapped them once on a sphere and lit them in numpy (the star's light, a soft day/night edge, an atmosphere rim, noise clouds on the earth-like one), beside the same kinds drawn by a shader alone, and a giant's bands. 5 s a map once Klein was loaded (28 s with its load). Painted and wrapped looked most like planets (the rocky one a Mars, the ice one cracked all over, every side different, no seam once the map's edges were blended); shader-only looked cartoon-like, except a giant's bands, which looked right. **Klein painted Earth itself** for "an ocean world … continents" asked as a world map (Africa, Australia, a map's border lines): the frame must ask for an alien world. Russell picked painted rocky worlds and shader giants.
+
+## 2026-12-25: Planets' maps, from the 9B's words (one round)
+
+The game's maps layer (`system_words.gd`: for each rocky world the 9B describes its surface, which code puts in `MAP_FRAME` for Klein, 768 x 384, not cut out; for each giant it picks three band colours from code's palette), asked and painted by `tests/live/test_live_system_words.gd` on the same five seeds, every map laid out on a sheet (`reports/system_words/maps-round0/sheet.png`, `maps-round1/`, local only). 14 maps a round: 31 s for the first with Klein's load, then 5.4 to 5.6 s each.
+
+| Round | Flat maps | A planet floating on a background | Earth's continents |
+|---|---|---|---|
+| Before | 6 of 14 | 8 (one as a diamond) | 1 (seed 3) |
+| After | 14 of 14 | 0 | 1 (seed 3, still) |
+
+- **Before:** the 9B described each planet whole ("a silent marble of white ice", "a fractured sphere", "a stark diamond"), and Klein painted exactly that, a globe on a background, whatever the frame said. The maps whose words were only ground (dunes, cracked ice, craters) came out flat.
+- **Changed:** the 9B is told to describe only the ground, never the planet itself (its shape, how it looks from space, its light); the frame leads with "a flat top-down terrain texture filling the whole frame edge to edge" and ends "only the ground: no planet, no sphere".
+- **After:** every map flat. Still there: seed 3's earth-like world keeps Earth's continents (its words, "continents meet teeming life", say no more than that); the giants' colours are mostly cream, white and grey, and seldom palest first. Some maps read strange but follow their words (an ocean world of blue storms on "deep orange fire").
+- **What it means:** the round stops here. An earth-like world's words need their own shapes of land (code could roll how much is sea and how the land lies, so the 9B describes those); the giants' colours could come from code's dice by kind, the 9B only choosing among them. Both if they look wrong in play.
 
 <!-- Template for an entry:
 

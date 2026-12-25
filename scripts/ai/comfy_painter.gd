@@ -74,6 +74,12 @@ func paint(ask_for: Dictionary, out_path: String) -> Dictionary:
 	flow["76"]["inputs"]["value"] = str(ask_for.get("prompt", ""))
 	flow["77:86"]["inputs"]["noise_seed"] = int(ask_for.get("seed", 1))
 	flow["78"]["inputs"]["filename_prefix"] = "strings_yard"
+	flow["77:84"]["inputs"]["value"] = int(ask_for.get("width", 384))
+	flow["77:85"]["inputs"]["value"] = int(ask_for.get("height", 384))
+	if not bool(ask_for.get("cut", true)):  # (kept whole: the painting itself saved, the cut-out's nodes left out)
+		for node in ["bgm", "bg", "inv", "join"]:
+			flow.erase(node)
+		flow["78"]["inputs"]["images"] = ["77:82", 0]
 	var sent := await _ask(HTTPClient.METHOD_POST, COMFY + "/prompt", JSON.stringify({"prompt": whole_numbers(flow)}), 30.0)
 	var queued: Variant = JSON.parse_string(sent["body"].get_string_from_utf8()) if sent["ok"] else null
 	if not queued is Dictionary or not queued.has("prompt_id"):

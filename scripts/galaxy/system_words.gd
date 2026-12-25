@@ -1,8 +1,9 @@
 extends RefCounted
 # gdlint: disable=max-line-length
 ## A system in words (concept: "The systems"): the words model names and describes what code's dice
-## rolled (galaxy.gd), a layer at a time, each told the ones before: the star, the sky, the planets, the
-## extras. Code keeps every fact (golden rule 3): which planets there are, their kinds and life, which earn a
+## rolled (galaxy.gd), a layer at a time, each told the ones before: the star, the sky, the planets, how
+## they're painted (the maps layer: a rocky world's surface for the painter, inside code's MAP_FRAME; a
+## giant's three band colours, from code's palette), the extras. Code keeps every fact (golden rule 3): which planets there are, their kinds and life, which earn a
 ## name of their own, how many extras and what. The model gives only names and looks; a fact it adds is
 ## never read (an answer's planets are matched to code's by id, its unasked-for names dropped).
 ##
@@ -17,7 +18,17 @@ extends RefCounted
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
-const LAYERS := ["star", "sky", "planets", "extras"]
+const LAYERS := ["star", "sky", "planets", "maps", "extras"]
+## The colours a giant's bands are picked from (the model picks names; code holds the colours).
+const BAND_COLOURS := {
+	"cream": "efe3c4", "sand": "d9b98a", "ochre": "c48a3f", "rust": "a5502e", "brick": "8a3b2a", "chestnut": "6b3f2a",
+	"amber": "e0a040", "gold": "e8c860", "olive": "8a8a4a", "teal": "3f8f8f", "turquoise": "5fc0c0", "sky": "8fc4e8",
+	"cobalt": "3f62b0", "navy": "26355f", "lavender": "a89ac8", "violet": "6a4a9a", "rose": "c88a9a", "grey": "9a9a9a",
+	"slate": "5a6470", "white": "f2f2ee",
+}
+## The painter's frame round the model's words for a rocky world's map: the globe unwrapped, an alien one
+## (asked for "a world map", Klein painted Earth's own continents: llm-tuning.md, 25 Dec 2026).
+const MAP_FRAME := "A flat top-down terrain texture filling the whole frame edge to edge, the surface of an alien %s seen straight down, unwrapped as an equirectangular map, evenly lit, no shadows: %s Its own coastlines and shapes, not Earth's. Only the ground: no planet, no sphere, no globe, no planet edge, no space, no stars, no text, no labels, no grid, no border."
 const NAME_LIMIT := 30
 const LOOK_LIMIT := 400
 
@@ -54,6 +65,12 @@ static func question(sys: Dictionary, layer: String) -> Dictionary:
 		"planets":
 			asked = "Its planets, nearest the star first:\n%s\nFor each, one sentence on how it looks from orbit. Give a name only to those marked 'a name of its own', beginning with the sound given; the others keep the names they have (leave their names empty, and call them nothing else)." % "\n".join(sys["planets"].map(_planet_line))
 			schema = _list("system planets", "planets", sys["planets"])
+		"maps":
+			asked = "Its planets, to be painted:\n%s\nFor each rocky world, describe only its ground, as a painter would draw it on a flat map, in one or two sentences: its colours, its land, seas, ice, cracks or craters, and clouds if it has air; its coastlines its own, never Earth's, the Moon's or Mars's. Never the planet itself: not its shape (sphere, globe, marble, orb), not how it looks from space, not its light. For each giant, pick its three band colours from the list, palest first; leave its surface empty." % "\n".join(sys["planets"].map(func(b: Dictionary) -> String: return "- %s (%s): a %s" % [b["id"], b["name"], b["type"]]))
+			var ids: Array = sys["planets"].map(func(b: Dictionary) -> String: return str(b["id"]))
+			var colours := {"type": "array", "items": {"type": "string", "enum": BAND_COLOURS.keys()}, "minItems": 3, "maxItems": 3}
+			var item := {"type": "object", "required": ["id", "surface", "colours"], "properties": {"id": {"type": "string", "enum": ids}, "surface": {"type": "string"}, "colours": colours}}
+			schema = _object("system maps", {"maps": {"type": "array", "items": item, "minItems": ids.size(), "maxItems": ids.size()}})
 		"extras":
 			asked = "Near its planets:\n%s\nFor each, a name beginning with the sound given, and one sentence on how it looks and who made it, fitting what's already here." % "\n".join(sys["extras"].map(_extra_line.bind(sys)))
 			schema = _list("system extras", "extras", sys["extras"])
@@ -79,6 +96,18 @@ static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
 			words["star"] = _clean(answer.get("look", ""), LOOK_LIMIT)
 		"sky":
 			words["sky"] = _clean(answer.get("look", ""), LOOK_LIMIT)
+		"maps":
+			var said := {}
+			for each in answer.get("maps", []):
+				if each is Dictionary:
+					said[str(each.get("id", ""))] = each
+			for body in sys["planets"]:
+				var one: Dictionary = said.get(str(body["id"]), {})
+				if giant(body):
+					var picked: Array = (one.get("colours", []) as Array).filter(func(c: Variant) -> bool: return BAND_COLOURS.has(str(c)))
+					words["bands:" + str(body["id"])] = picked.slice(0, 3) if picked.size() >= 3 else []
+				else:
+					words["surface:" + str(body["id"])] = _clean(one.get("surface", ""), LOOK_LIMIT)
 		"planets", "extras":
 			var said := {}
 			for each in answer.get(layer, []):
@@ -102,6 +131,25 @@ static func _number_planets(sys: Dictionary) -> void:
 		var body: Dictionary = planets[i]
 		if not (named and bool(body.get("special", false))):
 			body["name"] = "%s %s" % [sys["name"], Galaxy.ROMAN[i]]
+
+
+## Whether a planet's a giant (drawn by shader, never painted).
+static func giant(body: Dictionary) -> bool:
+	return str(body.get("type", "")).contains("giant")
+
+
+## The painter's prompt for a rocky world's map ("" if its surface isn't written yet).
+static func map_prompt(sys: Dictionary, body: Dictionary) -> String:
+	var surface := look(sys, "surface:" + str(body["id"]))
+	return "" if surface == "" or giant(body) else MAP_FRAME % [body.get("type", "planet"), surface]
+
+
+## A giant's three band colours, palest first ([] if not picked yet).
+static func bands(sys: Dictionary, body: Dictionary) -> Array[Color]:
+	var out: Array[Color] = []
+	for name in sys.get("words", {}).get("bands:" + str(body["id"]), []):
+		out.append(Color.html(str(BAND_COLOURS.get(str(name), "9a9a9a"))))
+	return out
 
 
 ## What's been written so far, a line each, for the next layer.

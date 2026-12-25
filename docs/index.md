@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: The star and planets painted
+
+A system's star now churns and glows (a shader, no card time), each rocky world is painted, and each giant has bands. For a rocky world the 9B describes its ground and Klein paints it as one flat map of the whole globe, wrapped once round the planet by a shader that lights it from the star, with an atmosphere's glow and drifting clouds by its kind (a molten world's hot parts glow). For a giant the 9B picks three colours from code's list, and a shader draws its bands, with rings where code rolled them. A place view (P, or Here) says what the place is, its words and its map. Russell picked the way from a try-out sheet: painted planets looked like planets, shader-only ones like cartoons, except the giants. One round on the asking: before, 8 of 14 maps came out as a planet floating on a background, because the 9B described the planet, not its ground; after, 14 of 14 were flat. About 5.5 s a map once Klein's loaded. Russell saw them in the game: "we have planets and suns".
+
 ## 2026-12-25: The system in words
 
 A system now gets its words while the player flies: the 9B names the star (the system takes its name) and says how it, the far-off sky, each planet and each station, ship or obelisk looks, a layer at a time, each told the ones before. Code rolls more first, so the model never picks from nothing: the system's mood, each planet's kind (by how warm its orbit is) and any life, which planets earn a name of their own, up to two extras by the planets (small markers to fly to for now), and the sound each name begins with. Stand-in names show until each layer comes; the names show on the labels and maps, and arriving shows the place's look. One round of tuning on five seeds: no contradictions either side; the names stopped repeating (two stars called Cinder before) and the star is seen from space, not over "cold ground"; the extras' looks came out as fragments, fixed next with their pictures.

@@ -28,6 +28,7 @@ const INPUTS := {
 	"galaxy_map": {"key": KEY_G, "pad": JOY_BUTTON_Y},
 	"camera_view": {"key": KEY_C, "pad": JOY_BUTTON_RIGHT_STICK},
 	"ship_panel": {"key": KEY_S, "pad": JOY_BUTTON_X},
+	"place_panel": {"key": KEY_P, "pad": JOY_BUTTON_LEFT_STICK},
 }
 
 const SHOT_SECONDS := 4.0

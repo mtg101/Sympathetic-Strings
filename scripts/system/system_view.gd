@@ -1,7 +1,8 @@
 extends Node3D
 ## In a system: the open game's current system built from code's dice (galaxy.gd), with the ship
 ## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
-## it all; the planets are plain grey spheres until the AI gives them looks; the belt is a ring of
+## it all (its surface churning, a glow round it); a rocky planet wears its painted map once it's made, grey
+## till then, and a giant its bands (planet_look.gd); the belt is a ring of
 ## rocks; a station, ship or obelisk is a small marker till it's painted; the wormholes are rings, shut
 ## until the system's music is whole. Its names and looks are written while the player flies
 ## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
@@ -23,9 +24,13 @@ const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
 const SystemMap = preload("res://scripts/system/system_map.gd")
 const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const ShipPanel = preload("res://scripts/system/ship_panel.gd")
+const PlacePanel = preload("res://scripts/system/place_panel.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
+const PlanetLook = preload("res://scripts/space/planet_look.gd")
+const STAR := preload("res://shaders/star.gdshader")
+const STAR_GLOW := preload("res://shaders/star_glow.gdshader")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
@@ -39,6 +44,7 @@ var menu: GameMenu
 var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var ship_panel: ShipPanel
+var place_panel: PlacePanel
 var trip: Flight
 var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
@@ -73,6 +79,7 @@ func _ready() -> void:
 	_build_ui()
 	_say_where()
 	Game.system_writer.worded.connect(_on_worded)
+	Game.system_writer.painted.connect(_on_painted)
 	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
 	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
 		if arg == "--open=system_map":
@@ -226,10 +233,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_map(galaxy_map, not galaxy_map.visible)
 	elif event.is_action_pressed("ship_panel"):
 		_show_map(ship_panel, not ship_panel.visible)
+	elif event.is_action_pressed("place_panel"):
+		_show_map(place_panel, not place_panel.visible)
 	elif event.is_action_pressed("camera_view"):
 		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
-		if system_map.visible or galaxy_map.visible or ship_panel.visible:
+		if _covered():
 			_show_map(null, false)
 		else:
 			menu.open()
@@ -258,8 +267,11 @@ func _show_map(which: Control, on: bool) -> void:
 	system_map.visible = which == system_map and on
 	galaxy_map.visible = which == galaxy_map and on
 	ship_panel.visible = which == ship_panel and on
+	place_panel.visible = which == place_panel and on
 	for part in hud:
-		part.visible = not (system_map.visible or galaxy_map.visible or ship_panel.visible)
+		part.visible = not _covered()
+	if place_panel.visible:
+		place_panel.show_place(system, str(game["where"]["at"]) if trip == null else trip.destination)
 	if ship_panel.visible:
 		ship_panel.show_ship(game.get("ship", {}))
 	if system_map.visible:
@@ -267,6 +279,11 @@ func _show_map(which: Control, on: bool) -> void:
 		system_map.show_system(system)
 	if galaxy_map.visible:
 		galaxy_map.show_galaxy(game["galaxy"], str(system["id"]))
+
+
+## Whether a map or a page is open over the system.
+func _covered() -> bool:
+	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible
 
 
 func _on_place_picked(id: String) -> void:
@@ -297,14 +314,20 @@ func _say_where() -> void:
 
 
 ## A layer of this system's words came: its names shown again (the looks are read as they're needed).
-func _on_worded(system_id: String, _layer: String) -> void:
+func _on_worded(system_id: String, layer: String) -> void:
 	if system_id != str(system["id"]):
 		return
+	if layer == "maps":
+		for body in system["planets"]:
+			if SystemWords.giant(body):
+				_dress(body)
 	title.text = str(system["name"])
 	for p in Galaxy.places(system):
 		if labels.has(p["id"]):
 			labels[p["id"]].text = str(p["name"])
 	_say_where()
+	if place_panel.visible:
+		_show_map(place_panel, true)  # (filled again with what's just come)
 
 
 func _build_space() -> void:
@@ -320,18 +343,17 @@ func _build_space() -> void:
 		var mesh := SphereMesh.new()
 		mesh.radius = float(body["radius"])
 		mesh.height = float(body["radius"]) * 2.0
-		mesh.radial_segments = 48
-		mesh.rings = 24
-		var look := StandardMaterial3D.new()
-		var grey := float(body["grey"])
-		look.albedo_color = Color(grey, grey, grey * 1.05)
-		look.roughness = 0.9
+		mesh.radial_segments = 64
+		mesh.rings = 32
 		var planet := MeshInstance3D.new()
 		planet.name = str(body["id"])
 		planet.mesh = mesh
-		planet.material_override = look
 		planet.position = Galaxy.position(body)
 		add_child(planet)
+		_dress(body)
+		var ring := PlanetLook.rings(system, body)
+		if ring != null:
+			planet.add_child(ring)
 		_add_label(str(body["id"]), str(body["name"]), planet.position + Vector3(0, float(body["radius"]) + 2.0, 0))
 	for extra in system.get("extras", []):
 		_add_extra(extra)
@@ -364,18 +386,31 @@ func _add_star(star: Dictionary, at: Vector3, called: String) -> void:
 	var mesh := SphereMesh.new()
 	mesh.radius = float(star["radius"])
 	mesh.height = float(star["radius"]) * 2.0
-	var look := StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.albedo_color = colour
-	look.emission_enabled = true
-	look.emission = colour
-	look.emission_energy_multiplier = 3.0
+	mesh.radial_segments = 64
+	mesh.rings = 32
+	var look := ShaderMaterial.new()
+	look.shader = STAR
+	look.set_shader_parameter("colour", colour)
+	look.set_shader_parameter("seed", float(absi(hash(str(system["id"]) + called)) % 1000))
 	var sun := MeshInstance3D.new()
 	sun.name = called
 	sun.mesh = mesh
 	sun.material_override = look
 	sun.position = at
 	add_child(sun)
+	var square := QuadMesh.new()
+	square.size = Vector2.ONE * float(star["radius"]) * 6.0
+	var halo := ShaderMaterial.new()
+	halo.shader = STAR_GLOW
+	halo.set_shader_parameter("colour", colour)
+	halo.set_shader_parameter("star", 1.0 / 3.0)
+	var glow := MeshInstance3D.new()
+	glow.name = called + "Glow"
+	glow.mesh = square
+	glow.material_override = halo
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.position = at
+	add_child(glow)
 	var light := OmniLight3D.new()
 	light.light_color = colour
 	light.light_energy = 2.5 if called == "Star" else 1.2
@@ -410,6 +445,28 @@ func _add_belt(belt: Dictionary) -> void:
 	belt_node.name = "Belt"
 	belt_node.multimesh = many
 	add_child(belt_node)
+
+
+## A planet's look put on (again): its painted map, or its bands, as far as they're made.
+func _dress(body: Dictionary) -> void:
+	var planet := get_node_or_null(str(body["id"])) as MeshInstance3D
+	if planet != null:
+		planet.material_override = PlanetLook.material(system, body, str(system.get("maps", {}).get(str(body["id"]), "")))
+		var ring := planet.get_node_or_null("Rings") as MeshInstance3D
+		var fresh := PlanetLook.rings(system, body)
+		if ring != null and fresh != null:
+			ring.material_override = fresh.material_override
+			fresh.free()
+
+
+## A planet's map was painted: it's put on.
+func _on_painted(system_id: String, planet_id: String) -> void:
+	if system_id == str(system["id"]):
+		for body in system["planets"]:
+			if str(body["id"]) == planet_id:
+				_dress(body)
+		if place_panel.visible:
+			_show_map(place_panel, true)
 
 
 ## A station, ship or obelisk, till it's painted: a small glowing marker, turned on its point.
@@ -470,7 +527,8 @@ func _build_ui() -> void:
 	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	layer.add_child(buttons)
 	hud.append(buttons)
-	for b in [["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
+	for b in [["Here  (P)", func() -> void: _show_map(place_panel, not place_panel.visible)],
+			["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
 			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
 			["Galaxy map  (G)", func() -> void: _show_map(galaxy_map, not galaxy_map.visible)],
 			["Menu  (Esc)", func() -> void: menu.open()]]:
@@ -525,6 +583,9 @@ func _build_ui() -> void:
 	ship_panel = ShipPanel.new()
 	layer.add_child(ship_panel)
 	ship_panel.closed.connect(_show_map.bind(null, false))
+	place_panel = PlacePanel.new()
+	layer.add_child(place_panel)
+	place_panel.closed.connect(_show_map.bind(null, false))
 
 	menu = GameMenu.new()
 	menu.build("system")

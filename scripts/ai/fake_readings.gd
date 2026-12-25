@@ -18,6 +18,8 @@ static func answer(title: String, messages: Array) -> Variant:
 			return {"look": "The galaxy's band crosses a sky of quiet stars."}
 		"system planets":
 			return {"planets": _places(asked, "p", "seen from orbit")}
+		"system maps":
+			return {"maps": _maps(asked)}
 		"system extras":
 			return {"extras": _places(asked, "x", "made long ago, its lights still on")}
 	return null
@@ -31,6 +33,17 @@ static func _places(asked: String, prefix: String, said: String) -> Array:
 			var id := line.get_slice(":", 0).trim_prefix("- ")
 			var what := line.get_slice(":", 1).get_slice(",", 0).strip_edges()
 			out.append({"id": id, "name": _name(line), "look": "%s, %s." % [what.capitalize(), said]})
+	return out
+
+
+## Each planet's line, "- p3 (Name): a gas giant": a plain surface for a rocky world, sandy bands for a giant.
+static func _maps(asked: String) -> Array:
+	var out := []
+	for line in asked.split("\n"):
+		if line.begins_with("- p"):
+			var what := line.get_slice(": a ", 1).strip_edges()
+			var giant := what.contains("giant")
+			out.append({"id": line.get_slice(" ", 1), "surface": "" if giant else "Plain %s ground under thin cloud." % what, "colours": ["cream", "sand", "rust"]})
 	return out
 
 

@@ -12,20 +12,20 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the actual game
 
-The yard's done for now (Russell, 24 Dec: the ship made from words, its look and how it moves; "the yard made smooth" parked in plan-details). In the loop's order: the jump making a real system, situations, the music coming back, the log. First the jump (its jobs agreed, Russell, 25 Dec; the system in words done):
+1. **The jump itself:** through the wormhole (open for now, till the music comes back), the making hidden behind the jump, timed on the real models taking turns on the card (the words about 5 s plus the 9B's load, the maps 5.5 s each plus Klein's 31 s: up to seven maps can't all fit, so some may come after arriving). The painter started for the jump, not on every launch (plan-details). *Done when* five jumps each land within 60 s with nothing blank: every place named and described, the star drawn, giants banded; a rocky world still grey while its map's painted after arriving doesn't count as blank.
 
-1. **Its places painted:** Klein paints each planet's surface and each station's or ship's picture from those words; planets as painted spheres, a station as its cut-out picture till TRELLIS.2 makes it whole in flight; first, each extra's look asked on its own (the words' round left them as fragments): measured before and after on the same five seeds, one round. The words add about 5 s inside the jump, plus the 9B's load, to time in the next step. *Done when* a system's places look like their words on five seeds.
-2. **The jump itself:** through the wormhole (open for now, till the music comes back), the making hidden behind the jump, timed on the real models taking turns on the card. *Done when* five jumps each land within 60 s with nothing blank.
+Then, in order: situations, the music coming back, the log.
 
 ## Bugs to fix
 
 - **A ring ship faces the wrong way in flight** (Russell, 25 Dec, seen on Halo Wanderer): it flies edge first, rolling like a wheel, its hub's engines out to one side. Not now: fixed when the ships are next worked on (details in plan-details).
 
-## Later: the rest of what makes the ship yours
+## Later
 
-- **Its hum:** the kind of hum it has, set from your words, heard as you choose.
-- **Its wormhole jump:** the kind of jump it makes (how it opens, looks and sounds), set from your words, seen as you choose.
-- **Its voice:** how it talks to you, when the voice comes in.
+- **The other places in a system:** moons, comets, stations, ships, obelisks, the belt and dwarf planets, each looking like its words.
+- **The ship's hum:** the kind of hum it has, set from your words, heard as you choose.
+- **The ship's wormhole jump:** the kind of jump it makes (how it opens, looks and sounds), set from your words, seen as you choose.
+- **The ship's voice:** how it talks to you, when the voice comes in.
 
 ## Questions for Russell
 

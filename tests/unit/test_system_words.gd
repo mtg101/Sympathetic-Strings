@@ -8,6 +8,10 @@ const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const FakeReadings = preload("res://scripts/ai/fake_readings.gd")
+const FakePainter = preload("res://scripts/ai/fake_painter.gd")
+const SystemWriter = preload("res://scripts/ai/system_writer.gd")
+const PlanetLook = preload("res://scripts/space/planet_look.gd")
+const SYSTEM_SCENE := preload("res://scenes/system.tscn")
 
 const FOLDER := "user://test_system_words_saves/"
 
@@ -158,6 +162,68 @@ func test_every_layer_written_reads_as_one_system() -> void:
 	assert_str(SystemWords.look(sys, "sky")).is_not_empty()
 
 
+## A seed whose home system has both a rocky world and a giant (and a ringed giant, if ringed).
+func _mixed_seed(ringed := false) -> int:
+	for game_seed in 200:
+		var planets: Array = _system(game_seed)["planets"]
+		var kinds := planets.map(func(b: Dictionary) -> String: return str(b["type"]))
+		var wanted := "ringed" if ringed else "giant"
+		if kinds.any(func(k: String) -> bool: return not k.contains("giant")) and kinds.any(func(k: String) -> bool: return k.contains(wanted)):
+			return game_seed
+	return -1
+
+
+func test_the_maps_question_asks_rocky_worlds_surfaces_and_giants_colours_from_codes_list() -> void:
+	var sys := _system(_mixed_seed())
+	var q := SystemWords.question(sys, "maps")
+	for body in sys["planets"]:
+		assert_str(str(q["messages"][1]["content"])).contains("- %s (" % body["id"])
+	var colours: Array = q["schema"]["properties"]["maps"]["items"]["properties"]["colours"]["items"]["enum"]
+	assert_array(colours).contains(["cream", "rust", "cobalt"])
+	var rocky: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return not SystemWords.giant(b))[0]
+	var big: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return SystemWords.giant(b))[0]
+	SystemWords.apply(sys, "maps", {"maps": [{"id": rocky["id"], "surface": "Rust plains.", "colours": []},
+		{"id": big["id"], "surface": "", "colours": ["cream", "chartreuse", "rust", "navy"]}]})
+	assert_str(SystemWords.map_prompt(sys, rocky)).contains("Rust plains.")
+	assert_str(SystemWords.map_prompt(sys, rocky)).contains("alien %s" % rocky["type"])
+	assert_str(SystemWords.map_prompt(sys, rocky)).contains("not Earth's")
+	assert_str(SystemWords.map_prompt(sys, big)).is_empty()  # (a giant's never painted)
+	assert_array(SystemWords.bands(sys, big)).is_equal([Color.html("efe3c4"), Color.html("a5502e"), Color.html("26355f")])  # (a colour not on the list, dropped)
+
+
+func test_the_fake_painter_paints_a_wide_map_when_asked_for_one_not_cut_out() -> void:
+	var image := FakePainter.map("Rust plains.", 768, 384)
+	assert_int(image.get_width()).is_equal(768)
+	assert_int(image.get_height()).is_equal(384)
+
+
+func test_a_rocky_world_wears_its_map_and_a_giant_its_bands() -> void:
+	var sys := _written(_system(_mixed_seed(true)))
+	var rocky: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return not SystemWords.giant(b))[0]
+	var ringed: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return str(b["type"]).contains("ringed"))[0]
+	var grey := PlanetLook.material(sys, rocky)
+	assert_object(grey.shader).is_equal(PlanetLook.PLANET)
+	assert_bool(grey.get_shader_parameter("has_map")).is_false()
+	var file := "user://test_system_words_map.png"
+	var painted := Image.create(64, 32, false, Image.FORMAT_RGB8)
+	painted.fill(Color.RED)
+	painted.fill_rect(Rect2i(0, 0, 4, 32), Color.BLUE)
+	painted.save_png(file)
+	var dressed := PlanetLook.material(sys, rocky, file)
+	assert_bool(dressed.get_shader_parameter("has_map")).is_true()
+	var wrapped: Image = (dressed.get_shader_parameter("map") as ImageTexture).get_image()
+	assert_float(wrapped.get_pixel(0, 5).r).is_greater(0.3)  # (its left edge blended with its right: no seam)
+	assert_float(wrapped.get_pixel(63, 5).b).is_greater(0.3)
+	var big := PlanetLook.material(sys, ringed)
+	assert_object(big.shader).is_equal(PlanetLook.GIANT)
+	assert_object(big.get_shader_parameter("pale")).is_equal(Color.html("efe3c4"))  # (the fake's first pick, cream)
+	var ring := PlanetLook.rings(sys, ringed)
+	assert_object(ring).is_not_null()
+	ring.free()
+	assert_object(PlanetLook.rings(sys, rocky)).is_null()
+	DirAccess.remove_absolute(file)
+
+
 func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 	var game := Game.new_game({"name": "Moth"}, 11)
 	var sys := Game.system()
@@ -177,11 +243,16 @@ func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["galaxy"]["systems"]["s0"]
 	assert_bool(SystemWords.written(saved)).is_true()
 	assert_str(str(saved["name"])).is_equal(str(sys["name"]))
+	for body in sys["planets"]:  # (every rocky world's map painted and kept; no giant's)
+		var kept := str(saved.get("maps", {}).get(str(body["id"]), ""))
+		var why := "%s (%s): %s" % [body["id"], body["type"], kept]
+		assert_bool(FileAccess.file_exists(kept)).override_failure_message(why).is_equal(not SystemWords.giant(body))
+	assert_array(SystemWriter.unpainted(saved)).is_empty()
 
 
 func test_the_system_view_shows_the_names_as_they_come() -> void:
 	Game.new_game({"name": "Moth"}, 11)
-	var view: Node = auto_free(load("res://scenes/system.tscn").instantiate())
+	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
 	assert_str(view.title.text).is_equal("Home")
 	for i in 200:
@@ -197,3 +268,33 @@ func test_the_system_view_shows_the_names_as_they_come() -> void:
 	for i in 400:
 		view._process(0.1)
 	assert_str(view.toast.text).contains(SystemWords.look(sys, "p2"))
+	var star: MeshInstance3D = view.find_child("Star", false, false)
+	assert_object((star.material_override as ShaderMaterial).shader).is_equal(view.STAR)
+	assert_object(view.find_child("StarGlow", false, false)).is_not_null()
+	var planet: MeshInstance3D = view.find_child("p2", false, false)
+	var dressed := planet.material_override as ShaderMaterial
+	if not SystemWords.giant(sys["planets"][1]):
+		assert_bool(dressed.get_shader_parameter("has_map")).is_true()  # (its painting put on as it came)
+
+
+func test_the_place_view_says_what_a_place_is_and_shows_its_map() -> void:
+	Game.new_game({"name": "Moth"}, 11)
+	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
+	add_child(view)
+	for i in 200:
+		if not Game.system_writer.busy():
+			break
+		await get_tree().process_frame
+	var sys: Dictionary = view.system
+	var rocky: Dictionary = sys["planets"].filter(func(b: Dictionary) -> bool: return not SystemWords.giant(b))[0]
+	view.place_panel.show_place(sys, str(rocky["id"]))
+	assert_str(view.place_panel.title.text).is_equal(str(rocky["name"]))
+	assert_str(view.place_panel.kind.text).contains(str(rocky["type"]))
+	assert_str(view.place_panel.words.text).is_equal(SystemWords.look(sys, str(rocky["id"])))
+	assert_bool(view.place_panel.map.visible).is_true()
+	view.place_panel.show_place(sys, "star")
+	assert_str(view.place_panel.kind.text).contains("class %s star" % sys["star"]["class"])
+	assert_bool(view.place_panel.map.visible).is_false()
+	view._show_map(view.place_panel, true)
+	assert_bool(view.place_panel.visible).is_true()
+	assert_bool(view.hud[0].visible).is_false()

@@ -48,11 +48,28 @@ func paint(ask: Dictionary, out_path: String) -> Dictionary:
 	if not await FakeTime.pause(self, "painter", stopped):
 		return {"ok": false, "path": "", "error": STOPPED, "ms": Time.get_ticks_msec() - started}
 	var picture := draw(str(ask.get("prompt", "")), int(ask.get("seed", 0)), str(ask.get("reference", "")))
+	if not bool(ask.get("cut", true)):
+		picture = map(str(ask.get("prompt", "")), int(ask.get("width", SIZE)), int(ask.get("height", SIZE)))
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
 	var saved := picture.save_png(out_path)
 	if saved != OK:
 		return {"ok": false, "path": "", "error": "couldn't save the picture (error %d)" % saved, "ms": Time.get_ticks_msec() - started}
 	return {"ok": true, "path": out_path, "error": "", "ms": Time.get_ticks_msec() - started}
+
+
+## A planet's placeholder map: soft patches of two colours from the words, drawn small and scaled up.
+static func map(prompt: String, width: int, height: int) -> Image:
+	var low := Color.from_hsv(float(absi(hash(prompt)) % 1000) / 1000.0, 0.5, 0.45)
+	var high := low.lightened(0.45)
+	var noise := FastNoiseLite.new()
+	noise.seed = hash(prompt)
+	noise.frequency = 0.08
+	var image := Image.create(96, 48, false, Image.FORMAT_RGB8)
+	for y in 48:
+		for x in 96:
+			image.set_pixel(x, y, low.lerp(high, clampf(noise.get_noise_2d(x, y) + 0.5, 0.0, 1.0)))
+	image.resize(width, height, Image.INTERPOLATE_BILINEAR)
+	return image
 
 
 ## The placeholder: a hull, swept wings and engine glow, side on, on a dark ground with a faint band.
