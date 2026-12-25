@@ -13,6 +13,7 @@ const ShipHum = preload("res://scripts/sound/ship_hum.gd")
 const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
 const Makers = preload("res://scripts/ai/makers.gd")
 const ShipWorks = preload("res://scripts/ai/ship_works.gd")
+const SystemWriter = preload("res://scripts/ai/system_writer.gd")
 const LoadingBadge = preload("res://scripts/ui/loading_badge.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
@@ -47,6 +48,8 @@ var hum: ShipHum
 var makers: Makers
 ## The player's ship's 3D model being made (ship_works.gd): kept here so it carries on after launch.
 var ship_works: ShipWorks
+## The open journey's systems being written in words (system_writer.gd): kept here so it carries on.
+var system_writer: SystemWriter
 ## Whether the window's in front (quiet in the background: background_quiet.gd).
 var in_front := true
 var _launched_behind := false
@@ -67,6 +70,8 @@ func _ready() -> void:
 	RunLog.write("makers", {"words": makers.words.describe(), "painter": makers.painter.describe(), "shaper": makers.shaper.describe()})
 	ship_works = ShipWorks.new()
 	add_child(ship_works)
+	system_writer = SystemWriter.new()
+	add_child(system_writer)
 	add_inputs()
 	hum = ShipHum.new()
 	add_child(hum)
@@ -212,6 +217,7 @@ func system() -> Dictionary:
 
 func to_title() -> void:
 	save()
+	system_writer.stop()
 	current = {}
 	_go(TITLE)
 

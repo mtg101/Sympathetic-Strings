@@ -120,6 +120,9 @@ func _draw() -> void:
 				draw_circle(at, _dot(p), Galaxy.colour(str(system["star"]["colour"])))
 			"wormhole":
 				draw_arc(at, _dot(p), 0, TAU, 32, Style.COOL if bright else Color(Style.COOL, 0.7), 2.5, true)
+			"extra":
+				var r := _dot(p)
+				draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), Color(Style.ACCENT, 0.85))
 			_:
 				var grey := float(system["planets"].filter(func(b: Dictionary) -> bool: return b["id"] == p["id"])[0]["grey"])
 				draw_circle(at, _dot(p), Color(grey, grey, grey * 1.05))
@@ -138,6 +141,8 @@ func _dot(p: Dictionary) -> float:
 			return 16.0
 		"wormhole":
 			return 9.0
+		"extra":
+			return 5.0
 	return 4.0 + float(p["radius"]) * 1.1
 
 

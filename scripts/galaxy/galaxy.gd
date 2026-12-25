@@ -1,9 +1,10 @@
 extends RefCounted
 ## The galaxy, made as it's discovered (concept: "The galaxy is made as it's discovered"). Code rolls
 ## the dice (golden rule 3): each system's star, how many planets (a fixed budget: golden rule 1),
-## their sizes and orbits, an asteroid belt, the wormholes out, and how the sky looks. The AI's
-## layers will put names, looks and music on these; until then a system's planets are plain grey
-## spheres with stand-in names ("Home II"), and only the home system exists.
+## their sizes, orbits, kinds and any life, which earn a name of their own, an asteroid belt, a station,
+## ship or obelisk or two, the wormholes out, the system's mood, and how the sky looks. The AI's layers
+## put names and looks on these (system_words.gd), music later; until then a system has stand-in names
+## ("Home II"), its planets plain grey spheres, and only the home system exists.
 ##
 ## Every roll comes from the game's seed and a name saying what it's for (seeded_rng.gd), so the
 ## same game always makes the same galaxy. Held as plain dictionaries, so a game saves as JSON
@@ -41,6 +42,36 @@ const WORMHOLES := Vector2i(1, 3)  # how many wormholes lead out
 const BINARY_CHANCE := 0.2
 const BELT_CHANCE := 0.45
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+## The system's mood: what its words (and later its music) are written in. Code picks; the AI never does.
+const MOODS := ["lonely", "serene", "mournful", "tense", "wondrous", "eerie", "hopeful", "ancient", "restless", "stately"]
+## How hot each class of star leaves its nearest planet (1.0: temperate); further planets are colder.
+const HEAT := {"O": 3.2, "B": 2.6, "A": 2.0, "F": 1.5, "G": 1.25, "K": 1.0, "M": 0.8}
+## A planet's kind, by how warm its orbit is and whether it's a giant: [kind, weight].
+const KINDS := {
+	"hot": [["molten world", 3], ["scorched rock", 4], ["barren rock", 3]],
+	"temperate": [["ocean world", 4], ["desert world", 3], ["jungle world", 2], ["barren rock", 2], ["toxic world", 2]],
+	"cold": [["ice world", 4], ["barren rock", 3], ["frozen ocean world", 2]],
+	"hot giant": [["scorching gas giant", 1]],
+	"giant": [["gas giant", 4], ["ringed gas giant", 2]],
+	"cold giant": [["ice giant", 3], ["ringed ice giant", 1], ["gas giant", 2]],
+}
+## Any life: [what, weight], on kinds that can hold it; everywhere else, none.
+const LIFE := {
+	"ocean world": [["none", 3], ["simple", 4], ["complex", 3]],
+	"jungle world": [["simple", 3], ["complex", 5]],
+	"frozen ocean world": [["none", 6], ["simple", 4]],
+	"desert world": [["none", 7], ["simple", 3]],
+	"toxic world": [["none", 7], ["simple", 3]],
+	"ice world": [["none", 9], ["simple", 1]],
+}
+const SPECIAL_NAME_CHANCE := 0.35  # a planet with a name of its own, not "<star> III"
+## The extras near the planets: how many (a budget: golden rule 1, weighted) and their kinds.
+const EXTRAS := [[0, 3], [1, 4], [2, 3]]
+const EXTRA_KINDS := [["station", 4], ["ship", 3], ["obelisk", 2]]
+## The sound each name begins with, rolled by code (small models give the same few names: two stars called
+## Cinder on five seeds, 25 Dec 2026, llm-tuning.md): the star's, each named planet's, each extra's.
+const SOUNDS := ["Ka", "Ve", "Tor", "Mi", "Sha", "Or", "Le", "Bri", "Du", "Ys", "Qua", "Ne", "Zo", "Ar", "Il", "Fen", "Go", "Ru", "Thal",
+	"Pe", "Sel", "Ux", "Hal", "Cor", "Ti", "Ba", "Wen", "Ja", "Lo", "Em", "Pra", "Os", "Ky", "Dra", "Su", "Mor"]
 const HOME := "s0"
 
 
@@ -118,7 +149,7 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 		})
 
 	var sky_rng := SeededRng.make(galaxy_seed, tag + "sky")
-	return {
+	var sys := {
 		"id": "s%d" % index,
 		"index": index,
 		"name": system_name,
@@ -130,13 +161,67 @@ static func system(galaxy_seed: int, index: int, system_name: String, at: Vector
 		"wormholes": wormholes,
 		"sky": {"stars": sky_rng.randf_range(0.35, 0.9), "seed": sky_rng.randf() * 1000.0, "tilt": sky_rng.randf_range(-0.12, 0.12)},
 	}
+	fill(sys, galaxy_seed)
+	return sys
+
+
+## The rolls added after the first galaxies were saved (25 Dec 2026: the mood, each planet's kind, life
+## and name of its own, the extras, the sound each name begins with), each from its own roll's name so the older rolls come out the same:
+## filled into a system that hasn't got them, so an older save's systems get them too (save_store.gd).
+static func fill(sys: Dictionary, galaxy_seed: int) -> void:
+	var tag := "system:%d/" % int(sys.get("index", 0))
+	if not sys.has("mood"):
+		sys["mood"] = MOODS[SeededRng.make(galaxy_seed, tag + "mood").randi_range(0, MOODS.size() - 1)]
+	var planets: Array = sys.get("planets", [])
+	if not planets.is_empty() and not (planets[0] as Dictionary).has("type"):
+		var rng := SeededRng.make(galaxy_seed, tag + "planet kinds")
+		var heat := float(HEAT.get(str(sys["star"]["class"]), 1.0))
+		var first := float(planets[0]["orbit"])
+		for body in planets:
+			var warmth := heat * pow(first / float(body["orbit"]), 0.9)
+			var zone := "hot" if warmth > 1.35 else ("temperate" if warmth > 0.7 else "cold")
+			if float(body["radius"]) > 4.0:
+				zone = "giant" if zone == "temperate" else zone + " giant"
+			body["type"] = _pick(rng, KINDS[zone])
+			body["life"] = _pick(rng, LIFE[body["type"]]) if LIFE.has(body["type"]) else "none"
+			body["special"] = rng.randf() < SPECIAL_NAME_CHANCE
+	if not sys.has("extras"):
+		var rng := SeededRng.make(galaxy_seed, tag + "extras")
+		var extras := []
+		for i in (int(_pick(rng, EXTRAS)) if not planets.is_empty() else 0):
+			var near: Dictionary = planets[rng.randi_range(0, planets.size() - 1)]
+			var orbit := float(near["orbit"])
+			var side := 1.0 if rng.randf() < 0.5 else -1.0
+			var what := str(_pick(rng, EXTRA_KINDS))
+			extras.append({
+				"id": "x%d" % (i + 1),
+				"name": "%s %d" % [what.capitalize(), i + 1],
+				"kind": "extra",
+				"type": what,
+				"near": str(near["id"]),
+				"orbit": orbit,
+				"angle": float(near["angle"]) + side * (float(near["radius"]) * 3.0 + 9.0 + 6.0 * i) / orbit,
+				"radius": 1.2,
+			})
+		sys["extras"] = extras
+	if not sys.has("sound"):
+		var rng := SeededRng.make(galaxy_seed, tag + "name sounds")
+		sys["sound"] = SOUNDS[rng.randi_range(0, SOUNDS.size() - 1)]
+		for body in planets + sys["extras"]:
+			body["sound"] = SOUNDS[rng.randi_range(0, SOUNDS.size() - 1)]
+
+
+## Every system in a galaxy given the later rolls (an older save, read).
+static func fill_all(galaxy: Dictionary) -> void:
+	for id in galaxy.get("systems", {}):
+		fill(galaxy["systems"][id], int(galaxy.get("seed", 0)))
 
 
 ## Everything in a system the ship can fly to, as {id, name, kind, position, radius}: the star, the
-## planets, the wormholes.
+## planets, the extras, the wormholes.
 static func places(sys: Dictionary) -> Array:
 	var out := [{"id": "star", "name": str(sys["name"]), "kind": "star", "position": Vector3.ZERO, "radius": float(sys["star"]["radius"])}]
-	for body in sys["planets"] + sys["wormholes"]:
+	for body in sys["planets"] + sys.get("extras", []) + sys["wormholes"]:
 		out.append({"id": str(body["id"]), "name": str(body["name"]), "kind": str(body["kind"]), "position": position(body), "radius": float(body["radius"])})
 	return out
 
@@ -178,6 +263,19 @@ static func star_notes(sys: Dictionary) -> String:
 ## A colour stored as hex ("ffb27a").
 static func colour(hex: String) -> Color:
 	return Color.html(hex)
+
+
+## One of [[what, weight], ...], by weight.
+static func _pick(rng: RandomNumberGenerator, table: Array) -> Variant:
+	var total := 0
+	for row in table:
+		total += int(row[1])
+	var roll := rng.randi_range(1, total)
+	for row in table:
+		roll -= int(row[1])
+		if roll <= 0:
+			return row[0]
+	return table[0][0]
 
 
 static func _star(rng: RandomNumberGenerator, classes: Array) -> Dictionary:

@@ -31,6 +31,8 @@ So here:
 5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear: the one time you fly by hand.
 6. **Jump.** The ship writes its log, and the next system is made.
 
+**The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its places painted from those words, then the jump itself under 60 s. Until the music comes back the wormhole is open from the start, a stand-in so jumps can be tried. While the next system's made, the player sees the wormhole tunnel and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes with the log.
+
 **Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. Steering by hand is kept for the wormhole, where it's the game. In space nothing sits still: when it isn't travelling, the ship circles whatever it's near, the star, a planet or a wormhole (Russell, 24 Dec 2026).
 
 You can autopilot back through any system you know. A trip out and back home is **one voyage, and one published log**. The ship and the map carry on into the next voyage.
@@ -94,7 +96,7 @@ The player writes it in plain text, and that text is always kept as the original
 
 ## The systems
 
-Code rolls the dice and the AI makes sense of the result. Small models repeat themselves, so code picks the star type, the number of planets and a couple of odd ingredients. The AI never picks from nothing.
+Code rolls the dice and the AI makes sense of the result. Small models repeat themselves, so code picks the star type, the number of planets and a couple of odd ingredients. The AI never picks from nothing. In the first build (25 Dec 2026) code also rolls the system's mood, each planet's kind (from how warm its orbit is) and any life, which planets earn a name of their own (the rest are numbered after the star, "Velora III"), up to two extras by the planets, and the sound each name begins with (the 9B alone gave two stars called Cinder in five systems). The system takes its star's name. Its words are written while the player flies, stand-in names showing till they come.
 
 Each layer is told about the ones before:
 

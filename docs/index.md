@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: The system in words
+
+A system now gets its words while the player flies: the 9B names the star (the system takes its name) and says how it, the far-off sky, each planet and each station, ship or obelisk looks, a layer at a time, each told the ones before. Code rolls more first, so the model never picks from nothing: the system's mood, each planet's kind (by how warm its orbit is) and any life, which planets earn a name of their own, up to two extras by the planets (small markers to fly to for now), and the sound each name begins with. Stand-in names show until each layer comes; the names show on the labels and maps, and arriving shows the place's look. One round of tuning on five seeds: no contradictions either side; the names stopped repeating (two stars called Cinder before) and the star is seen from space, not over "cold ground"; the extras' looks came out as fragments, fixed next with their pictures.
+
 ## 2026-12-24: Launching early asks first
 
 Launch before the last step now asks first, saying in plain words what will be done for the player: the picture they picked made into its shape while they fly, its look and how it moves as they stand ("Its look: as painted, clean." "How it moves: steady, with blue engines and no lights."), with "Finish it for me and launch" or "Keep building" (the safe one, on Enter and Esc). With nothing painted yet it says they'd set off in the yard's own plain ship. Seen every step, and Launch goes straight off.

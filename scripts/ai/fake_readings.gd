@@ -1,11 +1,38 @@
 extends RefCounted
 ## The fake words model's answers to the game's own questions (fake_words.gd asks here after a test's
 ## scripted replies and answers): plain readings in code, the same words always the same answer,
-## enough to play and test the flow with. Not meant to be good at reading; the real model is.
-## None just now: the yard's one question (the picture's background colour) went with the bright
-## backgrounds (24 Dec); the jump's questions will read here.
+## enough to play and test the flow with. Not meant to be good at reading or writing; the real model is.
+## Just now: a system's words (system_words.gd), a name from a short list and a plain look, read from
+## the facts the question gives (each planet's or extra's line: "- p2: a small ice world, no life").
+
+const NAMES := ["Aster", "Belloc", "Cinder", "Dunmere", "Elsin", "Farrow", "Galen", "Hollis", "Ivra", "Juno", "Kestrel", "Lumen"]
 
 
 ## The answer to a question by its title, or null if there's no reading for it here.
-static func answer(_title: String, _messages: Array) -> Variant:
+static func answer(title: String, messages: Array) -> Variant:
+	var asked := str(messages[-1].get("content", "")) if not messages.is_empty() else ""
+	match title:
+		"system star":
+			return {"name": _name(asked), "look": "A steady star, its light even and plain."}
+		"system sky":
+			return {"look": "The galaxy's band crosses a sky of quiet stars."}
+		"system planets":
+			return {"planets": _places(asked, "p", "seen from orbit")}
+		"system extras":
+			return {"extras": _places(asked, "x", "made long ago, its lights still on")}
 	return null
+
+
+## One item per "- <id>: a <what>" line of the question, its look said plainly from the line.
+static func _places(asked: String, prefix: String, said: String) -> Array:
+	var out := []
+	for line in asked.split("\n"):
+		if line.begins_with("- " + prefix):
+			var id := line.get_slice(":", 0).trim_prefix("- ")
+			var what := line.get_slice(":", 1).get_slice(",", 0).strip_edges()
+			out.append({"id": id, "name": _name(line), "look": "%s, %s." % [what.capitalize(), said]})
+	return out
+
+
+static func _name(from: String) -> String:
+	return NAMES[absi(from.hash()) % NAMES.size()]

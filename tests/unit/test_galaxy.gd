@@ -53,10 +53,10 @@ func test_the_rolls_cover_the_star_classes_and_binaries() -> void:
 	assert_int(binaries).is_between(40, 130)  # about one in five
 
 
-func test_places_are_the_star_planets_and_wormholes() -> void:
+func test_places_are_the_star_planets_extras_and_wormholes() -> void:
 	var sys := Galaxy.system(5, 0, "Home", Vector2.ZERO)
 	var places := Galaxy.places(sys)
-	assert_int(places.size()).is_equal(1 + sys["planets"].size() + sys["wormholes"].size())
+	assert_int(places.size()).is_equal(1 + sys["planets"].size() + sys["extras"].size() + sys["wormholes"].size())
 	assert_str(str(places[0]["kind"])).is_equal("star")
 	assert_str(str(Galaxy.place(sys, "p1")["name"])).is_equal("Home I")
 	assert_dict(Galaxy.place(sys, "nowhere")).is_empty()

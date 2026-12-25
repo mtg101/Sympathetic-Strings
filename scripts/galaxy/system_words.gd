@@ -1,0 +1,172 @@
+extends RefCounted
+# gdlint: disable=max-line-length
+## A system in words (concept: "The systems"): the words model names and describes what code's dice
+## rolled (galaxy.gd), a layer at a time, each told the ones before: the star, the sky, the planets, the
+## extras. Code keeps every fact (golden rule 3): which planets there are, their kinds and life, which earn a
+## name of their own, how many extras and what. The model gives only names and looks; a fact it adds is
+## never read (an answer's planets are matched to code's by id, its unasked-for names dropped).
+##
+## Kept in the system itself, so it saves with the journey: its name and its places' names are changed in
+## place (their stand-ins, "Home II", kept until a layer's words come), and the looks are kept by place id
+## in sys["words"] ({"star", "sky", "p1", "x1", ..., "done": [layers written]}).
+##
+##   for layer in SystemWords.left(sys):
+##       var q := SystemWords.question(sys, layer)            # {messages, schema}
+##       var reply := await Game.makers.ask("system " + layer, q["messages"], q["schema"])
+##       if reply["ok"]: SystemWords.apply(sys, layer, reply["data"])
+
+const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+
+const LAYERS := ["star", "sky", "planets", "extras"]
+const NAME_LIMIT := 30
+const LOOK_LIMIT := 400
+
+const SYSTEM := "You write the places in a space game, a few at a time. Code has already rolled every fact about this star system; you give only names and how things look. Never add, drop or change a fact: no planets, moons, ships, life or wonders beyond what you're told. Real kinds of things only, as an astronomer would expect them, made vivid. Everything is seen from space, from a ship passing by: there's no ground, horizon or sky overhead. The system's mood is %s: let it colour the words without saying the word itself, and never change a fact. Show each thing in its own words: don't repeat what's already been said, restate its kind, or start with 'From orbit'. Names are short and easy to say, each beginning with the sound it's given; never 'Prime', 'Nova', or numbers."
+
+
+## The layers still to write, in order (the extras' only if the system has any).
+static func left(sys: Dictionary) -> Array:
+	var done: Array = sys.get("words", {}).get("done", [])
+	return LAYERS.filter(func(layer: String) -> bool: return not done.has(layer) and (layer != "extras" or not sys.get("extras", []).is_empty()))
+
+
+## Whether every layer's written.
+static func written(sys: Dictionary) -> bool:
+	return left(sys).is_empty()
+
+
+## A place's look in words ("" not written yet): "star", "sky", or a place's id.
+static func look(sys: Dictionary, id: String) -> String:
+	return str(sys.get("words", {}).get(id, ""))
+
+
+## The question for one layer, told the layers before it: {messages, schema}.
+static func question(sys: Dictionary, layer: String) -> Dictionary:
+	var asked := ""
+	var schema := {}
+	match layer:
+		"star":
+			asked = "The star: %s%s Name the star (the system takes its name; it begins with '%s'), and say in one or two sentences how it looks from a ship close by." % [Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), ""), _companion(sys), sys.get("sound", "")]
+			schema = _object("system star", {"name": {"type": "string"}, "look": {"type": "string"}})
+		"sky":
+			asked = "What's seen far off, all round this system: %s. Nothing else is in the sky: no nebulae, moons or comets. In one or two sentences, how that far-off sky looks from here (the star's been described: leave it out)." % ", ".join(_sky(sys))
+			schema = _object("system sky", {"look": {"type": "string"}})
+		"planets":
+			asked = "Its planets, nearest the star first:\n%s\nFor each, one sentence on how it looks from orbit. Give a name only to those marked 'a name of its own', beginning with the sound given; the others keep the names they have (leave their names empty, and call them nothing else)." % "\n".join(sys["planets"].map(_planet_line))
+			schema = _list("system planets", "planets", sys["planets"])
+		"extras":
+			asked = "Near its planets:\n%s\nFor each, a name beginning with the sound given, and one sentence on how it looks and who made it, fitting what's already here." % "\n".join(sys["extras"].map(_extra_line.bind(sys)))
+			schema = _list("system extras", "extras", sys["extras"])
+	var so_far := _so_far(sys)
+	var user := asked if so_far.is_empty() else "So far:\n%s\n\n%s" % ["\n".join(so_far), asked]
+	return {"messages": [{"role": "system", "content": SYSTEM % str(sys.get("mood", "quiet"))}, {"role": "user", "content": user}], "schema": schema}
+
+
+## A layer's answer put into the system: names where code asked for them, looks by place. Anything the
+## answer adds that code didn't ask for (a planet that isn't there, a name not asked for) is dropped.
+static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
+	if not (answer is Dictionary):
+		return
+	if not sys.has("words"):
+		sys["words"] = {"done": []}
+	var words: Dictionary = sys["words"]
+	match layer:
+		"star":
+			var called := _clean(answer.get("name", ""), NAME_LIMIT)
+			if called != "":
+				sys["name"] = called
+				_number_planets(sys)
+			words["star"] = _clean(answer.get("look", ""), LOOK_LIMIT)
+		"sky":
+			words["sky"] = _clean(answer.get("look", ""), LOOK_LIMIT)
+		"planets", "extras":
+			var said := {}
+			for each in answer.get(layer, []):
+				if each is Dictionary:
+					said[str(each.get("id", ""))] = each
+			for body in sys[layer]:
+				var one: Dictionary = said.get(str(body["id"]), {})
+				words[str(body["id"])] = _clean(one.get("look", ""), LOOK_LIMIT)
+				var called := _clean(one.get("name", ""), NAME_LIMIT)
+				if called != "" and (layer == "extras" or bool(body.get("special", false))):
+					body["name"] = called
+	if not (words["done"] as Array).has(layer):
+		words["done"].append(layer)
+
+
+## The planets numbered after the star, "<star> III": all but those already given a name of their own.
+static func _number_planets(sys: Dictionary) -> void:
+	var named: bool = sys["words"]["done"].has("planets")
+	var planets: Array = sys["planets"]
+	for i in planets.size():
+		var body: Dictionary = planets[i]
+		if not (named and bool(body.get("special", false))):
+			body["name"] = "%s %s" % [sys["name"], Galaxy.ROMAN[i]]
+
+
+## What's been written so far, a line each, for the next layer.
+static func _so_far(sys: Dictionary) -> Array:
+	var out := []
+	if look(sys, "star") != "":
+		out.append("The star, %s: %s" % [sys["name"], look(sys, "star")])
+	if look(sys, "sky") != "":
+		out.append("The sky: %s" % look(sys, "sky"))
+	for body in sys["planets"] + sys.get("extras", []):
+		if look(sys, str(body["id"])) != "":
+			out.append("%s (%s): %s" % [body["name"], body["type"], look(sys, str(body["id"]))])
+	return out
+
+
+static func _companion(sys: Dictionary) -> String:
+	var companion: Dictionary = sys.get("companion", {})
+	if companion.is_empty():
+		return ""
+	return " It has a close companion, a second, cooler sun: %s" % Galaxy.CLASS_NOTES.get(str(companion["class"]), "")
+
+
+static func _sky(sys: Dictionary) -> Array:
+	var stars := float(sys.get("sky", {}).get("stars", 0.6))
+	var out := ["the stars %s" % ("thick across the sky" if stars > 0.7 else ("scattered evenly" if stars > 0.5 else "thin and far apart")),
+		"the galaxy's band, a glowing strip with dark lanes of dust, across the sky"]
+	if not sys.get("companion", {}).is_empty():
+		out.append("the second sun, bright and close")
+	if not sys.get("belt", {}).is_empty():
+		out.append("an asteroid belt between the planets, a faint band of rocks")
+	out.append("%d planets, seen as bright points" % sys["planets"].size())
+	return out
+
+
+static func _planet_line(body: Dictionary) -> String:
+	var size := ""
+	if float(body["radius"]) < 4.0:
+		size = "small " if float(body["radius"]) < 1.8 else ("large " if float(body["radius"]) > 2.4 else "")
+	var life: String = {"none": "no life", "simple": "simple life", "complex": "complex life"}.get(str(body.get("life", "none")), "no life")
+	var called := "; a name of its own, beginning with '%s'" % body.get("sound", "") if bool(body.get("special", false)) else " (named %s)" % body["name"]
+	return "- %s: a %s%s, %s%s" % [body["id"], size, body.get("type", "planet"), life, called]
+
+
+static func _extra_line(extra: Dictionary, sys: Dictionary) -> String:
+	var near := Galaxy.place(sys, str(extra.get("near", "")))
+	return "- %s: a %s, near %s; its name begins with '%s'" % [extra["id"], extra.get("type", "station"), near.get("name", "a planet"), extra.get("sound", "")]
+
+
+static func _object(title: String, properties: Dictionary) -> Dictionary:
+	return {"title": title, "type": "object", "required": properties.keys(), "properties": properties}
+
+
+## A list answer, one item per place, each by its id (code matches them back by id, never by order).
+static func _list(title: String, key: String, bodies: Array) -> Dictionary:
+	var ids := bodies.map(func(b: Dictionary) -> String: return str(b["id"]))
+	var item := _object("", {"id": {"type": "string", "enum": ids}, "name": {"type": "string"}, "look": {"type": "string"}})
+	item.erase("title")
+	return _object(title, {key: {"type": "array", "items": item, "minItems": ids.size(), "maxItems": ids.size()}})
+
+
+## Words from the model made safe to show: one line, trimmed, cut to the limit at a word.
+static func _clean(said: Variant, limit: int) -> String:
+	var text := str(said).replace("\n", " ").strip_edges()
+	if text.length() > limit:
+		text = text.left(limit)
+		var cut := text.rfind(" ")
+		text = (text.left(cut) if cut > limit / 2.0 else text).strip_edges() + "…"
+	return text

@@ -171,6 +171,21 @@ Every part matched its own theme better than the other four, by either split; bu
 
 Russell played it once in the try-out pages (25 Dec): "quite interesting"; his three tries were judged good, fair, fair. **What it means** (fixed in the asking, measured before and after, when situations come into the game): the judge needs examples of each mark and the repeat to count against; the cost needs to be code's (what it hits, rolled from the sheet, and how long it lasts), told rather than invented; the teller must not be handed the bookkeeping's words.
 
+## 2026-12-25: A system in words (one round)
+
+The game's own questions (`scripts/galaxy/system_words.gd`), asked by the live test `tests/live/test_live_system_words.gd` on five seeded home systems (3, 11, 23, 37, 41) on `qwen3.5:9b`: four layers, each told the ones before (the star, the sky, the planets in one list, the extras), the facts all code's (class, mood, each planet's kind and life, which earn a name, the extras), the model giving only names and looks. Reports in `reports/system_words/` (round0-before, round1-after; local only, as `reports/` isn't committed); the test flags a word for something code didn't roll (a moon, a nebula, life where there's none).
+
+| Round | Real contradictions | Flags | Asking, all five | Names |
+|---|---|---|---|---|
+| Before | 0 | 2 (both "devoid of life": the checker's mistake) | 44 s (19 s of it the 9B loading; then 4 to 5 s a system) | Two stars called Cinder, two planets Hollow; rust and ember in every system |
+| After | 0 | 3 (all "void of life" and the like: the checker, since fixed) | 30.5 s (6 s loading; 4 to 6 s a system) | Five different stars (Logan, Summur, Emon, Velora, Sumar) |
+
+- **Before:** every place had words and nothing code hadn't rolled was added. But names repeated across seeds; the star was seen "low in the sky" over "cold ground" (the player is in space); one sky repeated its star word for word; an unnamed planet was called "Shiver-Deep" in its look; every line of a long list began "From orbit", and the mood's own word came six times in one system.
+- **Changed:** code rolls the sound each name begins with (`galaxy.gd` SOUNDS: better dice, not a rule that corrects the model); the system prompt says everything is seen from a passing ship, not to say the mood's word, repeat what's been said, restate a kind or start "From orbit"; the sky is told the star's been described; each unnamed planet's line gives its numbered name.
+- **After:** the names, the viewpoint, the sky and the leaked name were fixed. Still there: a long list (seed 41, six planets) restates each kind and its lack of life flatly ("an ice world stripped of life"); "Logan" is an everyday name; two stars rolled the same sound ("Su") and sound alike. **Worse:** the extras' looks shrank to fragments ("a station near Sumar V"), the "who made it" lost.
+- **Read as one place:** both rounds judged by Claude reading the five reports whole (not blind): each system holds together (its star's colour carried into its planets, the mood kept), seed 41's flat list the weakest. Russell's read comes from playing it.
+- **What it means:** the round stops here, as agreed. The extras' looks are fixed in the next step, where the painter needs a real description of each station (an extra asked on its own, as each picture will be); the long list, if it reads flat in play, splits into a question a planet.
+
 <!-- Template for an entry:
 
 ## YYYY-MM-DD: What was changed

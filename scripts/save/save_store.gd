@@ -10,6 +10,7 @@ extends RefCounted
 
 const VERSION := 2  # (2: the ship's features became its keynote, 24 Dec 2026: ShipSheet.upgrade)
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
+const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const REQUIRED := ["id", "seed", "ship", "galaxy", "where"]
 
@@ -158,6 +159,7 @@ static func upgrade(game: Dictionary) -> Dictionary:
 	if int(game.get("version", 1)) < 2:
 		game["ship"] = ShipSheet.upgrade(game.get("ship", {}))
 		game["version"] = 2
+	Galaxy.fill_all(game.get("galaxy", {}))  # (the rolls added since it was saved: the mood, planets' kinds, the extras)
 	return game
 
 

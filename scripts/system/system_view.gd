@@ -2,7 +2,9 @@ extends Node3D
 ## In a system: the open game's current system built from code's dice (galaxy.gd), with the ship
 ## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
 ## it all; the planets are plain grey spheres until the AI gives them looks; the belt is a ring of
-## rocks; the wormholes are rings, shut until the system's music is whole. The system map (M) and
+## rocks; a station, ship or obelisk is a small marker till it's painted; the wormholes are rings, shut
+## until the system's music is whole. Its names and looks are written while the player flies
+## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
 ## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
 ## trip takes (flight.gd). Esc pauses, with the options. Saved on every arrival, and on leaving.
 
@@ -23,9 +25,11 @@ const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const ShipPanel = preload("res://scripts/system/ship_panel.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
+const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
+const READING := 15.0  # letters a second a toast stays up for, past its first few seconds
 
 var game := {}  # the open game this was built for (Game.current when it opened)
 var system := {}
@@ -40,6 +44,8 @@ var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
 var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
 var toast: Label
+var title: Label  # the system's name, on the status panel
+var labels := {}  # each place's name over it in space, by id
 var _bob := 0.0
 var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
 var _toast_left := 0.0
@@ -66,12 +72,20 @@ func _ready() -> void:
 	camera.set_view(str(Settings.value("view", "camera")))  # (the view last picked)
 	_build_ui()
 	_say_where()
+	Game.system_writer.worded.connect(_on_worded)
+	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
 	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
 		if arg == "--open=system_map":
 			_show_map.call_deferred(system_map, true)
 		elif arg == "--open=galaxy_map":
 			_show_map.call_deferred(galaxy_map, true)
 	RunLog.write("system", {"id": system["id"], "name": system["name"], "at": game["where"]["at"]})
+
+
+## Leaving the system: its words stop till it's opened again (the next open carries on from the layer cut short).
+func _exit_tree() -> void:
+	if Game.system_writer.system_id == str(system.get("id", "")):
+		Game.system_writer.stop()
 
 
 ## The ship as the yard made it: its whole model if it's done; while it's still being made, a pale outline
@@ -198,7 +212,8 @@ func _arrive() -> void:
 	if p["kind"] == "wormhole":
 		say("%s is shut. It opens when this system's music is whole." % p["name"])
 	else:
-		say("Arrived at %s." % p["name"])
+		var seen := SystemWords.look(system, str(p["id"]))
+		say("Arrived at %s.%s" % [p["name"], "" if seen == "" else " " + seen])
 	_say_where()
 
 
@@ -235,7 +250,7 @@ func _on_view_changed(now: String) -> void:
 ## A short message at the foot of the screen that fades.
 func say(words: String) -> void:
 	toast.text = words
-	_toast_left = TOAST_SECONDS
+	_toast_left = TOAST_SECONDS + maxf(words.length() - 40, 0) / READING
 	toast.modulate.a = 1.0
 
 
@@ -277,7 +292,19 @@ func _say_where() -> void:
 	else:
 		doing = "At %s" % Galaxy.place(system, str(game["where"]["at"])).get("name", "?")
 	status.text = "%s\n%s" % [kind, doing]
-	Style.tip(status, Galaxy.star_notes(system), "Class %s star" % star["class"])
+	var seen := [SystemWords.look(system, "star"), SystemWords.look(system, "sky")].filter(func(w: String) -> bool: return w != "")
+	Style.tip(status, "\n\n".join(seen + [Galaxy.star_notes(system)]), "Class %s star" % star["class"])
+
+
+## A layer of this system's words came: its names shown again (the looks are read as they're needed).
+func _on_worded(system_id: String, _layer: String) -> void:
+	if system_id != str(system["id"]):
+		return
+	title.text = str(system["name"])
+	for p in Galaxy.places(system):
+		if labels.has(p["id"]):
+			labels[p["id"]].text = str(p["name"])
+	_say_where()
 
 
 func _build_space() -> void:
@@ -305,7 +332,9 @@ func _build_space() -> void:
 		planet.material_override = look
 		planet.position = Galaxy.position(body)
 		add_child(planet)
-		_add_label(str(body["name"]), planet.position + Vector3(0, float(body["radius"]) + 2.0, 0))
+		_add_label(str(body["id"]), str(body["name"]), planet.position + Vector3(0, float(body["radius"]) + 2.0, 0))
+	for extra in system.get("extras", []):
+		_add_extra(extra)
 	if not system.get("belt", {}).is_empty():
 		_add_belt(system["belt"])
 	for hole in system["wormholes"]:
@@ -327,7 +356,7 @@ func _build_space() -> void:
 		add_child(wormhole)
 		wormhole.look_at(Vector3.ZERO, Vector3.UP)
 		wormhole.rotate_object_local(Vector3.RIGHT, PI / 2.0)  # (the ring faces the star)
-		_add_label(str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) + 2.0, 0))
+		_add_label(str(hole["id"]), str(hole["name"]), wormhole.position + Vector3(0, float(hole["radius"]) + 2.0, 0))
 
 
 func _add_star(star: Dictionary, at: Vector3, called: String) -> void:
@@ -383,8 +412,29 @@ func _add_belt(belt: Dictionary) -> void:
 	add_child(belt_node)
 
 
-func _add_label(words: String, at: Vector3) -> void:
+## A station, ship or obelisk, till it's painted: a small glowing marker, turned on its point.
+func _add_extra(extra: Dictionary) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * float(extra["radius"]) * 1.2
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Style.ACCENT
+	glow.emission_enabled = true
+	glow.emission = Style.ACCENT
+	glow.emission_energy_multiplier = 0.8
+	var marker := MeshInstance3D.new()
+	marker.name = str(extra["id"])
+	marker.mesh = box
+	marker.material_override = glow
+	marker.position = Galaxy.position(extra)
+	marker.rotation = Vector3(PI / 4.0, 0.0, PI / 4.0)
+	add_child(marker)
+	_add_label(str(extra["id"]), str(extra["name"]), marker.position + Vector3(0, float(extra["radius"]) + 1.5, 0))
+
+
+func _add_label(id: String, words: String, at: Vector3) -> void:
 	var label := Label3D.new()
+	label.name = "Label_" + id
+	labels[id] = label
 	label.text = words
 	label.position = at
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -408,7 +458,8 @@ func _build_ui() -> void:
 	hud.append(top)
 	var col := VBoxContainer.new()
 	top.add_child(col)
-	col.add_child(Style.label(str(system["name"]), 28, Style.ACCENT))
+	title = Style.label(str(system["name"]), 28, Style.ACCENT)
+	col.add_child(title)
 	status = Style.label("", 16)
 	status.custom_minimum_size = Vector2(360, 0)
 	col.add_child(status)

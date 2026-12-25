@@ -16,6 +16,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Game.system_writer.stop()  # (a system view starts its words: stopped, so nothing runs on into the next test)
+	Game.makers.stop()
 	_clear()
 	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
 	Game.current = {}
