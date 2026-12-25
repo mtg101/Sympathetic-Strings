@@ -31,7 +31,7 @@ So here:
 5. **Find the wormhole.** With the theme whole, the wormhole resonates and you steer to it by ear: the one time you fly by hand.
 6. **Jump.** The ship writes its log, and the next system is made.
 
-**The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its star and planets painted from those words (the other places later), then the jump itself under 60 s. Until the music comes back the wormhole is open from the start, a stand-in so jumps can be tried. While the next system's made, the player sees the wormhole tunnel and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes with the log.
+**The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its star and planets painted from those words (the other places later), then the jump itself. How long it may take is judged in play, not by a timed test (Russell, 25 Dec 2026). Until the music comes back the wormhole is open from the start, a stand-in so jumps can be tried. While the next system's made, the player sees the wormhole tunnel and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes with the log.
 
 **Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. Steering by hand is kept for the wormhole, where it's the game. In space nothing sits still: when it isn't travelling, the ship circles whatever it's near, the star, a planet or a wormhole (Russell, 24 Dec 2026).
 
@@ -69,7 +69,7 @@ The player writes it in plain text, and that text is always kept as the original
 
 **Resonances** (Russell, 24 Dec 2026; they replace the sheet's features). Each system you put right leaves something resonating in your ship, as a sympathetic string rings when its note is played nearby. They're what makes each journey's ship unlike any other's, and the game a kind of roguelike: unique, double-edged things that change the story, but made and read by the AI rather than drawn from a fixed list.
 - **The keynote** is the first: written by the player in the yard, the one thing that makes this ship (its unique selling point, the hook a hero has). It's the player's own words, so it's never dropped or reworded (rule 4).
-- **One earned per system put right,** never at the AI's say. Code rolls three sets of ingredients from that system (its star, what was broken, a rare object, a fragment of its theme) and the AI words each as a resonance; the player picks one. Made while the player's still in the system, before its last part comes back, so the pick never waits and the jump's 60 seconds aren't touched (rule 2).
+- **One earned per system put right,** never at the AI's say. Code rolls three sets of ingredients from that system (its star, what was broken, a rare object, a fragment of its theme) and the AI words each as a resonance; the player picks one. Made while the player's still in the system, before its last part comes back, so the pick never waits and the jump isn't made longer (rule 2).
 - **Each is double-edged,** an upside and a cost, as the features were: the cost is what gives situations something to bite on.
 - **Read the way situations are read:** when the player says what they try, the AI judges how well it fits, resonances included (good, fair or poor), and code rolls the outcome. The AI never decides what a resonance does by itself.
 - **Six earned at most, on top of the keynote** (Russell, 24 Dec 2026: the keynote is the ship's own, not earned). Earning a seventh means letting one go, the player's choice, never the keynote. They go in the log, and the ship's voice speaks of them.
@@ -98,7 +98,7 @@ The player writes it in plain text, and that text is always kept as the original
 
 Code rolls the dice and the AI makes sense of the result. Small models repeat themselves, so code picks the star type, the number of planets and a couple of odd ingredients. The AI never picks from nothing. In the first build (25 Dec 2026) code also rolls the system's mood, each planet's kind (from how warm its orbit is) and any life, which planets earn a name of their own (the rest are numbered after the star, "Velora III"), up to two extras by the planets, and the sound each name begins with (the 9B alone gave two stars called Cinder in five systems). The system takes its star's name. Its words are written while the player flies, stand-in names showing till they come.
 
-**Its places painted** (Russell, 25 Dec 2026): each place's picture prompt is written by the 9B, but inside code's rules: the kind is code's (a gas giant, a rocky world, an earth-like one) and code's frame keeps it that thing, never "a photo of a cat". Giants aren't painted: a shader draws their bands in the colours their words give. Later, stations, ships and obelisks show as their cut-out picture, then their 3D shape once it's made in flight; a place view, like the Ship panel, says what a place is, its kind, and shows its picture. A planet should look like a planet of its kind (blue and green with clouds, a red rocky world). Decided from a try-out sheet (Russell, 25 Dec 2026): Klein paints each rocky, earth-like or icy world as one whole-planet map (the globe unwrapped), wrapped once round its sphere so every side differs, its edges blended, and a shader lights it from the star with a soft day/night edge, an atmosphere's glow where it has one, and clouds drifting on earth-like worlds; giants are bands by shader alone. An earth-like map must be an alien world: asked for "a world map", Klein painted Earth's own continents.
+**Its places painted** (Russell, 25 Dec 2026): each place's picture prompt is written by the 9B, but inside code's rules: the kind is code's (a gas giant, a rocky world, an earth-like one) and code's frame keeps it that thing, never "a photo of a cat". Giants in space aren't painted: a shader draws their bands in the colours their words give. Everything with a Here page gets a painted picture on it, giants too (Russell, 25 Dec 2026). The Here page, like the Ship panel, says what a place is, its kind, and shows its picture. Later, stations, ships and obelisks show in space as their cut-out picture, then their 3D shape once it's made in flight. A planet should look like a planet of its kind (blue and green with clouds, a red rocky world). Decided from a try-out sheet (Russell, 25 Dec 2026): Klein paints each rocky, earth-like or icy world as one whole-planet map (the globe unwrapped), wrapped once round its sphere so every side differs, its edges blended, and a shader lights it from the star with a soft day/night edge, an atmosphere's glow where it has one, and clouds drifting on earth-like worlds; giants are bands by shader alone. An earth-like map must be an alien world: asked for "a world map", Klein painted Earth's own continents.
 
 Each layer is told about the ones before:
 
@@ -180,7 +180,7 @@ What things cost, timed on this PC's 12 GB card (24 Dec 2026, `llm-tuning.md`), 
 | Station or ship | Picture, then 3D model | About 3 s rough (picture and shape), 45 s whole |
 | Theme | Music model | 15 to 28 s for 45 s of music, in three parts |
 
-One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s of its 60, with the storyteller, painter and quick shaper all kept loaded; they now take turns; the first jumps in the game (25 Dec) are tried before they're timed, so it's timed again in the plan's step for the jump in 60 s.
+One jump's making at the dice's most (7 planets, 2 ships) took 37.6 s, with the storyteller, painter and quick shaper all kept loaded; they now take turns, so it's longer in the game. Russell judges in play whether it's too long (25 Dec 2026); there's no set limit.
 
 **The budget to start with:** one or two stations or ships per system, and one or two new wormholes.
 
@@ -199,7 +199,7 @@ The concept's seven rules (everything made has a budget; never make the player w
 
 ## What's next and open questions
 
-The order of the work, the 60-second budget for a jump, and the questions still open are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
+The order of the work and the questions still open are in [plan.md](plan.md): it holds what's left to do and decide. Decisions come back here.
 
 ## Later: a longer mystery
 
