@@ -14,7 +14,8 @@ const EVERY := 0.2
 const PLAIN := {"system star": "the star", "system sky": "the sky", "system theme": "what plays the music", "system planets": "the planets",
 	"system maps": "the planets' surfaces", "system trouble": "what's wrong here", "resonances": "what this system could leave you",
 	"jump lines": "the ship's parting words", "log entry": "the ship's log", "place picture": "a place's picture", "planet map": "a planet's map",
-	"situation judge": "your idea, weighed", "situation tell": "what happens", "random ship": "a ship", "whole shape": "your ship, whole"}
+	"situation judge": "your idea, weighed", "situation tell": "what happens", "random ship": "a ship",
+	"whole shape": "your ship, whole"}
 
 var box: PanelContainer
 var said: Label
@@ -79,6 +80,8 @@ static func plain(what: String) -> String:
 		return "a place here"
 	if what.ends_with("'s theme"):
 		return "this system's music"
+	if what.begins_with("ship hum"):
+		return "your ship's hum"
 	if what.begins_with("picture "):
 		return "your ship, %s" % what
 	return what.trim_prefix("system ")

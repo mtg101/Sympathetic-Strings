@@ -15,6 +15,8 @@ const DISTANCE := 120.0
 ## Dec: try jumps first, the tunnel showing how long each takes; fitting them in 60 s comes after).
 const LEAST_SECONDS := 6.0
 const MOST_SECONDS := 180.0
+## How often a wormhole has each of the newer effects (sparks, coils, flat sides), each rolled on its own.
+const EFFECT_CHANCE := 0.4
 ## What the ship says if its own lines aren't written (the words model away): plain, in no voice.
 const PLAIN_LINES := ["Into the wormhole."]
 const ASK := "You are a spaceship, speaking to your captain as you plunge into a wormhole, leaving %s. Your name is %s. How you talk: %s. Say one or two short lines in your own voice, as you go through: no more than 20 words in all, nothing about where you'll come out (nobody knows)."
@@ -41,7 +43,8 @@ static func through(galaxy: Dictionary, from: Dictionary, hole_id: String) -> St
 
 ## How a wormhole's tunnel looks, rolled by code from the two systems it joins (Russell, 25 Dec: every tunnel
 ## was the same), so it's the same tunnel both ways: its light any colour round the wheel, its throat a colour
-## near it, each touched by the star at that end; how fast it rushes, which way and how hard it twists, how fine its streaks, and rings.
+## near it, each touched by the star at that end; how fast it rushes, which way and how hard it twists, how fine its streaks, and rings;
+## how far and how quickly it bends, the colour it shifts to along its length, and sparks, coils and flat sides, each there or not.
 static func tunnel_look(galaxy: Dictionary, from: Dictionary, to: Dictionary) -> Dictionary:
 	var ends := [str(from["id"]), str(to["id"])]
 	ends.sort()
@@ -58,6 +61,15 @@ static func tunnel_look(galaxy: Dictionary, from: Dictionary, to: Dictionary) ->
 		"twist": rng.randf_range(0.1, 0.6) * (1.0 if rng.randf() < 0.5 else -1.0),
 		"fineness": rng.randf_range(2.0, 6.0),
 		"rings": rng.randf_range(0.0, 1.0) if rng.randf() < 0.5 else 0.0,
+		# (A livelier tunnel, 25 Dec; rolled after the rest, so a wormhole known before keeps what it had.)
+		"bend": rng.randf_range(0.05, 0.16),
+		"bend_rate": rng.randf_range(0.25, 0.7),
+		"bend_seed": rng.randf_range(0.0, 100.0),
+		"shift_colour": Color.from_hsv(fposmod(hue + rng.randf_range(0.25, 0.75), 1.0), rng.randf_range(0.5, 0.9), 1.0),
+		"shift": rng.randf_range(0.3, 0.9),
+		"sparks": rng.randf_range(0.4, 1.0) if rng.randf() < EFFECT_CHANCE else 0.0,
+		"coils": float(rng.randi_range(1, 4)) * (1.0 if rng.randf() < 0.5 else -1.0) if rng.randf() < EFFECT_CHANCE else 0.0,
+		"sides": float(rng.randi_range(3, 8)) if rng.randf() < EFFECT_CHANCE else 0.0,
 	}
 
 

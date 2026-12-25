@@ -94,7 +94,7 @@ func _ready() -> void:
 	game = Game.current
 	system = Game.system()
 	_build_space()
-	Game.hum.use(Game.ShipHum.for_ship(game.get("ship", {})))  # (its own hum once made; the generic one till then)
+	Game.hum.use_ship(game.get("ship", {}))  # (its own hum once made; the generic one till then)
 	ship = make_ship(game.get("ship", {}))
 	add_child(ship)
 	add_child(ShipLights.new(ship, ShipLights.FLIGHT))  # (beside the star's light, on the ship alone)
@@ -113,7 +113,11 @@ func _ready() -> void:
 	Game.system_writer.logged.connect(func(_jump: int) -> void: log_panel.reword(game))
 	if not Game.theme_player.play(system):  # (its music, if it's made: the parts that are back)
 		Game.theme_player.stop()
-	Game.system_writer.write(game, system)  # (its words, if it lacks any: written while the player flies)
+	Game.system_writer.hummed.connect(func() -> void:
+		Game.hum.use_ship(game.get("ship", {}))
+		var settled := "Your ship's engines settle into a hum of their own."
+		say(settled if _toast_left <= 0.0 else "%s\n%s" % [toast.text, settled]))  # (never over what's still being said)
+	Game.system_writer.write(game, system)  # (its words, if it lacks any, and the ship's own hum: made while the player flies)
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
 		_say_later.call_deferred("Through to %s." % system["name"])

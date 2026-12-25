@@ -31,6 +31,7 @@ var quiet_behind: CheckButton
 var turn_speed: HSlider
 var zoom_speed: HSlider
 var invert: CheckButton
+var calm_wormhole: CheckButton
 
 
 ## Builds the menu for where it's opened: "title", "yard" or "system".
@@ -89,6 +90,10 @@ func build(where: String) -> void:
 	invert.button_pressed = bool(Settings.value("view", "invert_y"))
 	invert.toggled.connect(func(on: bool) -> void: Settings.change("view", "invert_y", on))
 	row.add_child(invert)
+	calm_wormhole = CheckButton.new()
+	calm_wormhole.button_pressed = bool(Settings.value("view", "calm_wormhole"))
+	calm_wormhole.toggled.connect(func(on: bool) -> void: Settings.change("view", "calm_wormhole", on))
+	_row("A calmer wormhole (no bending)").add_child(calm_wormhole)
 	_heading("THE WINDOW")
 	var sizes := _row("Window size")
 	for size_name: String in WINDOW_SIZES:

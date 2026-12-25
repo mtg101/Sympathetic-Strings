@@ -16,6 +16,22 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: A livelier wormhole tunnel
+
+Built while the hum waits for its listen; all code, no AI. The tunnel was one shader with six settings a wormhole. Now every tunnel bends: the deeper into it you look, the further its middle has wandered along a path of its own, so the throat swings up, down, left and right ahead of you. Its colour shifts to a second colour and back along its length. Three more effects are rolled, each on its own, on about four wormholes in ten: sparks flying past, coils of light winding down it, and flat sides (a tube of three to eight walls with lit corners). With rings that's sixteen mixes before colour, speed and twist. You can turn the view (drag, the arrow keys, the pad's right stick) and roll it (Q and E, the triggers): the view only, nothing's steered. Options has a calmer wormhole for anyone the bending makes queasy.
+
+The new dice are rolled after the old ones, so a wormhole already taken keeps its colours and speed. And `-- --tunnel=7` shows a wormhole by seed, N and B stepping through them, so twenty can be looked at in a minute without playing twenty jumps.
+
+Russell's look (25 Dec): they draw, "and it's cool". Done.
+
+## 2026-12-25: Each ship's own hum
+
+The first of the next things to make, and it took three goes. First the 9B read what you wrote about your ship and chose six words for its hum, one from each of code's lists (how low, how muffled, its body, how it moves, how it swells, how much air), which code turned into the numbers of its own generated hum. Russell: choosing the hum should be part of making the ship. So the yard got a fifth stage, Hum, first with six hums of code's own beside the ship's, then, Russell again, with five variants of the hum written on the ship, as the pictures are.
+
+Then he tried it with "A low bubble-popping pop-pop sound" and got "low, warm, hollow, steady, breathing, clean": the storyteller had kept "low" and lost the rest, because a drone steered by six word lists has nothing in it that can pop. No rewording fixes that. So the music model was tried on the Hum words themselves (`tools/hum_try.py`): eleven hums from four phrases, about 7 seconds each once loaded. Russell listened on a page of them: "those sound pretty good", and in the game: "hums work".
+
+So a ship's hum is now a real sound made from your own Hum words, word for word. In the yard's Hum stage five are made one at a time, a seed each, each ready to hear as it arrives, the first picked till you pick; the picked one's kept with the ship and loops through the journey, its end blended into its start, higher and louder under thrust and in the tunnel. Launch without picking and one's made as you fly. The word lists and the 9B's part are gone. With a hum in the making, "paint" no longer covers it: the yard's button is Craft my ship now (and Craft from my words again), and the yard says craft wherever it means the whole ship; a picture is still painted.
+
 ## 2026-12-25: The whole loop, played
 
 Russell played it through and called each part done, well enough for now: putting a system right, the music played, a way on found, a resonance picked, the captain's log, and a random ship in the yard. "That's the idea: make things first, then worry about tuning later." So the round on the asking waits till more is made, and the next thing to make is his to pick. Seen working in his next play too: the badge saying what's being made, the status panel saying when the music's being composed, the Here pictures and their placeholder; the music's wait is fine for now. The extras work too, in space and on the system map. The random ship is done as it is: its ten-seed measure isn't wanted.

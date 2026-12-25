@@ -15,6 +15,8 @@ signal worded(system_id: String, layer: String)
 signal painted(system_id: String, place_id: String)
 ## The system's theme was made: its music to be played.
 signal composed(system_id: String)
+## The journey's ship was given its own hum (hum_maker.gd).
+signal hummed
 ## A captain's log entry was worded (the jump it's for).
 signal logged(jump: int)
 
@@ -25,6 +27,7 @@ const Jump = preload("res://scripts/galaxy/jump.gd")
 const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 const Resonance = preload("res://scripts/galaxy/resonance.gd")
 const CaptainsLog = preload("res://scripts/galaxy/captains_log.gd")
+const HumMaker = preload("res://scripts/ship/hum_maker.gd")
 ## A planet's map: twice as wide as it's high, as the globe unwrapped.
 const MAP_SIZE := Vector2i(768, 384)
 ## A place's Here picture: square.
@@ -78,6 +81,7 @@ static func _offered(sys: Dictionary) -> bool:
 ## The same system already being written is left as it is.
 func write(game: Dictionary, sys: Dictionary) -> void:
 	var made := SystemWords.written(sys) and _offered(sys) and not uncomposed(game, sys) and CaptainsLog.unworded(game).is_empty()
+	made = made and not HumMaker.wanted(game.get("ship", {}))
 	made = made and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
 	if made or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
 		return
@@ -118,10 +122,12 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		if str(Game.current.get("id", "")) == str(game.get("id", "")):
 			Game.save()
 		worded.emit(str(sys["id"]), layer)
-	if SystemWords.written(sys):
+	if run == _run and SystemWords.written(sys):
 		await _log(run, game)  # (the system just left, in the ship's words: behind this one's, so the jump never waits on it)
 	if run == _run and SystemWords.written(sys) and not _offered(sys):
 		await _offer(run, game, sys)  # (its three resonances, worded now: ready long before it's put right)
+	if run == _run and SystemWords.written(sys) and HumMaker.wanted(game.get("ship", {})):
+		await _hum(run, game)  # (the ship's own hum, if the yard gave it none: with the theme, the music model loaded once for both)
 	if run == _run and SystemWords.written(sys) and uncomposed(game, sys):
 		await _compose(run, game, sys)  # (before the pictures: the music's the heart of the place)
 	if run == _run and SystemWords.written(sys):
@@ -142,6 +148,29 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 	if run == _run:
 		game_id = ""
 		system_id = ""
+
+
+## The ship's own hum when none was picked in the yard (hum_maker.gd): one made by the music model from the
+## captain's words, kept beside the journey. Stopped or refused for another job: tried when a system's next
+## written, not counted; a failure counts (HumMaker.ASKS at most).
+func _hum(run: int, game: Dictionary) -> void:
+	var ship: Dictionary = game.get("ship", {})
+	_asking = "composer"
+	var folder := SaveStore.made_folder(str(game.get("id", "demo")))
+	var made: Dictionary = await Game.makers.compose("ship hum", HumMaker.ask(ship, folder, "ship", HumMaker.own_seed(ship)))
+	if run != _run:
+		return
+	_asking = ""
+	if not made["ok"] and str(made["error"]) in [Game.makers.FULL, Game.makers.Words.STOPPED]:
+		return
+	ship["hum_asks"] = int(ship.get("hum_asks", 0)) + 1
+	if made["ok"]:
+		ship["hum_file"] = str(made["files"]["hum"])
+	RunLog.write("ship_hum", {"game": game.get("id", ""), "made": made["ok"], "file": ship.get("hum_file", ""), "error": made["error"]})
+	if str(Game.current.get("id", "")) == str(game.get("id", "")):
+		Game.save()
+		if made["ok"]:
+			hummed.emit()
 
 
 ## The captain's log entries still plain (captains_log.gd: the newest couple), each worded in the ship's voice from

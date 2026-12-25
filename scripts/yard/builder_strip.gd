@@ -1,11 +1,12 @@
 extends PanelContainer
 # gdlint: disable=max-line-length
 ## The yard's ship builder (concept: "The yard"), the strip under the ship: its stages in a row
-## (Pictures, Shape, Look, Moves) and the one at hand below. The player's name and words come first, in the panel on
-## the left, and the ship is made from those words alone: "Paint my ship" has five pictures painted
+## (Pictures, Shape, Look, Moves, Hum) and the one at hand below. The player's name and words come first, in the panel on
+## the left, and the ship is made from those words alone: "Craft my ship" has five pictures painted
 ## from them (pictures_stage.gd), Next: shape makes the picked one a 3D model (shape_stage.gd), and
 ## Next: its look dresses it, picked while the shape's still made (look_stage.gd), and Next: how it
-## moves picks its flying, engines and lights (move_stage.gd).
+## moves picks its flying, engines and lights (move_stage.gd), and Next: its hum has five made from the Hum
+## words to choose between (hum_stage.gd).
 ## Until a model's made the yard shows the default ship, as an outline once painting's begun (rule 2:
 ## never a blank; never the player's ship till it's theirs).
 
@@ -21,16 +22,17 @@ const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 const ShapeStage = preload("res://scripts/yard/shape_stage.gd")
 const LookStage = preload("res://scripts/yard/look_stage.gd")
 const MoveStage = preload("res://scripts/yard/move_stage.gd")
+const HumStage = preload("res://scripts/yard/hum_stage.gd")
 const ShipLooks = preload("res://scripts/ship/ship_looks.gd")
 const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const WorkingBar = preload("res://scripts/yard/working_bar.gd")
 
-const STAGES := ["Pictures", "Shape", "Look", "Moves"]
-const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look and how it moves. Write about it on the left, then paint it. Or launch as it is, in the yard's own ship."
+const STAGES := ["Pictures", "Shape", "Look", "Moves", "Hum"]
+const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look, how it moves and its hum. Write about it on the left, then craft it. Or launch as it is, in the yard's own ship."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
-## The stage at hand: "" (not started), "pictures", "shape", "look" or "moves".
+## The stage at hand: "" (not started), "pictures", "shape", "look", "moves" or "hum".
 var stage := ""
 var paint_button: Button
 var paint_again: Button
@@ -41,6 +43,8 @@ var to_look: Button
 var looks: LookStage
 var to_moves: Button
 var moving: MoveStage
+var to_hum: Button
+var humming: HumStage
 ## The made model shown ("" the default ship): its file.
 var model_path := ""
 var status: Label
@@ -54,6 +58,7 @@ var _pictures_box: VBoxContainer
 var _shape_box: VBoxContainer
 var _look_box: VBoxContainer
 var _moves_box: VBoxContainer
+var _hum_box: VBoxContainer
 
 
 func _init() -> void:
@@ -79,9 +84,9 @@ func _init() -> void:
 
 	_start_box = VBoxContainer.new()
 	column.add_child(_start_box)
-	paint_button = Style.button("Paint my ship", 20, 240)
+	paint_button = Style.button("Craft my ship", 20, 240)
 	paint_button.name = "PaintShip"
-	Style.tip(paint_button, "Have five pictures of your ship painted from your own words.")
+	Style.tip(paint_button, "Start making your ship from your own words: five pictures of it first, then its shape, look, moves and hum.")
 	paint_button.pressed.connect(go_to_pictures)
 	_start_box.add_child(paint_button)
 
@@ -97,9 +102,9 @@ func _init() -> void:
 	_pictures_box.add_child(pictures)
 	var back_row := HBoxContainer.new()
 	_pictures_box.add_child(back_row)
-	paint_again = Style.button("Paint from my words again", 15)
+	paint_again = Style.button("Craft from my words again", 15)
 	paint_again.name = "PaintAgain"
-	Style.tip(paint_again, "Changed your words? Paint five new pictures from them.")
+	Style.tip(paint_again, "Changed your words? Start again from them: five new pictures.")
 	paint_again.pressed.connect(go_to_pictures)
 	back_row.add_child(paint_again)
 	var push_shape := Control.new()
@@ -183,11 +188,34 @@ func _init() -> void:
 		if model_path != "":
 			model_changed.emit(model_path, looks.look, moves))
 	_moves_box.add_child(moving)
+	var moves_row := HBoxContainer.new()
+	_moves_box.add_child(moves_row)
 	var moves_back := Style.button("‹ Look", 15)
 	moves_back.name = "ToLookBack"
 	Style.tip(moves_back, "Back to its look.")
 	moves_back.pressed.connect(go_to_look)
-	_moves_box.add_child(moves_back)
+	moves_row.add_child(moves_back)
+	var push_hum := Control.new()
+	push_hum.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	moves_row.add_child(push_hum)
+	to_hum = Style.button("Next: its hum ›", 16)
+	to_hum.name = "ToHum"
+	Style.tip(to_hum, "The sound of its engines: five made from what you wrote, each heard as you pick it.")
+	to_hum.pressed.connect(go_to_hum)
+	moves_row.add_child(to_hum)
+
+	_hum_box = VBoxContainer.new()
+	_hum_box.add_theme_constant_override("separation", 6)
+	_hum_box.visible = false
+	column.add_child(_hum_box)
+	humming = HumStage.new()
+	_hum_box.add_child(humming)
+	var hum_back := Style.button("‹ How it moves", 15)
+	hum_back.name = "ToMovesBack"
+	hum_back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	Style.tip(hum_back, "Back to how it moves.")
+	hum_back.pressed.connect(go_to_moves)
+	_hum_box.add_child(hum_back)
 	_show_stage()
 
 
@@ -234,6 +262,15 @@ func go_to_moves() -> void:
 	_show_stage()
 
 
+## On to its hum: variants made from the captain's words, asked for now, each heard on the spot.
+func go_to_hum() -> void:
+	stage = "hum"
+	status.text = "The sound of its engines, all the journey long. Pick one to hear it, then launch."
+	_show_stage()
+	humming.folder = pictures.folder
+	humming.open()
+
+
 ## The model for the ship: {picture, whole ("" while it's made), look}, or {} if no picture's been shaped
 ## (or the shape being made is for a different picture than the one shown). Launched before it's whole,
 ## the journey flies an outline till it is.
@@ -259,6 +296,8 @@ func unfinished() -> Dictionary:
 		var engines := "no engine glow" if how["engines"] == "none" else "%s engines" % str(ShipMoves.ENGINES[how["engines"]]["words"]).to_lower()
 		var lights := "no lights" if how["lights"] == "none" else str(ShipMoves.LIGHTS[how["lights"]]["words"]).to_lower()
 		left.append("How it moves: %s, with %s and %s." % [str(ShipMoves.FLIES[how["flies"]]["words"]).to_lower(), engines, lights])
+	if painted and humming.file() == "":
+		left.append("Its hum: made for it from your words as you fly (the plain hum till then).")
 	return {"painted": painted, "left": left}
 
 
@@ -277,10 +316,11 @@ func _show_stage() -> void:
 	_shape_box.visible = stage == "shape"
 	_look_box.visible = stage == "look"
 	_moves_box.visible = stage == "moves"
+	_hum_box.visible = stage == "hum"
 	var large := ""
 	if stage == "pictures":
 		large = pictures.looked_at()
-	elif stage in ["shape", "look", "moves"] and model_path == "" and pictures.chosen >= 0:
+	elif stage in ["shape", "look", "moves", "hum"] and model_path == "" and pictures.chosen >= 0:
 		large = pictures.paths[pictures.chosen]
 	preview.emit(large)
 	for i in _stage_labels.size():

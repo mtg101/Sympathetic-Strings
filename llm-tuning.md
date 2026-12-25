@@ -142,6 +142,55 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **What it means:** told a clause "follows the word but", the 9B writes the word; shown how the two are printed, and given two costs to copy the shape of, it doesn't. Every offer used both its ingredients and none repeated the whaler's keynote, though nearly all lean on its brass pipes and its sad songs (its own words: rule 4 kept, perhaps too eagerly). One round, and it stops. Left for the plan's round on the asking, if they read badly in play: gifts that say what the ship does without saying what use it is ("it hums V's silence against the rock"); costs still heavier than a nuisance ("it eats all hope from crew dreams"); a gift beginning with a small letter or "They" for one thing.
 
+## 2026-12-25: The music model making a ship's hum from the Hum words (a try-out, then built)
+
+The two sections below (the 9B choosing from six word lists) are how the hum was first made, kept as the record of why it changed: Russell's "A low bubble-popping pop-pop sound" came back as "low, warm, hollow, steady, breathing, clean". The 9B had kept "low"; code's hum, a drone steered by six lists, has nothing that can pop, so no wording of the ask could fix it. Their live test (`test_live_hum.gd`) is gone with that code.
+
+`tools/hum_try.py` (not part of the game; ACE-Step's own Python): the game's music server asked for a one-part "theme" whose words are code's frame round the captain's own ("Spaceship engine hum, one continuous steady drone, ambient sound design, sound effect, no melody, no drums, no beat, no song. The hum: ..."), 32 steps, 60 bpm, C minor. Sounds and reports in `reports/hum_try/`.
+
+| Run | What | Result |
+|---|---|---|
+| `try-1` | 11 hums of 12 s from four Hum phrases (five seeds of the bubble one) | 7 s each once loaded (59 s the first, 50 of it loading). By the numbers the five of one phrase differ widely. Russell listened to all eleven: "those sound pretty good" |
+| `loop-1`, `len-16` | Three of them at 16 s | Two of the three (bubble seed 1, groan seed 1) came out as a pulse on the beat: loud for half a second, silent for half, all the way through. The last 2 s of every one silent |
+| `len-12-loop` | The same three at 12 s, last 2 s blended into the first 2 | None pulsing (the same two seeds steady, as in `try-1`). The join quiet: 0.29, 0.04 and 0.16 of the whole's loudness, because the model fades in at the start and dies away at the end |
+| `len-12-loop-2` | The same, the first 0.5 s and last 1 s cut off, then 1.5 s blended (what the game asks) | 9 s loops; the join at 0.90 and 1.13 of the whole's loudness on the two steady ones, the step across it 2 to 3% of the sound's biggest |
+
+**What it means:** the music model makes hums that fit words code's lists couldn't hold, in about 7 seconds each, so five to choose between cost about half a minute. The length matters: 16 s (four bars at 60 bpm) pulled two of three into a beat, 12 s didn't, on three seeds only. One seed (bubble 2) is bursts with silence between at either length; in the yard it's one of five to pass over. Not measured: how the 9 s loop sounds as it comes round, how a hum sits under a system's music, hums from a description alone (no Hum words). Russell played the first build, which asked for 16 s and looped 14: "hums work"; the 12 s version built after is his to hear (the plan's "For Russell to try").
+
+## 2026-12-25: Each ship's own hum: six words from code's lists (first look, no round needed)
+
+*Superseded the same day by the music model (above); the code and its live test are gone.*
+
+`tests/live/test_live_hum.gd` (`run_tests.py --llm test_live_hum`): the yard's six starting ships asked for their hum exactly as the game asks (`hum_maker.gd`: one ask, a word from each of six lists, the schema's enums holding it to them), each twice: with its Hum words and from its description alone. 0.6 to 0.9 s an ask. Record: `reports/hum_live/live-1.md`.
+
+| Measured on the twelve hums | `live-1` |
+|---|---|
+| An answer off code's lists (no hum made) | 0 |
+| The same six choices as another ship | 0 |
+| With Hum words, the choices follow them, read by hand | 6 of 6 ("A pure high note, like a finger round a wet glass": high, clear, pure, steady, even, clean; "Low, with a groan in it": low, dark, hollow, restless, heaving, breathy) |
+| From the description alone: dark / low or very low | 5 of 6 / 6 of 6 |
+
+**What it means:** asked to choose words, not numbers, the 9B does it quickly and stays on the lists, and a captain's own words about the hum steer it. Left alone with a description it reaches for low and dark, so ships without Hum words will sound more alike than those with; "Different ships should get different hums" in the asking doesn't stop that. Nothing reworded. Not measured: how the hums sound, which is Russell's to hear in the game.
+
+## 2026-12-25: Five takes on a ship's hum, for the yard (one round)
+
+*Superseded the same day by the music model (above); the code and its live test are gone.*
+
+Russell (25 Dec): the yard's Hum stage should offer five variants of the hum written on the ship, as the pictures are. One ask for all five (`HumMaker.takes_question`: the same lists, an array of exactly five). `test_live_hum.gd`'s second test: the six starting ships, with their Hum words and without; `reports/hum_live/live-2-takes.md` (before) and `live-3-takes.md` (after).
+
+**The asking, before:** "Every take must fit what the captain says about the hum itself... no two takes may be the same: where the captain's words leave something open, try a different word in each take." **After:** "5 versions of the same hum, not 5 different hums... First decide which of the six things the captain's words settle (\"deep\" settles the pitch as low or very low; \"pure\" settles the body; \"slow\" settles the motion): those keep to what the captain said in every take. Then make the takes differ only in the things the captain's words leave open, one or two of them changed from take to take."
+
+| Measured on the six ships with Hum words (30 takes) | Before (`live-2`) | After (`live-3`) |
+|---|---|---|
+| Takes kept (on the lists, not the same as another) | 28 of 30 | 29 of 30 |
+| "Deep, slow whale-song": takes low or very low / slow-beating or steady | 4 of 5 / 3 of 5 | 5 of 5 / 4 of 5 |
+| "A pure high note...": takes pure / high | 3 of 5 / 3 of 5 | 5 of 5 / 3 of 5 |
+| "A thin whistle, almost too high to hear": takes high | 2 of 3 | 4 of 4 |
+| "Low, with a groan in it": takes low or very low | 4 of 5 | 4 of 5 |
+| An ask | 3.1 s on average | 3.1 s on average |
+
+**What it means:** five takes in one ask come back whole and on the lists nearly every time, in about 3 seconds. Asked only to differ, the 9B varied everything, the captain's words with it; told to settle first what the words fix, it mostly holds them (the whistle always high, the pure note always pure) and varies the rest, but a "middle" still turns up under "low" and "high". One round, as planned; whether what's left matters is for Russell's ear. Ships with no Hum words get five widely different hums both before and after, which suits them. A set can come one short (a repeat dropped): the stage offers four.
+
 ## 2026-12-25: Resonances that stand on their own: a name, what it is and does, its drawback (a second round, from play)
 
 Russell's first play (25 Dec): every offer read "it hums through clogged pipes..., but it vibrates loose bolts": out of context there's no telling what "it" is. The asking had said "No name for it". Same test, same five seeds, `reports/resonance_live/live-2.md` (before) and `live-3.md` (after); as before, each run has the 9B word the systems afresh.

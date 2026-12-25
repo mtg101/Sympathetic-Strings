@@ -246,7 +246,7 @@ func _stopped() -> void:
 		_waiting[i] = ""
 	_words = ""
 	_check_ask()
-	says.emit("Painting was stopped. Paint again whenever you like.")
+	says.emit("Painting was stopped. Craft it again whenever you like.")
 
 
 func _check_ask() -> void:

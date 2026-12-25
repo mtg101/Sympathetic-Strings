@@ -72,7 +72,7 @@ func test_the_outline_can_be_made_solid_again() -> void:
 	var ship: GenericShip = auto_free(GenericShip.new())
 	var solid: Material = (ship.find_child("Hull", false, false) as MeshInstance3D).material_override
 	ship.outline(true)
-	ship.outline(true)  # (twice: Paint my ship, then Paint again)
+	ship.outline(true)  # (twice: Craft my ship, then Craft from my words again)
 	ship.outline(false)
 	assert_object((ship.find_child("Hull", false, false) as MeshInstance3D).material_override).is_same(solid)
 

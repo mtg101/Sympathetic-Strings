@@ -8,6 +8,7 @@ const Jump = preload("res://scripts/galaxy/jump.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
+const Settings = preload("res://scripts/settings.gd")
 const PlacePanel = preload("res://scripts/system/place_panel.gd")
 const SYSTEM_SCENE := preload("res://scenes/system.tscn")
 
@@ -139,3 +140,53 @@ func test_each_wormhole_has_its_own_tunnel_the_same_both_ways() -> void:
 		var s0: Dictionary = g["systems"]["s0"]
 		hues.append(int((Jump.tunnel_look(g, s0, g["systems"][Jump.through(g, s0, "w1")])["colour"] as Color).h * 6.0))
 	assert_int(hues.filter(func(h: int) -> bool: return h == hues[0]).size()).is_less(15)
+
+
+func test_wormholes_bend_shift_colour_and_differ_in_their_effects() -> void:
+	var had := {"sparks": 0, "coils": 0, "sides": 0}
+	var kinds := {}
+	for game_seed in 40:
+		var g := Galaxy.make(game_seed)
+		var s0: Dictionary = g["systems"]["s0"]
+		var next: Dictionary = g["systems"][Jump.through(g, s0, "w1")]
+		var look := Jump.tunnel_look(g, s0, next)
+		var back := Jump.tunnel_look(g, next, s0)
+		for part in look:  # (the same coming back, but for the star's touch on its two colours, which swap ends)
+			if part not in ["colour", "throat"]:
+				assert_str(str(back[part])).is_equal(str(look[part]))
+		assert_float(float(look["bend"])).is_greater(0.0)  # (every wormhole bends and shifts colour)
+		assert_float(float(look["shift"])).is_greater(0.0)
+		assert_float(absf((look["shift_colour"] as Color).h - (look["colour"] as Color).h)).is_greater(0.05)
+		assert_float(float(look["coils"])).is_equal(roundf(float(look["coils"])))  # (whole coils and sides: no seam)
+		assert_bool(float(look["sides"]) == 0.0 or float(look["sides"]) >= 3.0).is_true()
+		for effect in had:
+			had[effect] += int(float(look[effect]) != 0.0)
+		kinds["%s%s%s%s" % [look["rings"] != 0.0, look["sparks"] != 0.0, look["coils"] != 0.0, look["sides"] != 0.0]] = true
+	for effect in had:  # (each effect on some wormholes and not on others)
+		assert_int(int(had[effect])).is_between(4, 36)
+	assert_int(kinds.size()).is_greater(5)  # (many different mixes of effects, of the sixteen there are)
+
+
+func test_the_view_turns_and_rolls_in_the_tunnel_and_starts_level() -> void:
+	Game.tunnel.start([], {"bend": 0.1, "twist": 0.5})
+	assert_float(float(Game.tunnel.screen.material.get_shader_parameter("bend"))).is_equal(0.1)
+	Game.tunnel.turn_view(Vector2(0.2, -0.1))
+	Game.tunnel.roll_view(0.5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_vector(Game.tunnel.screen.material.get_shader_parameter("look")).is_equal(Vector2(0.2, -0.1))
+	assert_float(float(Game.tunnel.screen.material.get_shader_parameter("roll"))).is_equal(0.5)
+	Game.tunnel.turn_view(Vector2(5.0, 0.0))  # (never turned right round: no further than its most)
+	assert_float(Game.tunnel.look.length()).is_equal_approx(Game.tunnel.LOOK_MOST, 0.001)
+	assert_int(Game.tunnel.hint.get_line_count()).is_equal(1)
+	Game.tunnel.start([])  # (the next jump starts straight ahead and level)
+	assert_vector(Game.tunnel.look).is_equal(Vector2.ZERO)
+	assert_float(Game.tunnel.roll).is_equal(0.0)
+
+
+func test_a_calmer_wormhole_doesnt_bend_and_twists_less() -> void:
+	Settings.change("view", "calm_wormhole", true)
+	Game.tunnel.start([], {"bend": 0.1, "twist": 0.5})
+	Settings.change("view", "calm_wormhole", false)
+	assert_float(float(Game.tunnel.screen.material.get_shader_parameter("bend"))).is_equal(0.0)
+	assert_float(float(Game.tunnel.screen.material.get_shader_parameter("twist_rate"))).is_equal_approx(0.2, 0.001)

@@ -6,7 +6,7 @@ extends RefCounted
 
 const DEFAULTS := {
 	"sound": {"volume": 0.8, "hum": 0.7, "music": 0.8, "quiet_in_background": true},
-	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false, "camera": "free"},
+	"view": {"turn_speed": 1.0, "zoom_speed": 1.0, "invert_y": false, "camera": "free", "calm_wormhole": false},
 	"window": {"size": Vector2i.ZERO, "position": Vector2i.ZERO, "maximized": false},  # (size zero: never left yet, the project's own)
 }
 

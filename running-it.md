@@ -85,7 +85,7 @@ Without it the game still runs: systems keep their plain stand-in names, a syste
 
 ### ACE-Step
 
-The composer: it makes each system's music, three parts at a time, so a part can go missing and come back.
+The composer: it makes each system's music, three parts at a time, so a part can go missing and come back, and each ship's own hum from the Hum you write for it.
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which sets up ACE-Step's own Python.
 2. In PowerShell, somewhere with about 20 GB free, fetch [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5)'s own code and its models (the usual set, then the base model the game uses; about 14 GB in all):
@@ -102,7 +102,7 @@ The composer: it makes each system's music, three parts at a time, so a part can
 
 The game starts its own small music server with no window (on this PC only, port 8198; one already answering there is used as it is).
 
-Without ACE-Step the game still runs, with no music: the three strings on the console still show which parts are back.
+Without ACE-Step the game still runs, with no music and every ship on the same plain hum: the three strings on the console still show which parts are back.
 
 ### Telling the game where they are
 
@@ -120,7 +120,7 @@ Make three plain text files in this repo's `tools` folder, one line each. Git ig
 godot --path .
 ```
 
-Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
+Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and press **Craft my ship**. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
 
 ## Not needed yet
 

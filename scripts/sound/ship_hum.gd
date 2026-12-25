@@ -4,12 +4,14 @@ extends Node
 ## 24 Dec 2026: a fixed note gets annoying): three voices a little out of tune beat slowly against
 ## each other, the pitch wanders, each overtone swells and fades on its own slow cycle, the whole
 ## breathes on three cycles that never line up, and the top is softened with a breath of air under it.
-## The title screen and the yard always use the generic hum; a journey uses its ship's own
-## (`for_ship`: its "hum_sound" once made from the player's words, later) and the generic hum until
-## then. Kept by Game, so it carries on between screens; louder and a little higher under thrust.
+## The title screen always uses this generic hum, the yard too till a hum's picked there. A ship's own
+## hum is a sound the music model made from the captain's Hum words (hum_maker.gd): `use_ship` plays that
+## file, looping, in this one's place, and the generic hum until there is one. Kept by Game, so it carries
+## on between screens; louder and a little higher under thrust.
 ## On the "Hum" bus, with its own level in the options.
 
 const Settings = preload("res://scripts/settings.gd")
+const ThemePlayer = preload("res://scripts/sound/theme_player.gd")
 
 const MIX_RATE := 22050.0
 const CONTROL_FRAMES := 64  # the slow changes worked out every this many samples, eased in between
@@ -25,12 +27,16 @@ const GENERIC := {
 	"level": 0.5,
 }
 const BREATHS := [0.143, 0.091, 0.059]  # the breathing's cycles a second (about 7, 11 and 17 s): never in step
+const MADE_LEVEL := 0.8  # a made hum's loudness at rest (the music server brings every one to the same level)
 const EASE := 1.5  # how quickly it moves to a new sound or thrust (per second)
 
 var sound := GENERIC.duplicate(true)  # what it's playing now
 var thrust := 0.0  # 0 to 1: the ship's engines (system_view sets it)
 var strain := 0.0  # 0 to 1: the ship pushing through a wormhole (the tunnel sets it): higher, wavering, beating hard
 var player: AudioStreamPlayer
+## A ship's own made hum, when one's playing: its file ("" the generated hum) and its player.
+var file := ""
+var made: AudioStreamPlayer
 var _phases := [0.0, 0.0, 0.0]  # each voice's, in turns of its base note
 var _shimmer_phases := []  # each overtone's swell
 var _breath_phases := [0.0, 0.0, 0.0]
@@ -46,8 +52,8 @@ var _seed := 22222
 var _controls := {}  # the slow values at the last control step: "pitch", "gains", "amp"
 
 
-## The hum for a ship: its own once made (the ship's "hum_sound", the same numbers as GENERIC; what it
-## doesn't say comes from the generic hum), the generic one till then.
+## The generated hum for a ship: the generic one, with any numbers of its own laid over (a ship's
+## "hum_sound", the same numbers as GENERIC: nothing makes one now, since a ship's own hum is a made sound).
 static func for_ship(ship: Dictionary) -> Dictionary:
 	var own: Variant = ship.get("hum_sound", {})
 	var mixed := GENERIC.duplicate(true)
@@ -66,6 +72,9 @@ func _ready() -> void:
 	player.stream = stream
 	player.bus = Settings.HUM_BUS
 	add_child(player)
+	made = AudioStreamPlayer.new()
+	made.bus = Settings.HUM_BUS
+	add_child(made)
 	Settings.hum_bus()
 	use(GENERIC)
 	player.play()
@@ -73,12 +82,37 @@ func _ready() -> void:
 
 ## Plays this sound from now on (GENERIC, or for_ship's).
 func use(next: Dictionary) -> void:
+	file = ""
+	if made != null:
+		made.stop()
 	sound = next.duplicate(true)
 	thrust = 0.0
 	_shimmer_phases.clear()
 	for i in sound["overtones"].size():
 		_shimmer_phases.append(i * 1.7)  # (each starts somewhere else in its swell)
 	_controls = _slow_values(0.0)
+
+
+## Plays a ship's own hum: its made sound if it has one that can be read, else the generated one (for_ship).
+func use_ship(ship: Dictionary) -> void:
+	if not use_file(str(ship.get("hum_file", ""))):
+		use(for_ship(ship))
+
+
+## Plays this made sound, looping, in the generated hum's place from now on. Whether it could be read.
+func use_file(path: String) -> bool:
+	if path != "" and path == file and made.playing:
+		return true  # (already humming it: not started again, so it carries on through a jump)
+	var stream := ThemePlayer.read(path) if path != "" else null
+	if stream == null:
+		return false
+	thrust = 0.0
+	file = path
+	made.stream = stream
+	made.pitch_scale = 1.0
+	made.volume_linear = MADE_LEVEL
+	made.play()
+	return true
 
 
 ## The slow values a moment on (seconds since the last step): the pitch where it's wandered, each
@@ -129,6 +163,10 @@ func _process(delta: float) -> void:
 		return
 	_shown_thrust = lerpf(_shown_thrust, thrust, 1.0 - exp(-EASE * delta))
 	_shown_strain = lerpf(_shown_strain, strain, 1.0 - exp(-EASE * delta))
+	if file != "":  # (a made hum: louder and a little higher under thrust, higher still straining, as the generated one is)
+		made.pitch_scale = (1.0 + _shown_thrust * 0.15) * (1.0 + _shown_strain * 0.3)
+		made.volume_linear = MADE_LEVEL * (1.0 + _shown_thrust * 0.4) * (1.0 + _shown_strain * 0.35)
+		return
 	var detune := float(sound["detune"]) * (1.0 + _shown_strain * 8.0)  # (the voices beating hard against each other)
 	var soften := lerpf(0.5, 0.06, float(sound["warmth"]))  # (the filter's pull each sample: lower is darker)
 	var air := float(sound["air"])

@@ -46,7 +46,7 @@ func _ready() -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	picture.visible = false
-	Style.tip(picture, "Your ship as it was painted in the yard.", "Your ship")
+	Style.tip(picture, "Your ship as it was crafted in the yard.", "Your ship")
 	row.add_child(picture)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 8)

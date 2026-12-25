@@ -65,7 +65,7 @@ var _filled: Array = []  # the fields as they were last filled (fill): any diffe
 
 
 func _ready() -> void:
-	Game.hum.use(Game.ShipHum.GENERIC)  # (the ship's own hum is made after the yard, from its words)
+	Game.hum.use(Game.ShipHum.GENERIC)  # (the generic hum till one's picked in the Hum stage)
 	SpaceBackdrop.add(self, Vector3(-0.3, 0.8, 0.5), 0.6, 41.0)
 	ship = GenericShip.new()
 	add_child(ship)
@@ -204,6 +204,8 @@ func ship_from_fields() -> Dictionary:
 	var made := strip.model()
 	if not made.is_empty():
 		ship_now["model"] = made
+	if strip.humming.file() != "":  # (the hum picked in the yard; none picked, one's made from the words in flight)
+		ship_now["hum_file"] = strip.humming.file()
 	var chosen := strip.pictures.chosen
 	if chosen >= 0 and strip.pictures.paths[chosen] != "":  # (the picture picked and the player's words for its changes, kept as written)
 		ship_now["picture"] = {"path": strip.pictures.paths[chosen], "changes": (strip.pictures.changes[chosen] as Array).duplicate()}
@@ -218,6 +220,8 @@ static func keep_made(game: Dictionary) -> void:
 	for key in ["picture", "rough", "whole"]:
 		if made.has(key):
 			made[key] = SaveStore.keep_made(id, str(made[key]))
+	if game["ship"].has("hum_file"):
+		game["ship"]["hum_file"] = SaveStore.keep_made(id, str(game["ship"]["hum_file"]))
 	var picked: Dictionary = game["ship"].get("picture", {})
 	if picked.has("path"):
 		picked["path"] = SaveStore.keep_made(id, str(picked["path"]))
@@ -285,7 +289,7 @@ func ask_launch() -> void:
 		launch_check.queue_free()
 	var painted: bool = undone["painted"]
 	launch_check = _question("LaunchCheck", "Launch before it's finished?" if painted else "Launch in the yard's own ship?",
-		"Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't painted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words.",
+		"Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't crafted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words.",
 		undone["left"], "Keep building", "Finish it for me and launch" if painted else "Launch in the yard's ship", func() -> void:
 			strip.finish_for_player()
 			launch_ship())
@@ -437,7 +441,7 @@ func _build_ui() -> void:
 	for offered: Dictionary in StartingShips.SHIPS:
 		start_from.add_item(str(offered["name"]))
 	start_from.add_item("A random ship")  # (written on the spot from code's dice: random_ship.gd)
-	Style.tip(start_from, "Fill every field with a ready-written ship, or a random one written for you from a roll of the dice: yours to change before you paint it.")
+	Style.tip(start_from, "Fill every field with a ready-written ship, or a random one written for you from a roll of the dice: yours to change before you craft it.")
 	start_from.item_selected.connect(_start_from)
 	buttons.add_child(start_from)
 	var push := Control.new()
@@ -458,6 +462,8 @@ func _build_ui() -> void:
 	strip.offset_bottom = -30
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": ""}
+	strip.humming.ship_for = func() -> Dictionary:
+		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"hum": (fields["hum"] as WordsField).text.strip_edges()}}
 	strip.started.connect(func() -> void:
 		if ship is GenericShip:
 			(ship as GenericShip).outline(true))

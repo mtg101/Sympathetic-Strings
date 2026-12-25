@@ -19,6 +19,10 @@ It answers at once; the model loads at the first theme (about 5 s once the disk 
                   "parts": [{"part": "low", "track": "bass", "words": "..."}, ...]}
                  -> {"ok": true, "files": {"low": path, ...}, "seconds": {"low": 5.5, ...}, "load_s": 6.6,
                      "quiet": ["high"]}   (quiet: parts that came out all but empty; no level rescues those)
+                 With "loop_s": 1.5 (a ship's hum: scripts/ship/hum_maker.gd) each part is made seamless instead of
+                 faded: the model's own soft start and dying end are cut off (LOOP_SKIP), then its last 1.5 seconds
+                 are blended into its first 1.5 and cut off, so its end runs straight on into its start
+                 ("seconds" less 3 long).
     POST /rest   -> {"ok": true}   (the model off the card)
     POST /stop   -> {"ok": true}   (the theme being made stops after the part it's on)
 """
@@ -41,6 +45,7 @@ PEAK = 0.9
 # A part quieter than this as it came (root mean square) is all but empty.
 EMPTY = 0.003
 FADE_IN, FADE_OUT = 0.3, 2.0  # seconds, at each part's ends, so the loop turns over
+LOOP_SKIP = (0.5, 1.0)  # seconds cut from a looped part's start and end first: the model fades in and dies away there
 
 
 def load() -> float:
@@ -90,6 +95,15 @@ def _one(dit, task: str, track: str, words: str, src, asked: dict, seed: int, ra
     return Path(result.audios[0]["path"]), time.time() - t0
 
 
+def looped(wav, n: int):
+    """A sound made to run on into itself: its last n samples blended into its first n (at even loudness), then cut off."""
+    import numpy as np
+    t = np.linspace(0.0, np.pi / 2, n, dtype=np.float32)[:, None]
+    out = wav[:-n].copy()
+    out[:n] = wav[:n] * np.sin(t) + wav[-n:] * np.cos(t)
+    return out
+
+
 def theme(asked: dict) -> dict:
     """A theme's parts, in the order asked: the first from words alone, each other added onto those before."""
     import numpy as np
@@ -124,9 +138,13 @@ def theme(asked: dict) -> dict:
                     quiet.append(name)
                 gain = min(LEVEL / max(rms, 1e-6), PEAK / max(float(np.abs(wav).max()), 1e-6))
                 wav = wav * gain
-                n_in, n_out = int(FADE_IN * rate), int(FADE_OUT * rate)
-                wav[:n_in] *= np.linspace(0.0, 1.0, n_in, dtype=np.float32)[:, None]
-                wav[-n_out:] *= np.linspace(1.0, 0.0, n_out, dtype=np.float32)[:, None]
+                n_loop = int(float(asked.get("loop_s", 0.0)) * rate)
+                if 0 < n_loop < len(wav) // 4:
+                    wav = looped(wav[int(LOOP_SKIP[0] * rate):len(wav) - int(LOOP_SKIP[1] * rate)], n_loop)
+                else:
+                    n_in, n_out = int(FADE_IN * rate), int(FADE_OUT * rate)
+                    wav[:n_in] *= np.linspace(0.0, 1.0, n_in, dtype=np.float32)[:, None]
+                    wav[-n_out:] *= np.linspace(1.0, 0.0, n_out, dtype=np.float32)[:, None]
                 file = out / ("%s_%s.ogg" % (asked["name"], name))
                 with sf.SoundFile(str(file), "w", samplerate=rate, channels=wav.shape[1], format="OGG", subtype="VORBIS") as f:
                     for at in range(0, len(wav), rate):  # (a second at a time: libsndfile has crashed on a long Vorbis write in one go)
