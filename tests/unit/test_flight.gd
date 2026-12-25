@@ -32,3 +32,14 @@ func test_it_arrives_and_says_so() -> void:
 	assert_bool(trip.advance(trip.seconds)).is_true()
 	assert_vector(trip.where()).is_equal_approx(trip.to, Vector3.ONE * 0.001)
 	assert_int(trip.seconds_left()).is_equal(0)
+
+
+func test_a_trip_doesnt_crawl_up_to_its_place() -> void:
+	assert_float(Flight.eased(0.0)).is_equal(0.0)
+	assert_float(Flight.eased(1.0)).is_equal_approx(1.0, 0.0001)
+	var last := 0.0
+	for i in 101:  # (always onward, never back)
+		assert_float(Flight.eased(i / 100.0)).is_greater_equal(last)
+		last = Flight.eased(i / 100.0)
+	assert_float(Flight.eased(0.9)).is_less(0.93)  # (the last tenth of the time still covers a fair stretch: no crawl)
+	assert_float(Flight.eased(0.5)).is_between(0.4, 0.5)

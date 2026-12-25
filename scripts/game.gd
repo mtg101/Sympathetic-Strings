@@ -31,6 +31,7 @@ const INPUTS := {
 	"ship_panel": {"key": KEY_S, "pad": JOY_BUTTON_X},
 	"place_panel": {"key": KEY_P, "pad": JOY_BUTTON_LEFT_STICK},
 	"jump": {"key": KEY_J, "pad": JOY_BUTTON_RIGHT_SHOULDER},
+	"situation": {"key": KEY_T, "pad": JOY_BUTTON_LEFT_SHOULDER},
 }
 
 const SHOT_SECONDS := 4.0

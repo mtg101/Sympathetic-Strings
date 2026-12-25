@@ -1,0 +1,142 @@
+extends RefCounted
+# gdlint: disable=max-line-length
+## A random ship to start from in the yard (Russell, 25 Dec 2026): one more choice beside the ready-written
+## ships (starting_ships.gd), filling the same fields, all the player's to change, and theirs once kept
+## (golden rule 4). Code rolls what it's made of (rule 3: the AI never invents a ship from nothing): a shape, what
+## it's built of in two colours, a temperament, an oddity, and the letter its name begins with (small models give
+## the same few names: llm-tuning.md). The words model makes one ship of them, in one ask (rule 1: one ship a
+## press). None of the shapes is a ready-written ship's own (a whale, a cube, a sphere, a needle, a ring).
+##
+##   var rolled := RandomShip.ingredients(roll_seed)
+##   var q := RandomShip.question(rolled)                  # {messages, schema}
+##   var ship := RandomShip.read(reply["data"])            # laid out as starting_ships.gd's; {} if it's no ship
+
+const SeededRng = preload("res://scripts/util/seeded_rng.gd")
+const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
+
+const TITLE := "random ship"
+## The whole shape: one plain thing a painter can draw and a shaper can shape.
+const SHAPES := ["a great brass bell", "a corkscrew", "a paper lantern", "a seed pod", "a cathedral with a tall spire", "a jellyfish",
+	"a tuning fork", "a spinning top", "a diamond-shaped kite", "an anvil", "a cluster of bubbles", "a teapot",
+	"a tall-masted sailing ship", "a moth with wide wings", "an old iron key", "an hourglass", "a snail shell", "an arrowhead",
+	"a harp", "a pine cone", "two discs joined by a thin neck", "a mushroom", "a crab", "a tower of stacked drums"]
+## What it's built of, in two colours (the ready-written ships' own pairs left out).
+const MATERIALS := ["polished brass and midnight blue enamel", "white bone and red lacquer", "green bottle glass and rust-brown iron",
+	"pale driftwood and tarnished silver", "black iron and glowing amber glass", "sky-blue ceramic and white porcelain",
+	"mossy stone and bright copper", "pink coral and pearl white", "dark walnut wood and brass", "yellow canvas and black rope",
+	"frosted glass and pale gold", "turquoise tiles and terracotta", "matte charcoal and electric blue lights",
+	"ivory and jade green", "burnt orange steel and cream", "silver foil and deep violet"]
+const TEMPERAMENTS := ["proud and easily offended", "sleepy and slow to answer", "anxious, always apologising", "boastful but brave",
+	"dry and sarcastic", "motherly and fussy", "dreamy and distracted", "stern, with a hidden soft side", "giddy and talkative",
+	"solemn and ceremonious", "nosy and full of gossip", "blunt and practical", "wistful, always remembering", "playful, fond of riddles",
+	"courteous and old-fashioned", "stubborn and loyal"]
+## The one odd thing about it, which its keynote grows from.
+const ODDITIES := ["bells hung all along its hull", "a garden growing wild inside it", "a clock at its heart that runs backwards",
+	"a lamp at its prow that never goes out", "strings stretched taut between its masts", "one enormous round window like an eye",
+	"roots growing through its decks", "a choir loft with no choir", "a music box where its engine should be",
+	"a tall chimney that puffs coloured smoke", "hundreds of tiny mirrors on its skin", "a weathervane that points at trouble",
+	"organ pipes along its back", "a nest of singing birds in its rigging", "a drum that beats when danger is near",
+	"wind chimes trailing behind it"]
+const LETTERS := "ABCDEFGHJKLMNOPRSTVW"
+const SYSTEM := "You write spaceships for a gentle game about exploring a galaxy and putting its lost music right. Plain, concrete words a child could picture; no jargon, no numbers, nothing grim."
+## What's asked for, each part's limit said (the fields' own limits are kept by code: read).
+const ASK := """Make one ship out of these four things, rolled by dice. Use all four, and add nothing that goes against them:
+%s
+
+Write:
+- name: its name, two or three words, like a real ship's (as "The Patient Whaler" is); one of its words begins with the letter %s.
+- description: two or three sentences, under 400 letters, beginning with its name and a colon. Only what a painter would see from outside: first its whole shape, then its two colours, then one or two details. No people, no feelings, no history.
+- personality: a few words on how it talks to its captain.
+- wormhole_effect: one short phrase on what it looks like when it opens a wormhole, fitting its shape.
+- hum: one short phrase on the sound of its engines.
+- keynote: the one thing it can do that no other ship can, grown from its oddity, under 80 letters.
+- keynote_cost: what that costs it or where it lets its captain down, under 60 letters, written to follow the word "but"."""
+const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "keynote", "keynote_cost"]
+
+
+## What code rolls for one ship: {shape, material, temperament, oddity, letter}. The same seed, the same rolls.
+static func ingredients(roll_seed: int) -> Dictionary:
+	var rng := SeededRng.make(roll_seed, "random ship")
+	return {
+		"shape": SHAPES[rng.randi_range(0, SHAPES.size() - 1)],
+		"material": MATERIALS[rng.randi_range(0, MATERIALS.size() - 1)],
+		"temperament": TEMPERAMENTS[rng.randi_range(0, TEMPERAMENTS.size() - 1)],
+		"oddity": ODDITIES[rng.randi_range(0, ODDITIES.size() - 1)],
+		"letter": LETTERS[rng.randi_range(0, LETTERS.length() - 1)],
+	}
+
+
+## The rolls in a line, for the player ("a teapot, of ivory and jade green, dreamy and distracted, with ...").
+static func said(rolled: Dictionary) -> String:
+	return "%s, of %s, %s, with %s" % [rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"]]
+
+
+## The question for the words model: code's rolls, and what to write of them.
+static func question(rolled: Dictionary) -> Dictionary:
+	var dice := "- Shaped like: %s\n- Made of: %s\n- Temperament: %s\n- Oddity: %s" % [rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"]]
+	var properties := {}
+	for part: String in PARTS:
+		properties[part] = {"type": "string"}
+	var schema := {"title": TITLE, "type": "object", "required": PARTS, "properties": properties}
+	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ASK % [dice, rolled["letter"]]}], "schema": schema}
+
+
+## The answer as a ship to start from (starting_ships.gd's layout), each part tidied and kept inside its
+## field's limit; {} if it has no name or no description (no ship at all).
+static func read(answer: Variant) -> Dictionary:
+	if not (answer is Dictionary):
+		return {}
+	var got: Dictionary = answer
+	var ship := {
+		"name": _tidy(got.get("name", ""), ShipSheet.LIMITS["name"]),
+		"description": _tidy(got.get("description", ""), ShipSheet.LIMITS["description"]),
+		"keynote": [_tidy(got.get("keynote", ""), ShipSheet.LIMITS["keynote"]).trim_suffix("."), _cost(_tidy(got.get("keynote_cost", ""), ShipSheet.LIMITS["keynote"]))],
+	}
+	for field in ShipSheet.FIELDS:
+		ship[field[0]] = _tidy(got.get(field[0], ""), ShipSheet.LIMITS["field"]).trim_suffix(".")
+	return ship if ship["name"] != "" and ship["description"] != "" else {}
+
+
+## The fake words model's ship (fake_readings.gd): plain, straight from the rolls in the question.
+static func plain(asked: String) -> Dictionary:
+	var rolled := {}
+	for line in asked.split("\n"):
+		var key := line.get_slice(": ", 0).trim_prefix("- ")
+		if line.begins_with("- ") and line.contains(": ") and not rolled.has(key):
+			rolled[key] = line.get_slice(": ", 1).strip_edges()
+	var shape := str(rolled.get("Shaped like", "a ship"))
+	var called := "The %s" % shape.trim_prefix("a ").trim_prefix("an ").get_slice(" with ", 0).capitalize()
+	return {
+		"name": called.left(ShipSheet.LIMITS["name"]),
+		"description": "%s: a ship shaped like %s, built of %s, with %s." % [called, shape, rolled.get("Made of", "steel"), rolled.get("Oddity", "nothing odd")],
+		"personality": str(rolled.get("Temperament", "quiet")).capitalize(),
+		"wormhole_effect": "Opens a plain round door in space",
+		"hum": "A steady, even hum",
+		"keynote": "Makes use of %s" % rolled.get("Oddity", "its oddity"),
+		"keynote_cost": "it can't be hurried",
+	}
+
+
+## A part's words on one line, without quote marks round them, cut at a word's end inside the limit.
+static func _tidy(words: Variant, limit: int) -> String:
+	var out := " ".join(str(words).split("\n", false)).strip_edges()
+	while out.contains("  "):
+		out = out.replace("  ", " ")
+	if out.length() >= 2 and out.begins_with("\"") and out.ends_with("\""):
+		out = out.substr(1, out.length() - 2).strip_edges()
+	if out.length() <= limit:
+		return out
+	var cut := out.left(limit)
+	var stop := cut.rfind(". ")
+	if stop > limit / 2.0:
+		return cut.left(stop + 1)  # (whole sentences, if that keeps most of it)
+	var gap := cut.rfind(" ")
+	return (cut.left(gap) if gap > 0 else cut).rstrip(",;:")
+
+
+## The cost as it reads after "but": no "but" of its own, no capital, no full stop.
+static func _cost(words: String) -> String:
+	var out := words.trim_suffix(".")
+	if out.to_lower().begins_with("but "):
+		out = out.substr(4).strip_edges()
+	return out.left(1).to_lower() + out.substr(1) if out.length() > 1 and out.substr(1, 1) == out.substr(1, 1).to_lower() else out

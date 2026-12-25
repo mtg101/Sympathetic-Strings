@@ -12,22 +12,35 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 ### 1. Now: the game itself
 
-What you do in a system (Russell, 25 Dec), a quick version of all of it played end to end before any part's tuned. The core loop first (trouble, music back, wormhole open, jump), resonances layered on after (Russell, 25 Dec):
+Putting a system right is one thing (Russell, 25 Dec): you arrive hearing one part of its theme; its trouble sends you to two places (later a varying number), each dealt with in your own words bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. A quick version of all of it played end to end before any part's tuned, built in this order:
 
-1. **Situations:** code rolls one trouble a system, its three parts held at three of its places; at each you type what you try (a box in space), the AI judges how well it fits, code rolls the outcome, the AI tells it; what it costs (damage, a passenger) shown, kept by code. A part won lights a string on the console (no music yet). The first system says what to do.
-   - **The trouble, code's:** a table of troubles, three places holding the parts, a table of costs; kept in the save.
-   - **The trouble in words:** a layer after the extras, the 9B wording the trouble and what's wrong at each of the three places.
-   - **Dealing with it at a place:** a box to type in, the judge, code's roll, the telling, never stuck (sour after three tries); the cost kept and shown.
-   - **The strings and the first system's hint:** three strings on the status panel, lit as parts come back.
-   - **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing); then it stops.
-2. **The music:** each system's theme made a part at a time, thin on arriving, each part heard again as it's won. The riskiest step (the 9B, Klein and the music model taking turns on the card in the game), second only because it needs situations to hand its parts back (rule 6); its timing watched from the start.
-3. **The wormhole opens:** with the situation solved and all three strands back, the wormholes out appear and unlock (Russell, 25 Dec: no steering by hand); till then they're hidden, the way back open.
-4. **Resonances:** a system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
+1. **The music:** each system's theme made a part at a time, one part heard on arriving, the others as they're won. The riskiest step (the 9B, Klein and the music model taking turns on the card in the game), not first only because it needs the places to hand its parts back (rule 6); its timing watched from the start.
+2. **A way on found:** wormholes never locked; a new system rolls none to two out (beside the way back), and the tune whole always reveals one more.
+3. **Resonances:** the system put right leaves one in your ship, your pick of three (made before the last part comes back, so there's no wait), each with an upside and a cost.
+4. **One round on the asking,** with the 9B playing on five seeds: the try-out's faults (the judge leaning good, repeats judged good, the teller inventing costs, the mechanics showing) and the game's own asking, in it unmeasured (a trouble's title and goal: a thing to fix, or still mood; the teller ending on what's undone; anything Russell's play turned up); then it stops.
 5. **The log:** the captain's log of what happened, read in the game.
 
 Each step stops at its quick version, played once by Russell (one round on the asking at most), before the next starts.
 
-*Done when* Russell has put one system right, from its trouble to the resonance picked, seen the wormholes appear, jumped, and read the log of it.
+*Done when* Russell has put one system right, from its trouble to the resonance picked, found its new wormhole, jumped, and read the log of it.
+
+## For Russell to try
+
+What's built and not yet played (25 Dec); each comes out of this list once tried. What a play turns up is written down for the round on the asking: nothing on situations changes till the whole loop plays, unless it stops play.
+
+- **Putting a system right, played** (a new journey, so its systems are worded with goals; a screenshot of the Deal with it screen helps most, it's not been seen by Claude):
+  - **A goal to fix:** at a ringed place, T. Is there a title, a problem naming who or what's at fault, and a "Goal:" line starting with a verb, or is it still only mood?
+  - **Where to go:** does the system map ring the two places and say where to go, and do the three strings show one lit, two lost?
+  - **Several tries:** a place needs three helping tries (six at most, then sour). Try a sensible idea, a silly one, one using your keynote, and the same one twice (a repeat should be poor): do the colours and the hover match?
+  - **The teller circles back:** does each telling end on what of the goal is still undone?
+  - **The screen:** what you can use, the talk, the dashboard: anything cramped, cut off or hard to read?
+  - **Flying there:** no crawl at the end of a trip.
+  - **Bad words kept:** a goal or telling that reads badly, word for word, for the round on the asking.
+- **The extras in space:** fly to a station, wreck, beacon or other extra (System map, M). Does each look like what it's called, is it the right size beside the ship and its planet, and does its name sit clear above it? Not yet seen by anyone: the alien artefact and the research outpost as changed after the check sheet.
+- **The extras on the system map:** can you tell the marks apart and pick them, even close in by the star? Only one of the sixteen has been seen, small, in GitHub's picture.
+- **A random ship, on the stand-in AI** (`godot --path . -- --fake`): in the yard, Start from, A random ship. It should fill every field with a plain ship from the dice; ask first if you've typed anything; keep what you type while it's being written.
+- **A random ship, with the real 9B:** the same, played. Is the ship any good (a shape a painter can draw, a name that isn't dull, a keynote worth having)? How long is the wait, the first time and after? What happens if you ask while pictures are being painted? None of this is known yet.
+- **The ten-seed measure** (Claude runs it when the card's free; you judge the sheet): are the ten ships told apart by their pictures?
 
 ## Bugs to fix
 
@@ -35,13 +48,15 @@ Each step stops at its quick version, played once by Russell (one round on the a
 
 ## Later
 
+- **Troubles the 9B invents** (Russell, 25 Dec): not from code's table; still from code's dice (the system's facts and a rolled word or two to build on), never the AI picking from nothing (rule 3).
 - **Extras the 9B invents** (Russell, 25 Dec, "later in concept maybe"): things beyond code's list; still from code's dice (say two rolled words the 9B builds a thing from), never the AI picking from nothing.
 - **How a journey ends** (Russell, 25 Dec: decide once one system plays well): turning for home, autopilot back through known systems, the log published.
 - **The next system's theme heard near each wormhole,** to choose by ear (2 to 3 more themes made a system); the ship's own theme in each system's music; the log as a web page and read aloud; a ship that refuses or obeys grudgingly; refits. All after the first whole loop plays (Russell, 25 Dec).
-- **The ship's remarks while flying,** written ahead.
-- **More and fewer wormholes** (Russell, 25 Dec): some systems with one (a dead end, only the way back), some with four or five (a crossroads), as code's roll; every system has two or three now.
+- **The ship and crew talking** (Russell, 25 Dec): the chatter heard in the wormhole made a regular thing in a system: remarks on what they see as they fly, on how a situation's going and how you handled it, in the ship's own voice; written ahead or between tries so it never makes you wait (rule 2), a budget a system (rule 1), never contradicting the ship's own words (rule 4).
+- **A found wormhole better than an ordinary one** (Russell, 25 Dec), somehow: to be decided.
+- **Crossroads** (Russell, 25 Dec): some systems with four or five wormholes, as code's roll.
 - **The other places in a system:** moons, comets, the belt and dwarf planets added, and the extras in 3D from their pictures, each looking like its words.
-- **A Random ship in the yard** (Russell, 25 Dec): one more choice beside the ready-written ships to start from; the 9B writes a new ship on the spot, from code's dice.
+- **A Random ship in the yard** (Russell, 25 Dec; a side job beside the Now step): built and tested on the stand-in AI. Left: the live measure, when the card's free (ten seeds written by the 9B and painted by Klein; *done when* the ten are told apart by their pictures; the measure also counts how often code has to tidy a cost that begins "but", which the asking should prevent), then one round on the prompt at most, and it stops.
 - **The ship's hum:** the kind of hum it has, set from your words, heard as you choose.
 - **The ship's wormhole jump:** the kind of jump it makes (how it opens and sounds, and its own touch on the tunnel), set from your words, seen as you choose; the tunnel itself stays each wormhole's own (code's roll, 25 Dec).
 - **The ship's voice:** how it talks to you, when the voice comes in.

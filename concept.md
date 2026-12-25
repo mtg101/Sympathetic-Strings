@@ -24,14 +24,16 @@ So here:
 
 ## The loop
 
-1. **Arrive.** The system's theme plays, but it's thin and has parts missing.
-2. **Look round.** Choose where to go (the star, planets, moons, belts, stations) and the ship flies itself there.
-3. **Find out what's going on,** and deal with it in your own words.
-4. **The music comes back,** a part at a time; with the system put right, it leaves a resonance in the ship (pick one of three).
-5. **The wormhole opens.** With the situation solved and all three strands of the theme back, the wormholes out appear and unlock (Russell, 25 Dec 2026: no steering by hand).
+Putting a system right is one thing, its trouble, its music, its new wormhole and its resonance together (Russell, 25 Dec 2026):
+
+1. **Arrive.** Only one part of the system's theme is heard; something's wrong, and the trouble names two other places to go (*later:* a varying number of steps).
+2. **Look round.** Choose where to go (the star, planets, moons, belts, stations) and the ship flies itself there: no steering by hand.
+3. **Deal with it in your own words** at each place; each put right brings back another part of the tune.
+4. **The system put right,** the tune whole: a new wormhole is revealed, and a resonance is left in the ship (pick one of three).
+5. **Wormholes are never locked:** a system has none to two wormholes out when it's made (beside the way back), and putting it right always finds one more (Russell, 25 Dec 2026). *Later:* a wormhole found this way is better than an ordinary one, somehow.
 6. **Jump.** The ship writes its log, and the next system is made.
 
-**The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its star and planets painted from those words (the other places later), then the jump itself. How long it may take is judged in play, not by a timed test (Russell, 25 Dec 2026). Until the music comes back the wormhole is open from the start, a stand-in so jumps can be tried. While the next system's made, the player sees the wormhole tunnel (each wormhole's its own, rolled by code from the two systems it joins, the same both ways: its colours, speed, twist, streaks and rings; Russell, 25 Dec 2026) and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes later, after the first whole loop plays (Russell, 25 Dec 2026). A wormhole whose far end is known (taken, or the way back) says where it leads, in space, on the map and on its Here page (Russell, 25 Dec 2026).
+**The jump, first build** (Russell, 25 Dec 2026): built in three steps: the system in words (the 9B describing what code's dice rolled), its star and planets painted from those words (the other places later), then the jump itself. How long it may take is judged in play, not by a timed test (Russell, 25 Dec 2026). Wormholes are never locked (Russell, 25 Dec 2026). While the next system's made, the player sees the wormhole tunnel (each wormhole's its own, rolled by code from the two systems it joins, the same both ways: its colours, speed, twist, streaks and rings; Russell, 25 Dec 2026) and hears the hum strain, with a line or two from the ship in its own voice, written ahead; the log read aloud comes later, after the first whole loop plays (Russell, 25 Dec 2026). A wormhole whose far end is known (taken, or the way back) says where it leads, in space, on the map and on its Here page (Russell, 25 Dec 2026).
 
 **Flying** (decided 23 Dec 2026): code sets how long each trip takes, so the distance can hide what's still being made. The ship always flies itself; there's no steering by hand, even to the wormhole (Russell, 25 Dec 2026). In space nothing sits still: when it isn't travelling, the ship circles whatever it's near, the star, a planet or a wormhole (Russell, 24 Dec 2026).
 
@@ -83,7 +85,7 @@ The player writes it in plain text, and that text is always kept as the original
 3. **Shape:** the picked picture is made whole from every side, with its colours, shown large while it's made (about a minute).
 4. **Look** (Russell, 24 Dec 2026: a step of its own, as a look can make a spaceship shiny or an organic one grimy): a finish (as painted, gloss, chrome, brushed metal, matte), a wear (clean, worn, grimy, rusted, scorched, overgrown) and a glow (from within, pulsing, an aura, glowing seams, a shimmer, embers), all drawn by code from the model's own colours, picked while the shape's still made.
 5. **How it moves** (Russell, 24 Dec 2026: a step of its own): how it flies (steady, graceful, heavy, nimble, swims), its engines' glow (a colour, or none) and its lights (none, running lights, a beacon), all code's, shown in the yard and flown in space.
-- **The screen** (Russell, 24 Dec 2026): the name and the player's own words come first, then the stages run in a strip under the ship, with the sheet and keynote open to change throughout. The sheet stays typed by hand in this first yard; the AI reading the words into it comes after.
+- **The screen** (Russell, 24 Dec 2026): the name and the player's own words come first, then the stages run in a strip under the ship, with the sheet and keynote open to change throughout. The sheet stays typed by hand in this first yard; the AI reading the words into it comes after. One exception (Russell, 25 Dec 2026): **A random ship**, beside the ready-written ships to start from. Code rolls what it's made of (a shape, what it's built of in two colours, a temperament, an oddity, the letter its name begins with) and the 9B writes one ship of them, name, description, sheet and keynote, into the fields; all the player's to change, and theirs once kept (rule 4). It asks first if it would replace words the player typed, and never writes over words typed while it was being written.
 - **Never waiting** (rule 2): until the first picture comes (about 20 s the first time, while Klein loads) the ship shows as a plain outline; while the whole shape's made (about a minute) the picked picture shows; while the pictures are painted the player fills in the sheet and keynote; if the whole model isn't done at launch, the journey starts with an outline and the whole one takes its place in the first flight.
 - **Facts stay with code** (rule 3): how big the made ship is, and where its back is, code measures from the model itself.
 
@@ -132,13 +134,15 @@ Code rolls what's in the sky: how thick the stars are, where the band lies, none
 
 You type or say what you try. The AI judges how well it fits the ship sheet and the facts of the system (good, fair or poor); code rolls the outcome, with odds set by that judgement: it works, it works at a cost, or it goes wrong. Then the AI tells what happened (decided 23 Dec 2026: the dice stay code's, a good idea can still go wrong, and a small model picking its own outcome tends to pick success). A whaler with whale-song pipes has different options from a nervous racing yacht, and by the fifth system each journey's ship has resonances no other has.
 
-- **One trouble a system, three places** (Russell, 25 Dec 2026): code rolls the system's trouble and which three of its places hold the theme's three parts; each place is a small situation, and each won (or soured) brings its part back.
+- **One trouble a system, one part heard, two places** (Russell, 25 Dec 2026): code rolls the system's trouble, which part of the theme is heard from arriving, and which two of its places hold the other two; each place is a small situation, and each won (or soured) brings its part back.
+- **A few back and forths a place** (Russell, 25 Dec 2026): a place is put right once three tries have helped; after six tries its part comes back anyway, sour. Never stuck.
+- **Every situation has a goal** (Russell, 25 Dec 2026): a place's trouble is a thing to fix, never only what's going on. Code rolls what's at fault there; the words model writes the problem and a one-line goal, always in view while dealing with it.
 - **Code keeps the facts:** damage, passengers, what's solved, which parts of the theme are back. The AI judges and narrates; it doesn't do the bookkeeping.
 - **Never stuck.** If things go badly the part still comes back, but sour. The way opens, and the log remembers how.
 
 ## Music and sound
 
-**The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and the wormhole generator opens it by playing the right tune.
+**The lore.** Sound can't cross space, but the strings run through space itself, so the hull feels them. A wormhole is where two systems' chords meet, and a system's whole theme rings out a new one.
 
 **Themes**
 - **Each theme is made a part at a time** (decided 25 Dec 2026, Russell: "three clear parts that play well together"): the music model makes the low part from the theme's words, then the others one by one onto what's there (ACE-Step 1.5's lego, on its base model), so every part is its own track. **Code makes the puzzle:** it takes parts away and brings them back one at a time, and sets each part's level, so every part is noticed, there or not. The model is never asked to hide a clue. Splitting one finished theme was tried first (24 to 25 Dec: filters, then Demucs stems, then asking for three layers) and dropped: the model balances its own mix, so some parts came out nearly empty.

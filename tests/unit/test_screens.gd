@@ -81,7 +81,7 @@ func test_each_ship_to_start_from_fills_the_yard_in_one_choice_the_players_to_ch
 	var start: OptionButton = yard.find_child("StartFrom", true, false)
 	var ships: Array = preload("res://scripts/ship/starting_ships.gd").SHIPS
 	assert_int(ships.size()).is_equal(6)
-	assert_int(start.item_count).is_equal(7)  # (its own name first, not a ship)
+	assert_int(start.item_count).is_equal(8)  # (its own name first, not a ship; a random ship last)
 	for i in ships.size():
 		start.select(i + 1)
 		start.item_selected.emit(i + 1)

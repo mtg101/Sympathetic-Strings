@@ -5,6 +5,7 @@ extends RefCounted
 ## Just now: a system's words (system_words.gd), a name from a short list and a plain look, read from
 ## the facts the question gives (each planet's or extra's line: "- p2: a small ice world, no life").
 
+const RandomShip = preload("res://scripts/ship/random_ship.gd")
 const NAMES := ["Aster", "Belloc", "Cinder", "Dunmere", "Elsin", "Farrow", "Galen", "Hollis", "Ivra", "Juno", "Kestrel", "Lumen"]
 
 
@@ -21,6 +22,21 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"planets": _places(asked, "p", "seen from orbit")}
 		"system maps":
 			said = {"maps": _maps(asked)}
+		"system trouble":
+			var wrong := []
+			for line in asked.split("\n"):
+				if line.begins_with("- ") and line.contains(": holds "):
+					var here := {"id": line.get_slice(" ", 1), "title": "The Quiet Place", "goal": "Wake what has gone quiet here"}
+					here["wrong"] = "Something here has gone quiet that shouldn't have."
+					wrong.append(here)
+			said = {"trouble": "Something in this system has gone wrong with its music.", "places": wrong}
+		"situation judge":  # (plain: a try that names the ship's keynote fits well, else fairly)
+			var sings := asked.get_slice("The captain tries:", 1).to_lower().contains("sing")
+			said = {"fit": "good" if asked.to_lower().contains("keynote") and sings else "fair", "why": "A sensible try."}
+		"situation tell":
+			said = {"telling": "You try it, and the place answers: %s" % asked.get_slice("What happens: ", 1).strip_edges()}
+		"random ship":  # (plain, straight from code's rolls: random_ship.gd)
+			said = RandomShip.plain(asked)
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":

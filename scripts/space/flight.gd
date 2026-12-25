@@ -8,6 +8,9 @@ const Flight = preload("res://scripts/space/flight.gd")  # (itself: what plan() 
 const SECONDS_MIN := 3.0
 const SECONDS_MAX := 18.0
 const UNITS_PER_SECOND := 45.0  # (plus the starting second: a short hop still takes a moment)
+const EASE_IN := 0.25  # of the trip's time spent getting up to speed
+const BRAKE := 0.12  # of its time spent slowing at the end
+const ARRIVE_SPEED := 0.35  # of full speed, as it arrives (swung into its circling from there)
 
 var from := Vector3.ZERO
 var to := Vector3.ZERO
@@ -57,10 +60,26 @@ func done() -> bool:
 	return elapsed >= seconds
 
 
-## How far through, 0 to 1, eased in and out.
+## How far through, 0 to 1: speeding up over the first quarter, cruising, then braking only at the very end and
+## still moving as it arrives (Russell, 25 Dec 2026: a long slow crawl up to a place, close but not yet there).
 func progress() -> float:
-	var t := elapsed / seconds
-	return t * t * (3.0 - 2.0 * t)
+	return eased(elapsed / seconds)
+
+
+## The way's fraction covered at a fraction t of the time: speed rising to full over EASE_IN, full till BRAKE
+## from the end, then falling to ARRIVE_SPEED of full.
+static func eased(t: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	var whole := EASE_IN / 2.0 + (1.0 - EASE_IN - BRAKE) + BRAKE * (1.0 + ARRIVE_SPEED) / 2.0
+	var gone := 0.0
+	if t < EASE_IN:
+		gone = t * t / (2.0 * EASE_IN)
+	elif t < 1.0 - BRAKE:
+		gone = EASE_IN / 2.0 + (t - EASE_IN)
+	else:
+		var into := t - (1.0 - BRAKE)
+		gone = EASE_IN / 2.0 + (1.0 - EASE_IN - BRAKE) + into - (1.0 - ARRIVE_SPEED) * into * into / (2.0 * BRAKE)
+	return gone / whole
 
 
 ## Where the ship is now.

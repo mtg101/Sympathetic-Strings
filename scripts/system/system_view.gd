@@ -25,6 +25,8 @@ const SystemMap = preload("res://scripts/system/system_map.gd")
 const GalaxyMap = preload("res://scripts/system/galaxy_map.gd")
 const ShipPanel = preload("res://scripts/system/ship_panel.gd")
 const PlacePanel = preload("res://scripts/system/place_panel.gd")
+const SituationPanel = preload("res://scripts/system/situation_panel.gd")
+const Trouble = preload("res://scripts/galaxy/trouble.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
@@ -37,6 +39,8 @@ const WORMHOLE := preload("res://shaders/wormhole.gdshader")
 
 const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
+const HINT_AFTER_JUMP := 4.0  # seconds after "Through to..." that a new system says its trouble
+const SOUR := Color(0.78, 0.48, 0.32)  # a part come back sour, on its string
 const TOAST_ABOVE := 64  # how far the toast's box sits off the foot of the screen (over the button row)
 const TOAST_WIDTH := 720.0  # the widest the toast's box gets before it wraps
 const READING := 15.0  # letters a second a toast stays up for, past its first few seconds
@@ -50,6 +54,10 @@ var system_map: SystemMap
 var galaxy_map: GalaxyMap
 var ship_panel: ShipPanel
 var place_panel: PlacePanel
+var situation_panel: SituationPanel
+var deal_button: Button  # shown while the ship's at a place the trouble sent it to
+var trouble_line: Label  # where the trouble sends the ship, under the strings (its words on hover)
+var strings := {}  # the theme's three strings on the status panel, by part: lit when it's heard
 var trip: Flight
 var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
@@ -93,6 +101,9 @@ func _ready() -> void:
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
 		_say_later.call_deferred("Through to %s." % system["name"])
+		get_tree().create_timer(HINT_AFTER_JUMP).timeout.connect(_hint_if_here)
+	else:
+		_hint_first.call_deferred()  # (an opened journey whose words are already written)
 	for arg in OS.get_cmdline_user_args():  # (-- --open=system_map: opened at once, for pictures: tools/take_shots.sh)
 		if arg == "--open=system_map":
 			_show_map.call_deferred(system_map, true)
@@ -199,6 +210,67 @@ func _process(delta: float) -> void:
 		toast_box.modulate.a = clampf(_toast_left, 0.0, 1.0)
 
 
+## The three strings lit by each part's state: heard (back), sour, or still lost; each says where it's held. Under
+## them, where the trouble still sends the ship, or that it's put right.
+func _show_strings() -> void:
+	if trouble_line != null:
+		var still: Array = Trouble.places(system).filter(func(id: String) -> bool: return Trouble.open_at(system, id)).map(
+			func(id: String) -> String: return str(Galaxy.place(system, id).get("name", id)))
+		trouble_line.text = "Put right: all its music is back." if Trouble.solved(system) else "Something's wrong at %s." % " and ".join(still)
+		trouble_line.add_theme_color_override("font_color", Style.ACCENT if Trouble.solved(system) else SOUR)
+		var said := SystemWords.look(system, "trouble")
+		Style.tip(trouble_line, said if said != "" else "What's wrong is still being written.", "The trouble")
+	for part in system.get("trouble", {}).get("parts", []):
+		var line: ColorRect = strings.get(str(part["part"]))
+		if line == null:
+			continue
+		var state := str(part["state"])
+		line.color = Style.ACCENT if state == "back" else (SOUR if state == "sour" else Color(Style.MUTED, 0.3))
+		var which := str(Trouble.PART_NAMES[str(part["part"])])
+		var where := str(Galaxy.place(system, str(part["at"])).get("name", "")) if str(part["at"]) != "" else ""
+		var said := "lost: held at %s" % where
+		if where == "":
+			said = "heard since you arrived"
+		elif state != "lost":
+			said = "back from %s%s" % [where, ", but sour" if state == "sour" else ""]
+		Style.tip(line, "%s: %s." % [which.left(1).to_upper() + which.substr(1), said], "The music")
+
+
+## The trouble's hint, if this view's still open (a timer's call after a jump).
+func _hint_if_here() -> void:
+	if is_inside_tree():
+		_hint_first()
+
+
+## Each system's trouble, said once (when its words are written): what's wrong and where the rest of its music is
+## held; the first time in a journey, the keys too.
+func _hint_first() -> void:
+	if bool(system.get("hinted", false)) or SystemWords.look(system, "trouble") == "" or Trouble.solved(system):
+		return
+	system["hinted"] = true
+	var names: Array = Trouble.places(system).filter(func(id: String) -> bool: return Trouble.open_at(system, id)).map(
+		func(id: String) -> String: return str(Galaxy.place(system, id).get("name", id)))
+	var keys := "" if bool(game.get("hinted", false)) else ": fly there (System map, M) and deal with it (T)"
+	game["hinted"] = true
+	say("%s Only part of its music is heard; the rest is held at %s%s." % [SystemWords.look(system, "trouble"), " and ".join(names), keys])
+	Game.save()
+
+
+## Opens (or closes) the trouble at the place the ship's at, if the trouble sent it there and it's not flying.
+func deal() -> void:
+	if situation_panel.visible:
+		_show_map(null, false)
+	elif trip == null and not jumping and not Trouble.part_at(system, str(game["where"]["at"])).is_empty():
+		_show_map(situation_panel, true)
+
+
+## A try was kept: the status and the strings shown again; the system put right said once.
+func _on_part_changed(_part: Dictionary) -> void:
+	_say_where()
+	if Trouble.solved(system):
+		say("All of %s's music is back: the system's put right." % system["name"])
+
+
 ## The place the ship's at, or the star.
 func _here() -> Dictionary:
 	var p := Galaxy.place(system, str(game["where"]["at"]))
@@ -230,7 +302,9 @@ func _arrive() -> void:
 	RunLog.write("arrived", {"at": p["id"]})
 	if p["kind"] == "wormhole":
 		var to := Galaxy.leads_to(game["galaxy"], system, str(p["id"]))
-		say("%s is open (till the music's built, every wormhole is)%s. Jump through: J." % [p["name"], ", to %s" % to if to != "" else ", to somewhere not yet seen"])
+		say("%s is open%s. Jump through: J." % [p["name"], ", to %s" % to if to != "" else ", to somewhere not yet seen"])
+	elif Trouble.open_at(system, str(p["id"])):
+		say("Arrived at %s. Something's wrong here: deal with it, T." % p["name"])
 	else:
 		var seen := SystemWords.look(system, str(p["id"]))
 		say("Arrived at %s.%s" % [p["name"], "" if seen == "" else " " + first_sentence(seen)])
@@ -250,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		jump()
 	elif event.is_action_pressed("place_panel"):
 		_show_map(place_panel, not place_panel.visible)
+	elif event.is_action_pressed("situation"):
+		deal()
 	elif event.is_action_pressed("camera_view"):
 		camera.next_view()
 	elif event.is_action_pressed("ui_cancel"):
@@ -291,10 +367,13 @@ func _show_map(which: Control, on: bool) -> void:
 	galaxy_map.visible = which == galaxy_map and on
 	ship_panel.visible = which == ship_panel and on
 	place_panel.visible = which == place_panel and on
+	situation_panel.visible = which == situation_panel and on
 	for part in hud:
 		part.visible = not _covered()
 	if place_panel.visible:
 		place_panel.show_place(system, str(game["where"]["at"]) if trip == null else trip.destination, game["galaxy"])
+	if situation_panel.visible:
+		situation_panel.show_situation(game, system, str(game["where"]["at"]))
 	if ship_panel.visible:
 		ship_panel.show_ship(game.get("ship", {}))
 	if system_map.visible:
@@ -328,7 +407,7 @@ func jump() -> void:
 
 ## Whether a map or a page is open over the system.
 func _covered() -> bool:
-	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible
+	return system_map.visible or galaxy_map.visible or ship_panel.visible or place_panel.visible or situation_panel.visible
 
 
 func _on_place_picked(id: String) -> void:
@@ -356,6 +435,11 @@ func _say_where() -> void:
 	status.text = "%s\n%s" % [kind, doing]
 	if jump_button != null:
 		jump_button.visible = trip == null and not jumping and str(_here().get("kind", "")) == "wormhole"
+	_show_strings()
+	if deal_button != null:
+		var part := Trouble.part_at(system, str(game["where"]["at"]))
+		deal_button.visible = trip == null and not jumping and not part.is_empty()
+		deal_button.text = "Deal with it  (T)" if str(part.get("state", "")) == "lost" else "What happened  (T)"
 	var seen := [SystemWords.look(system, "star"), SystemWords.look(system, "sky")].filter(func(w: String) -> bool: return w != "")
 	Style.tip(status, "\n\n".join(seen + [Galaxy.star_notes(system)]), "Class %s star" % star["class"])
 
@@ -373,6 +457,10 @@ func _on_worded(system_id: String, layer: String) -> void:
 		if labels.has(p["id"]):
 			labels[p["id"]].text = Galaxy.shown_name(game["galaxy"], system, p)
 	_say_where()
+	if layer == "trouble":
+		_hint_first()
+		if situation_panel.visible and not situation_panel.busy():
+			_show_map(situation_panel, true)  # (its title and what's wrong, now written)
 	if place_panel.visible:
 		_show_map(place_panel, true)  # (filled again with what's just come)
 
@@ -555,6 +643,24 @@ func _build_ui() -> void:
 	status = Style.label("", 16)
 	status.custom_minimum_size = Vector2(360, 0)
 	col.add_child(status)
+	var music := HBoxContainer.new()  # (the theme's three strings: lit as each part's heard; seen as well as heard)
+	music.name = "Strings"
+	music.add_theme_constant_override("separation", 8)
+	col.add_child(music)
+	var called := Style.label("Music", 14, Style.MUTED)
+	called.autowrap_mode = TextServer.AUTOWRAP_OFF
+	music.add_child(called)
+	for part: String in Trouble.PARTS:
+		var line := ColorRect.new()
+		line.name = "String_" + part
+		line.custom_minimum_size = Vector2(56, 4)
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		music.add_child(line)
+		strings[part] = line
+	trouble_line = Style.label("", 15, SOUR)  # (where the trouble sends the ship, all the time; its words on hover)
+	trouble_line.name = "TroubleLine"
+	trouble_line.custom_minimum_size = Vector2(360, 0)
+	col.add_child(trouble_line)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -568,6 +674,12 @@ func _build_ui() -> void:
 	jump_button.pressed.connect(jump)
 	jump_button.visible = false
 	buttons.add_child(jump_button)
+	deal_button = Style.button("Deal with it  (T)", 17)
+	deal_button.name = "Deal"
+	deal_button.focus_mode = Control.FOCUS_NONE
+	deal_button.pressed.connect(deal)
+	deal_button.visible = false
+	buttons.add_child(deal_button)
 	for b in [["Here  (P)", func() -> void: _show_map(place_panel, not place_panel.visible)],
 			["Ship  (S)", func() -> void: _show_map(ship_panel, not ship_panel.visible)],
 			["System map  (M)", func() -> void: _show_map(system_map, not system_map.visible)],
@@ -637,6 +749,10 @@ func _build_ui() -> void:
 	place_panel = PlacePanel.new()
 	layer.add_child(place_panel)
 	place_panel.closed.connect(_show_map.bind(null, false))
+	situation_panel = SituationPanel.new()
+	layer.add_child(situation_panel)
+	situation_panel.closed.connect(_show_map.bind(null, false))
+	situation_panel.part_changed.connect(_on_part_changed)
 
 	menu = GameMenu.new()
 	menu.build("system")

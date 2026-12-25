@@ -8,6 +8,8 @@ signal closed  ## Back pressed
 
 const Style = preload("res://scripts/ui/style.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const Trouble = preload("res://scripts/galaxy/trouble.gd")
+const WRONG := Color(0.78, 0.48, 0.32)  # where something's wrong (the system view's sour colour)
 const MapView = preload("res://scripts/system/map_view.gd")
 const ExtraLook = preload("res://scripts/space/extra_look.gd")
 
@@ -21,6 +23,8 @@ var galaxy := {}
 var ship_at: Callable
 var destination := ""
 var back: Button
+## Where the trouble sends the ship, under the heading (its places ringed on the map).
+var trouble: Label
 var view := MapView.new()  # zoomed, turned and moved by the player
 var _places := []
 var _hover := ""
@@ -49,6 +53,11 @@ func _ready() -> void:
 	back.pressed.connect(closed.emit)
 	add_child(back)
 	add_child(hint)
+	trouble = Style.label("", 17, WRONG)
+	trouble.name = "Trouble"
+	trouble.position = Vector2(48, 104)
+	trouble.autowrap_mode = TextServer.AUTOWRAP_OFF
+	add_child(trouble)
 
 
 ## The system to show.
@@ -58,6 +67,9 @@ func show_system(sys: Dictionary, in_galaxy := {}) -> void:
 	_places = Galaxy.places(sys)
 	view.reset()
 	_heading.text = "System map: %s" % str(sys.get("name", ""))
+	var still: Array = Trouble.places(sys).filter(func(id: String) -> bool: return Trouble.open_at(sys, id)).map(
+		func(id: String) -> String: return str(Galaxy.place(sys, id).get("name", id)))
+	trouble.text = "Put right: all its music is back." if Trouble.solved(sys) else "Something's wrong at %s: fly there and deal with it (T)." % " and ".join(still)
 	queue_redraw()
 
 
@@ -130,9 +142,13 @@ func _draw() -> void:
 			_:
 				var grey := float(system["planets"].filter(func(b: Dictionary) -> bool: return b["id"] == p["id"])[0]["grey"])
 				draw_circle(at, _dot(p), Color(grey, grey, grey * 1.05))
+		if Trouble.open_at(system, str(p["id"])):
+			draw_arc(at, _dot(p) + 11.0, 0, TAU, 32, WRONG, 2.5, true)  # (where something's wrong: go here)
 		if bright:
 			draw_arc(at, _dot(p) + 6.0, 0, TAU, 32, Style.ACCENT, 1.5, true)
 		var shown := Galaxy.shown_name(galaxy, system, p)  # (a wormhole's with where it goes, once known)
+		if Trouble.open_at(system, str(p["id"])):
+			shown += " · something's wrong"  # (where the trouble sends the ship)
 		draw_string(font, at + Vector2(_dot(p) + 8.0, 5.0), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Style.ACCENT if bright else Style.MUTED)
 	if ship_at.is_valid():
 		var s := to_screen(ship_at.call())

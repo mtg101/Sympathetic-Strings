@@ -7,7 +7,7 @@ There are two ways to run it:
 | | What you get | What you need |
 |---|---|---|
 | **1. With stand-in AI** | The whole game to click round, with placeholder pictures and ships made by code | Git with Git LFS, and Godot. Any PC that runs Godot |
-| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card | The above, plus Windows, an NVIDIA card, ComfyUI and about 15 GB of models |
+| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card | The above, plus Windows, an NVIDIA card, ComfyUI, Ollama and about 21 GB of models |
 
 Do the first one first: the second builds on it. Nothing here needs an account, a key or a paid service.
 
@@ -70,6 +70,19 @@ Put each file in its folder under `ComfyUI\models` in the portable folder (make 
 
 Each model has its own licence, on its Hugging Face page.
 
+### Ollama
+
+The storyteller: it names and describes each system you reach, says what's wrong there, judges and tells each thing you try, and writes **A random ship** in the yard.
+
+1. Install [Ollama](https://ollama.com/download). It runs in the background, and the game talks to it on this PC only (`127.0.0.1:11434`).
+2. Fetch the model, about 6 GB:
+
+   ```
+   ollama pull qwen3.5:9b
+   ```
+
+Without it the game still runs: systems keep their plain stand-in names, a system's trouble is never worded (every try is judged fair and told in a plain line), and the yard says a random ship couldn't be written.
+
 ### Telling the game where they are
 
 Make two plain text files in this repo's `tools` folder, one line each. Git ignores them.
@@ -85,11 +98,10 @@ Make two plain text files in this repo's `tools` folder, one line each. Git igno
 godot --path .
 ```
 
-Start a new journey, pick a ready-written ship from **Start from** (or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds.
+Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds.
 
 ## Not needed yet
 
-- **Ollama and `qwen3.5:9b`:** the storyteller. The code to talk to it is there, but nothing in the game asks it anything at the moment. The live tests and some try-out tools do.
 - **ACE-Step, Demucs, Kokoro, whisper.cpp and TripoSR:** used only by the try-out tools, or planned.
 
 [toolchain.md](toolchain.md) covers all of these, along with VS Code. For the tests, see [tests.md](tests.md).

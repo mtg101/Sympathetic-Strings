@@ -4,7 +4,8 @@ extends Node3D
 ## in view at once, each named on its left: the ship's name, the player's own words for it (kept as
 ## the original: golden rule 4), and the ship sheet's fields, filled in by hand until the AI reads
 ## them from the words. They start filled with the concept's example ship, ready to launch or change;
-## Start from fills them with one of six ready-written ships (starting_ships.gd); Clear all empties them. The ship turns slowly beside them, the default one till the player's is
+## Start from fills them with one of six ready-written ships (starting_ships.gd), or with a random one the words model
+## writes from code's dice (random_ship.gd: asked first if it would replace words the player typed); Clear all empties them. The ship turns slowly beside them, the default one till the player's is
 ## made; drag to look round it, the wheel to zoom (the mouse over the fields is the fields'). Under it,
 ## the builder strip (builder_strip.gd) makes the ship from the words in stages. Launch starts the
 ## game: a new galaxy, saved, with the ship as it's shown.
@@ -14,6 +15,7 @@ const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const ShipLights = preload("res://scripts/ship/ship_lights.gd")
 const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const RandomShip = preload("res://scripts/ship/random_ship.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
@@ -51,8 +53,15 @@ var launch: Button
 ## Asks before launching early (ask_launch): what's done for the player, or that they'd fly the yard's ship.
 var launch_check: Node
 var start_from: OptionButton
+## What the random ship's doing, over the buttons (hidden when there's nothing to say).
+var random_note: Label
+## Asks before a random ship replaces words the player typed.
+var random_check: Node
+## Whether a random ship's being written now (one at a time: another ask does nothing).
+var writing := false
 var strip: BuilderStrip
 var _launching := false
+var _filled: Array = []  # the fields as they were last filled (fill): any difference is the player's typing
 
 
 func _ready() -> void:
@@ -84,7 +93,11 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and launch_check != null:
+	if event.is_action_pressed("ui_cancel") and random_check != null:
+		get_viewport().set_input_as_handled()
+		random_check.queue_free()  # (Esc keeps the player's words)
+		random_check = null
+	elif event.is_action_pressed("ui_cancel") and launch_check != null:
 		get_viewport().set_input_as_handled()
 		launch_check.queue_free()  # (Esc keeps building)
 		launch_check = null
@@ -98,7 +111,70 @@ func _start_from(index: int) -> void:
 	if index >= 1 and index <= StartingShips.SHIPS.size():
 		fill(StartingShips.SHIPS[index - 1])
 		RunLog.write("start_from", {"ship": StartingShips.SHIPS[index - 1]["name"]})
+	elif index == StartingShips.SHIPS.size() + 1:
+		random_ship()
 	start_from.select(0)
+
+
+## A random ship asked for: written straight away, unless it would replace words the player has typed, when
+## it's asked first. One at a time: while one's being written, nothing (golden rule 1).
+func random_ship(roll_seed: int = randi()) -> void:
+	if writing:
+		return
+	if typed():
+		if random_check != null:
+			random_check.queue_free()
+		random_check = _question("RandomCheck", "Replace what you've written?",
+			"A random ship fills every field. The words you've typed here would be gone.", [],
+			"Keep my words", "Write a random ship", func() -> void: write_random(roll_seed))
+	else:
+		write_random(roll_seed)
+
+
+## Whether the fields hold anything the player typed since they were last filled.
+func typed() -> bool:
+	return _words() != _filled
+
+
+## Every field's words, in order.
+func _words() -> Array:
+	var now := [name_field.text, description.text, keynote.text, keynote_cost.text]
+	for field in FIELDS:
+		now.append((fields[field[0]] as WordsField).text)
+	return now
+
+
+## Code rolls a ship's makings, the words model makes one ship of them, and it fills the fields: unless the
+## player's typed in them meanwhile, when theirs are kept. The old words stay till it comes (never a blank: rule 2).
+func write_random(roll_seed: int) -> void:
+	if writing:
+		return
+	writing = true
+	start_from.set_item_disabled(StartingShips.SHIPS.size() + 1, true)
+	var before := _words()
+	var rolled := RandomShip.ingredients(roll_seed)
+	var asked := RandomShip.question(rolled)
+	_note("Writing you a ship from the dice: %s…" % RandomShip.said(rolled))
+	RunLog.write("random_ship", {"seed": roll_seed, "rolled": rolled})
+	var reply: Dictionary = await Game.makers.ask("random ship", asked["messages"], asked["schema"])
+	if not is_inside_tree():
+		return
+	writing = false
+	start_from.set_item_disabled(StartingShips.SHIPS.size() + 1, false)
+	var made := RandomShip.read(reply["data"]) if reply["ok"] else {}
+	if made.is_empty():
+		_note("A ship couldn't be written just now (%s). Try again, or start from one in the list." % (reply["error"] if not reply["ok"] else "the answer wasn't a ship"))
+	elif _words() != before:
+		_note("A ship was written, but you'd changed your words meanwhile: yours are kept.")
+	else:
+		fill(made)
+		_note("Written from the dice (%s). It's yours now: change anything." % RandomShip.said(rolled))
+	RunLog.write("random_ship_done", {"seed": roll_seed, "ok": not made.is_empty(), "name": made.get("name", ""), "ms": reply["ms"]})
+
+
+func _note(words: String) -> void:
+	random_note.text = words
+	random_note.visible = words != ""
 
 
 ## Fills the fields from a ship laid out as EXAMPLE is ({} empties them all).
@@ -110,6 +186,7 @@ func fill(from: Dictionary) -> void:
 	var note: Array = from.get("keynote", ["", ""])
 	keynote.text = str(note[0])
 	keynote_cost.text = str(note[1])
+	_filled = _words()
 	_check_launch()
 
 
@@ -206,13 +283,20 @@ func ask_launch() -> void:
 		return
 	if launch_check != null:
 		launch_check.queue_free()
-	launch_check = _launch_question(undone)
+	var painted: bool = undone["painted"]
+	launch_check = _question("LaunchCheck", "Launch before it's finished?" if painted else "Launch in the yard's own ship?",
+		"Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't painted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words.",
+		undone["left"], "Keep building", "Finish it for me and launch" if painted else "Launch in the yard's ship", func() -> void:
+			strip.finish_for_player()
+			launch_ship())
 
 
-func _launch_question(undone: Dictionary) -> Node:
+## A question over the yard, which waits behind it: a heading, what's said, any lines under it, and two
+## buttons: stay (the safe one, focused: Enter and Esc choose it) and go, which does what's asked.
+func _question(called: String, heading: String, said: String, lines: Array, stay: String, go_on: String, then: Callable) -> Node:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
-	layer.name = "LaunchCheck"
+	layer.name = called
 	add_child(layer)
 	var cover := Control.new()
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -231,14 +315,12 @@ func _launch_question(undone: Dictionary) -> Node:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)
-	var painted: bool = undone["painted"]
-	column.add_child(Style.label("Launch before it's finished?" if painted else "Launch in the yard's own ship?", 26, Style.ACCENT))
-	var said := "Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't painted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words."
+	column.add_child(Style.label(heading, 26, Style.ACCENT))
 	var told := Style.label(said, 16)
-	told.name = "LaunchCheckWords"
+	told.name = called + "Words"
 	told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(told)
-	for each: String in undone["left"]:
+	for each: String in lines:
 		var line := Style.label("•  " + each, 15, Style.MUTED)
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		column.add_child(line)
@@ -246,19 +328,23 @@ func _launch_question(undone: Dictionary) -> Node:
 	row.add_theme_constant_override("separation", 14)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(row)
-	var keep := Style.button("Keep building", 18)
-	keep.name = "KeepBuilding"
-	keep.pressed.connect(func() -> void:
+	var close := func() -> void:
 		layer.queue_free()
-		launch_check = null)
+		if launch_check == layer:
+			launch_check = null
+		if random_check == layer:
+			random_check = null
+	var keep := Style.button(stay, 18)
+	keep.name = "Stay"
+	keep.pressed.connect(close)
 	row.add_child(keep)
-	var go := Style.button("Finish it for me and launch" if painted else "Launch in the yard's ship", 18)
-	go.name = "LaunchAnyway"
+	var go := Style.button(go_on, 18)
+	go.name = "GoOn"
 	go.pressed.connect(func() -> void:
-		strip.finish_for_player()
-		launch_ship())
+		close.call()
+		then.call())
 	row.add_child(go)
-	keep.grab_focus.call_deferred()  # (Enter keeps building: launching is the bigger step)
+	keep.grab_focus.call_deferred()  # (Enter stays: going on is the bigger step)
 	return layer
 
 
@@ -327,6 +413,11 @@ func _build_ui() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
+	random_note = Style.label("", 14, Style.MUTED)
+	random_note.name = "RandomNote"
+	random_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	random_note.visible = false
+	column.add_child(random_note)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
@@ -345,7 +436,8 @@ func _build_ui() -> void:
 	start_from.set_item_disabled(0, true)
 	for offered: Dictionary in StartingShips.SHIPS:
 		start_from.add_item(str(offered["name"]))
-	Style.tip(start_from, "Fill every field with a ready-written ship, yours to change before you paint it.")
+	start_from.add_item("A random ship")  # (written on the spot from code's dice: random_ship.gd)
+	Style.tip(start_from, "Fill every field with a ready-written ship, or a random one written for you from a roll of the dice: yours to change before you paint it.")
 	start_from.item_selected.connect(_start_from)
 	buttons.add_child(start_from)
 	var push := Control.new()

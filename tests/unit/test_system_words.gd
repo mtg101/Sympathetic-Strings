@@ -52,6 +52,7 @@ func test_the_added_rolls_leave_the_older_ones_as_they_were() -> void:
 		older.erase("mood")
 		older.erase("extras")
 		older.erase("sound")
+		older.erase("trouble")
 		for body in older["planets"]:
 			body.erase("sound")
 			body.erase("type")
@@ -240,7 +241,7 @@ func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 		await get_tree().process_frame
 	Game.system_writer.worded.disconnect(listen)
 	assert_bool(Game.system_writer.busy()).is_false()
-	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() + sys["extras"].size())  # (the four, then each extra on its own)
+	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() + sys["extras"].size() + 1)  # (the four, each extra on its own, then the trouble)
 	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["galaxy"]["systems"]["s0"]
 	assert_bool(SystemWords.written(saved)).is_true()
 	assert_str(str(saved["name"])).is_equal(str(sys["name"]))
@@ -323,7 +324,7 @@ func test_each_extra_is_asked_on_its_own() -> void:
 			break
 	assert_int(sys["extras"].size()).is_equal(2)
 	var layers := SystemWords.left(sys)
-	assert_array(layers.slice(-2)).is_equal(["extra:x1", "extra:x2"])
+	assert_array(layers.slice(-3)).is_equal(["extra:x1", "extra:x2", "trouble"])
 	var asked := str(SystemWords.question(sys, "extra:x2")["messages"][-1]["content"])
 	assert_str(asked).contains("- x2:")
 	assert_str(asked).not_contains("- x1:")
@@ -335,7 +336,7 @@ func test_each_extra_is_asked_on_its_own() -> void:
 
 func test_an_older_save_with_its_extras_worded_is_not_asked_again() -> void:
 	var sys := _written(_system(3))
-	sys["words"]["done"] = ["star", "sky", "planets", "maps", "extras"]
+	sys["words"]["done"] = ["star", "sky", "planets", "maps", "extras", "trouble"]
 	assert_array(SystemWords.left(sys)).is_empty()
 
 

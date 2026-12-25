@@ -17,6 +17,7 @@ extends RefCounted
 ##       if reply["ok"]: SystemWords.apply(sys, layer, reply["data"])
 
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
+const Trouble = preload("res://scripts/galaxy/trouble.gd")
 
 ## Then one layer per extra, "extra:x1" and on: each asked on its own (all together, their looks came out as
 ## fragments: llm-tuning.md, 25 Dec 2026). An older save's "extras" layer, done, counts for them all.
@@ -50,7 +51,16 @@ static func left(sys: Dictionary) -> Array:
 	var all := LAYERS.duplicate()
 	if not done.has("extras"):
 		all.append_array(sys.get("extras", []).map(func(e: Dictionary) -> String: return "extra:" + str(e["id"])))
-	return all.filter(func(layer: String) -> bool: return not done.has(layer))
+	if sys.has("trouble"):
+		all.append("trouble")  # (last: what's wrong, told everything that's here)
+	return all.filter(func(layer: String) -> bool: return not done.has(layer) or (layer == "trouble" and _trouble_stale(sys)))
+
+
+## A trouble worded before its places had goals, and not yet tried: worded again (once), with them.
+static func _trouble_stale(sys: Dictionary) -> bool:
+	var parts: Array = sys.get("trouble", {}).get("parts", [])
+	var untried := parts.all(func(p: Dictionary) -> bool: return (p["tries"] as Array).is_empty())
+	return untried and Trouble.places(sys).any(func(id: String) -> bool: return not sys.get("words", {}).has("goal:" + id))
 
 
 ## Whether every layer's written.
@@ -71,6 +81,14 @@ static func question(sys: Dictionary, layer: String) -> Dictionary:
 		asked = "Near its planets:\n%s\nName it (beginning with the sound given) and say in two or three sentences how it looks from a ship close by: its shape, size, colours and lights, and who made it, fitting what's already here." % _extra_line(_extra(sys, layer), sys)
 		schema = _object("system extra", {"name": {"type": "string"}, "look": {"type": "string"}})
 	match layer:
+		"trouble":
+			var held: Array = sys["trouble"]["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "").map(func(p: Dictionary) -> String:
+				return "- %s (%s): holds %s; at fault here: %s" % [p["at"], Galaxy.place(sys, str(p["at"])).get("name", p["at"]), Trouble.PART_NAMES[p["part"]], p.get("fault", "something broken")])
+			asked = "Something's wrong in this system, and it has broken its music (code's dice: %s). Of its music's three parts only one's still heard (%s); two places each hold one of the others, now lost:\n%s\nSay in one or two sentences what's wrong, as a ship arriving would sense it, in \"trouble\". Then for each place, in \"wrong\", two sentences on the problem there, built on what's at fault: who or what it is, what it's doing, and how that keeps its part of the music lost. A problem with a cause, something there a captain can act on, never only a sound or a mood, and never solved yet. And in \"goal\", one short line beginning with a verb, saying what must be done to put it right, never how (\"Free the trapped singer from the ice\")." % [sys["trouble"]["kind"], Trouble.PART_NAMES[_heard(sys)], "\n".join(held)]
+			var ids: Array = Trouble.places(sys)
+			asked += " Give each place's trouble a title too, in \"title\": two to four words, like a chapter's name (\"The Drowned Relay\"), no place names."
+			var item := {"type": "object", "required": ["id", "title", "wrong", "goal"], "properties": {"id": {"type": "string", "enum": ids}, "title": {"type": "string"}, "wrong": {"type": "string"}, "goal": {"type": "string"}}}
+			schema = _object("system trouble", {"trouble": {"type": "string"}, "places": {"type": "array", "items": item, "minItems": ids.size(), "maxItems": ids.size()}})
 		"star":
 			asked = "The star: %s%s Name the star (the system takes its name; it begins with '%s'), and say in one or two sentences how it looks from a ship close by." % [Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), ""), _companion(sys), sys.get("sound", "")]
 			schema = _object("system star", {"name": {"type": "string"}, "look": {"type": "string"}})
@@ -106,6 +124,13 @@ static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
 		if named != "":
 			extra["name"] = named
 	match layer:
+		"trouble":
+			words["trouble"] = _clean(answer.get("trouble", ""), LOOK_LIMIT)
+			for each in answer.get("places", []):
+				if each is Dictionary and not Trouble.part_at(sys, str(each.get("id", ""))).is_empty():
+					words["wrong:" + str(each["id"])] = _clean(each.get("wrong", ""), LOOK_LIMIT)
+					words["goal:" + str(each["id"])] = _clean(each.get("goal", ""), 120)
+					words["title:" + str(each["id"])] = _clean(each.get("title", ""), NAME_LIMIT + 10).trim_suffix(".")
 		"star":
 			var called := _clean(answer.get("name", ""), NAME_LIMIT)
 			if called != "":
@@ -255,6 +280,14 @@ static func _planet_line(body: Dictionary) -> String:
 	return "- %s: a %s%s, %s%s" % [body["id"], size, body.get("type", "planet"), life, called]
 
 
+## The part of the theme heard from arriving.
+static func _heard(sys: Dictionary) -> String:
+	for part in sys["trouble"]["parts"]:
+		if str(part["at"]) == "":
+			return str(part["part"])
+	return "low"
+
+
 ## The extra a layer "extra:x1" is for.
 static func _extra(sys: Dictionary, layer: String) -> Dictionary:
 	var id := layer.trim_prefix("extra:")
@@ -281,6 +314,10 @@ static func _list(title: String, key: String, bodies: Array) -> Dictionary:
 
 
 ## Words from the model made safe to show: one line, trimmed, cut to the limit at a word.
+static func clean(said: Variant, limit: int) -> String:
+	return _clean(said, limit)
+
+
 static func _clean(said: Variant, limit: int) -> String:
 	var text := str(said).replace("\n", " ").strip_edges()
 	if text.length() > limit:
