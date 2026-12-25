@@ -16,6 +16,10 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-25: Stations that look like stations
+
+Every extra was the same glowing box in space and the same yellow diamond on the map, whatever code had rolled (Russell: "at least more than all stations just being yellow diamonds"). Now each of the sixteen kinds has its own small model, built by code from plain shapes: a station is a turning wheel with a lit rim, a lighthouse sweeps two beams, a wreck tumbles in pieces round one ember, a shipyard is a frame round a half-built hull, a solar sail and a mirror array face the star, an alien artefact glows and fades. Each has its own mark on the system map too, coloured by its sort (lived in, passing or signalling, dead, strange). A stand-in, not the end: the plan still has the extras made in 3D from their pictures, each looking like its words; this is one pass and stops here. It costs no card time, being code's alone from code's own roll of the kind. Checked by eye once on a sheet of all sixteen; the artefact and the research outpost were changed after it and haven't been looked at since.
+
 ## 2026-12-25: Wormholes that say where they go, tunnels of their own, words in a box
 
 From Russell's play. A wormhole whose far end is known (one taken, or the way back) now says where it goes, on its label in space ("Wormhole 1 · to Velora"), on the system map and on its Here page; an untaken one is "to somewhere not yet seen". Every tunnel had looked the same: now each wormhole's is rolled by code from the two systems it joins, so it's the same both ways: its colour (any round the wheel, the throat a colour near it), how fast it rushes, which way it twists, how fine its streaks, and sometimes rings of light rushing past. And arriving somewhere spilled a whole paragraph across the buttons: messages now sit in a box above the button row, growing upwards, and arriving says only the place's first sentence, the rest on its Here page (P). And the View (C) bar lit every view C passed through instead of only the one it was on; fixed.

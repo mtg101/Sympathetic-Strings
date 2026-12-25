@@ -1,6 +1,6 @@
 extends Control
 ## The system map (concept: "The system map"): the system from above, drawn from what code knows:
-## the orbits, the star (two in a binary), the planets, the asteroid belt, the wormholes and the
+## the orbits, the star (two in a binary), the planets, the asteroid belt, the extras (each kind its own mark), the wormholes and the
 ## ship. Pick a place and the ship flies there (picked). M or Esc closes it.
 
 signal picked(id: String)
@@ -9,6 +9,7 @@ signal closed  ## Back pressed
 const Style = preload("res://scripts/ui/style.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const MapView = preload("res://scripts/system/map_view.gd")
+const ExtraLook = preload("res://scripts/space/extra_look.gd")
 
 const PICK_PIXELS := 22.0
 const MARGIN := 0.43  # of the shorter side: the furthest wormhole's distance from the centre
@@ -123,9 +124,9 @@ func _draw() -> void:
 				draw_circle(at, _dot(p), Galaxy.colour(str(system["star"]["colour"])))
 			"wormhole":
 				draw_arc(at, _dot(p), 0, TAU, 32, Style.COOL if bright else Color(Style.COOL, 0.7), 2.5, true)
-			"extra":
-				var r := _dot(p)
-				draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), Color(Style.ACCENT, 0.85))
+			"extra":  # (its kind's own mark: extra_look.gd)
+				var kind := str(system.get("extras", []).filter(func(x: Dictionary) -> bool: return x["id"] == p["id"])[0].get("type", ""))
+				ExtraLook.mark(self, kind, at, bright)
 			_:
 				var grey := float(system["planets"].filter(func(b: Dictionary) -> bool: return b["id"] == p["id"])[0]["grey"])
 				draw_circle(at, _dot(p), Color(grey, grey, grey * 1.05))
@@ -146,7 +147,7 @@ func _dot(p: Dictionary) -> float:
 		"wormhole":
 			return 9.0
 		"extra":
-			return 5.0
+			return ExtraLook.MARK_SIZE
 	return 4.0 + float(p["radius"]) * 1.1
 
 

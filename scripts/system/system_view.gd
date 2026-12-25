@@ -3,7 +3,7 @@ extends Node3D
 ## seen from outside (the view moved round it and zoomed: orbit_camera.gd). The star glows and lights
 ## it all (its surface churning, a glow round it); a rocky planet wears its painted map once it's made, grey
 ## till then, and a giant its bands (planet_look.gd); the belt is a ring of
-## rocks; a station, wreck or other extra is a small marker till it's painted; the wormholes are throats of light that
+## rocks; a station, wreck or other extra is its kind's own small model (extra_look.gd); the wormholes are throats of light that
 ## bend what's behind them (wormhole.gdshader), open for now till the music's built. Its names and looks are written while the player flies
 ## (system_writer.gd), stand-ins showing till each layer comes. The system map (M) and
 ## the galaxy map (G) are how the ship's sent anywhere: it flies itself, code setting how long the
@@ -29,6 +29,7 @@ const RunLog = preload("res://scripts/util/run_log.gd")
 const Settings = preload("res://scripts/settings.gd")
 const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const PlanetLook = preload("res://scripts/space/planet_look.gd")
+const ExtraLook = preload("res://scripts/space/extra_look.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
 const STAR := preload("res://shaders/star.gdshader")
 const STAR_GLOW := preload("res://shaders/star_glow.gdshader")
@@ -514,23 +515,12 @@ func _on_painted(system_id: String, planet_id: String) -> void:
 			_show_map(place_panel, true)
 
 
-## An extra (a station, wreck, beacon...), till it's painted: a small glowing marker, turned on its point.
+## An extra (a station, wreck, beacon...), till it's made from its picture: its kind's own small model (extra_look.gd).
 func _add_extra(extra: Dictionary) -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE * float(extra["radius"]) * 1.2
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Style.ACCENT
-	glow.emission_enabled = true
-	glow.emission = Style.ACCENT
-	glow.emission_energy_multiplier = 0.8
-	var marker := MeshInstance3D.new()
-	marker.name = str(extra["id"])
-	marker.mesh = box
-	marker.material_override = glow
-	marker.position = Galaxy.position(extra)
-	marker.rotation = Vector3(PI / 4.0, 0.0, PI / 4.0)
-	add_child(marker)
-	_add_label(str(extra["id"]), str(extra["name"]), marker.position + Vector3(0, float(extra["radius"]) + 1.5, 0))
+	var model := ExtraLook.build(system, extra)
+	model.position = Galaxy.position(extra)
+	add_child(model)
+	_add_label(str(extra["id"]), str(extra["name"]), model.position + Vector3(0, ExtraLook.reach(extra) + 1.0, 0))
 
 
 func _add_label(id: String, words: String, at: Vector3) -> void:
