@@ -25,7 +25,8 @@ Claude Code loads this file at the start of every session. What the game is: [co
 - **When git says no** (a refused push, a pull that isn't a fast-forward): stop, say what it said, and ask.
 - **Dependabot's pull requests are the only pull requests: update and move on, trusting the tests.** When one's open and its lint and tests pass: squash-merge it and delete its branch (`gh pr merge <n> --squash --delete-branch`), `git pull --ff-only`, and check the tests pass on `main` after the merge. No need to tell the user about updates that pass: they only want to hear when one fails. If its tests fail (on the pull request, or on `main` after the merge), don't merge (or stop there): tell the user what failed.
 - Nothing else on GitHub that changes anything (branches, issues, comments) without the user asking. Reading GitHub is fine.
-- **Before committing:** the change keeps the [golden rules](golden-rules.md); the docs are up to date (plan, plan-details, devlog, README, architecture, llm-tuning, tests, toolchain); nothing machine-specific or personal in what's committed.
+- **[running-it.md](running-it.md) is for strangers, and must work from a fresh clone.** When a change alters what the game needs to run (a model or its file, a ComfyUI node, a Python package, a path file, a version, a switch, the first use of the storyteller), update it in the same commit: only what the game itself needs, never the try-out tools' needs, and every download link checked.
+- **Before committing:** the change keeps the [golden rules](golden-rules.md); the docs are up to date (plan, plan-details, devlog, README, architecture, llm-tuning, tests, toolchain, running-it); nothing machine-specific or personal in what's committed.
 
 ## Habits (from KTBT and WAISAD)
 

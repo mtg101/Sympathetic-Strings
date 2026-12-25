@@ -1,6 +1,6 @@
 # Sympathetic Strings: Toolchain
 
-The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how the repo and GitHub are configured. Testing is in [tests.md](tests.md).
+The tools Sympathetic Strings needs on a Windows PC, how they're set up, and how the repo and GitHub are configured. Testing is in [tests.md](tests.md). Only want to play it? [running-it.md](running-it.md) is the short way.
 
 | Tool | What it's for | Version |
 |---|---|---|

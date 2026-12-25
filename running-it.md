@@ -1,0 +1,103 @@
+# Running it yourself
+
+Sympathetic Strings is a personal exploration, not a release: there's no installer, no support, and it changes most days. But it's all here, and this is how to get it going on your own PC. If you use Claude Code (or similar), point it at this file and ask it to set the game up.
+
+There are two ways to run it:
+
+| | What you get | What you need |
+|---|---|---|
+| **1. With stand-in AI** | The whole game to click round, with placeholder pictures and ships made by code | Git with Git LFS, and Godot. Any PC that runs Godot |
+| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card | The above, plus Windows, an NVIDIA card, ComfyUI and about 15 GB of models |
+
+Do the first one first: the second builds on it. Nothing here needs an account, a key or a paid service.
+
+## 1. With stand-in AI
+
+1. Install [Git LFS](https://git-lfs.com) (`git lfs install` once), then clone. GitHub's "Download ZIP" may leave the fonts out, so clone instead:
+
+   ```
+   git clone https://github.com/mtg101/Sympathetic-Strings.git
+   cd Sympathetic-Strings
+   ```
+
+2. Download [Godot 4.7.2](https://github.com/godotengine/godot/releases/tag/4.7.2-stable), the **standard** build (not .NET). There's nothing to install: unzip it anywhere.
+3. Import the assets once, then play (`godot` here is the full path of your Godot program; in PowerShell, put `&` before a quoted path):
+
+   ```
+   godot --headless --path . --import
+   godot --path . -- --fake
+   ```
+
+The first import prints a few errors about a font it hasn't imported yet. That's normal, and they don't come back.
+
+This is played on Windows. GitHub runs the tests on Linux with the stand-ins, so it should work there too, but nobody has played it there.
+
+## 2. With the real AI
+
+The game starts and stops the AI servers itself, with no windows. You install the pieces and tell it where they are.
+
+**The PC:** built and tried on one machine only, Windows 11 with an RTX 3080 Ti (12 GB) and 48 GB of memory. Less may work, but hasn't been tried. The game looks for ComfyUI's Windows portable build, so Linux would need code changes.
+
+### ComfyUI
+
+1. Download `ComfyUI_windows_portable_nvidia.7z` from [ComfyUI 0.45.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.45.0) (the version this was built on; TRELLIS.2 uses its built-in nodes) and unzip it. The folder with `python_embeded` and `ComfyUI` in it is the **portable folder** below.
+2. In PowerShell, in the portable folder, add the two sets of extra nodes, and `trimesh`, which finishes the 3D models:
+
+   ```powershell
+   git clone https://github.com/city96/ComfyUI-GGUF ComfyUI\custom_nodes\ComfyUI-GGUF
+   .\python_embeded\python.exe -s -m pip install -r ComfyUI\custom_nodes\ComfyUI-GGUF\requirements.txt trimesh
+
+   mkdir ComfyUI\custom_nodes\waisad_nodes
+   curl.exe -L -o ComfyUI\custom_nodes\waisad_nodes\__init__.py https://raw.githubusercontent.com/mtg101/WAISAD/main/tools/made/comfy_nodes/waisad_nodes/__init__.py
+   ```
+
+   The second set is one small file from this project's sister, [WAISAD](https://github.com/mtg101/WAISAD). It loads TRELLIS.2 a part at a time so it fits on the card. You don't need the rest of WAISAD.
+
+### The models
+
+Put each file in its folder under `ComfyUI\models` in the portable folder (make the folder if it isn't there). Keep the file names as they are.
+
+| File | Folder | Size | What it does |
+|---|---|---|---|
+| [flux-2-klein-4b-Q4_K_M.gguf](https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q4_K_M.gguf) | `unet` | 2.6 GB | Paints the pictures |
+| [Qwen3-4B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf) | `text_encoders` | 2.5 GB | Reads the words for the painter |
+| [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/main/split_files/vae/flux2-vae.safetensors) | `vae` | 0.3 GB | The painter's |
+| [birefnet.safetensors](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors) | `background_removal` | 0.4 GB | Cuts the ship out of its background |
+| [trellis_2_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/trellis_2_int8_convrot.safetensors) | `diffusion_models` | 5.3 GB | TRELLIS.2: turns the picture into a 3D model |
+| [dino_v3_vit_l.safetensors](https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/clip_vision/dino_v3_vit_l.safetensors) | `clip_vision` | 1.2 GB | TRELLIS.2's |
+| [trellis_2_shape_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors) | `vae` | 1.1 GB | TRELLIS.2's |
+| [trellis_2_texture_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors) | `vae` | 0.9 GB | TRELLIS.2's |
+
+Each model has its own licence, on its Hugging Face page.
+
+### Telling the game where they are
+
+Make two plain text files in this repo's `tools` folder, one line each. Git ignores them.
+
+| File | What goes in it | For example |
+|---|---|---|
+| `tools/comfyui_path.txt` | The portable folder | `C:\AI\ComfyUI_windows_portable` |
+| `tools/shape_python.txt` | ComfyUI's own Python | `C:\AI\ComfyUI_windows_portable\python_embeded\python.exe` |
+
+### Play
+
+```
+godot --path .
+```
+
+Start a new journey, pick a ready-written ship from **Start from** (or describe your own), and paint it. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds.
+
+## Not needed yet
+
+- **Ollama and `qwen3.5:9b`:** the storyteller. The code to talk to it is there, but nothing in the game asks it anything at the moment. The live tests and some try-out tools do.
+- **ACE-Step, Demucs, Kokoro, whisper.cpp and TripoSR:** used only by the try-out tools, or planned.
+
+[toolchain.md](toolchain.md) covers all of these, along with VS Code. For the tests, see [tests.md](tests.md).
+
+## If it doesn't work
+
+- **The yard says why** when a picture or a model can't be made. "No ComfyUI" or "isn't there" means one of the two path files is missing or wrong.
+- **Path files:** save them as plain UTF-8 or ANSI, with no quotes round the path. Windows PowerShell's `>` adds a marker at the start that can break them, so use a text editor.
+- **ComfyUI won't start:** run `run_nvidia_gpu.bat` in the portable folder, and it'll show its errors. A missing model or node is named there too. Close it again before playing: the game uses whatever is already answering on port 8188.
+- **Very slow:** the card is probably full. Close anything else using it.
+- **Logs:** the game's own are in `logs/` (`run_*.jsonl`: everything asked and made). Godot's are in `%APPDATA%\Godot\app_userdata\Sympathetic Strings\logs`, beside your saved journeys.
