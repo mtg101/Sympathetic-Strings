@@ -24,6 +24,16 @@ The new dice are rolled after the old ones, so a wormhole already taken keeps it
 
 Russell's look (25 Dec): they draw, "and it's cool". Done.
 
+## 2026-12-25: The ship and crew talking
+
+The ship has a chat channel now, always showing under the system's name box: the ship's own AI, in the personality on its sheet, and three heads of department, talking about what's just happened and about dinner, debts and who snores. Code decides who they are (three of nine departments, each with a manner and a thing they go on about), who speaks, in what order and about what; the 9B writes the words. It only ever talks when the graphics card has nothing else to do, never queues, keeps two bursts of everyday talk ready for when the card's busy (the jump), and stops at twelve bursts a system. The tunnel's lines are on the channel too.
+
+The crew are made in the yard, a sixth step after the hum: three cards to type over or swap for someone else. A new Crew line on the sheet says who's aboard: empty and they're rolled, "None" and the ship talks alone, written and the 9B picks the departments that fit. Russell answered the design questions with another session while this one was building, so the first build (any job, four messages on screen, made in flight) was reworked to his answers before he saw it.
+
+Two live looks at the real storyteller (`llm-tuning.md`). The first had most messages starting with the speaker's name again ("Mara Hush: ...") and crews called "Grumpy" and "Sarcastic"; giving the name a slot of its own in the answer took the first from 26 messages to none. The talk reads well: "Another system. Another night without sleep. The universe really has no concept of rest." What it doesn't yet do is keep to a written Crew line: "My sister Odile flies her" lost Odile.
+
+Russell played it the same day and it stayed, with changes from the play: the Crew line became a quick description the three are made from; each crew member is a name, a department and a line, with the whole person on a hover (in the yard, on the Ship page, on a message); and the channel became a window of fixed height between the status box and the view buttons, no scroll bar and no page of its own, with only the last twelve messages kept. "Chatter is good."
+
 ## 2026-12-25: Each ship's own hum
 
 The first of the next things to make, and it took three goes. First the 9B read what you wrote about your ship and chose six words for its hum, one from each of code's lists (how low, how muffled, its body, how it moves, how it swells, how much air), which code turned into the numbers of its own generated hum. Russell: choosing the hum should be part of making the ship. So the yard got a fifth stage, Hum, first with six hums of code's own beside the ship's, then, Russell again, with five variants of the hum written on the ship, as the pictures are.

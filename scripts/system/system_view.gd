@@ -39,6 +39,8 @@ const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const PlanetLook = preload("res://scripts/space/planet_look.gd")
 const ExtraLook = preload("res://scripts/space/extra_look.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
+const SystemWriter = preload("res://scripts/ai/system_writer.gd")
+const ChannelPanel = preload("res://scripts/system/channel_panel.gd")
 const STAR := preload("res://shaders/star.gdshader")
 const STAR_GLOW := preload("res://shaders/star_glow.gdshader")
 const WORMHOLE := preload("res://shaders/wormhole.gdshader")
@@ -47,6 +49,7 @@ const TURN := 3.0  # how quickly the ship turns to face where it's going
 const TOAST_SECONDS := 4.0
 const HINT_AFTER_JUMP := 4.0  # seconds after "Through to..." that a new system says its trouble
 const SOUR := Color(0.78, 0.48, 0.32)  # a part come back sour, on its string
+const CHANNEL_GAP := 10.0  # between the ship's channel and the status box above it, the view buttons below
 const TOAST_ABOVE := 64  # how far the toast's box sits off the foot of the screen (over the button row)
 const TOAST_WIDTH := 720.0  # the widest the toast's box gets before it wraps
 const READING := 15.0  # letters a second a toast stays up for, past its first few seconds
@@ -74,6 +77,7 @@ var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
 var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
 var toast: Label
+var channel: ChannelPanel  # the ship and crew talking, between the status box and the view buttons
 ## The toast's box: above the buttons, growing upwards, never over them (Russell, 25 Dec: the words were all over the UI).
 var toast_box: PanelContainer
 var title: Label  # the system's name, on the status panel
@@ -107,6 +111,7 @@ func _ready() -> void:
 	camera.set_view(str(Settings.value("view", "camera")))  # (the view last picked)
 	_build_ui()
 	_say_where()
+	Game.chatter.board(game)
 	Game.system_writer.worded.connect(_on_worded)
 	Game.system_writer.painted.connect(_on_painted)
 	Game.system_writer.composed.connect(_on_composed)
@@ -120,6 +125,7 @@ func _ready() -> void:
 	Game.system_writer.write(game, system)  # (its words, if it lacks any, and the ship's own hum: made while the player flies)
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
+		Game.chatter.happened("The ship has come out of the wormhole into a new system, %s." % system["name"])
 		_say_later.call_deferred("Through to %s." % system["name"])
 		get_tree().create_timer(HINT_AFTER_JUMP).timeout.connect(_hint_if_here)
 	else:
@@ -134,6 +140,8 @@ func _ready() -> void:
 
 ## Leaving the system: its words stop till it's opened again (the next open carries on from the layer cut short).
 func _exit_tree() -> void:
+	if not jumping:
+		Game.chatter.leave()  # (back to the title: the channel goes quiet; through a jump it carries on)
 	if Game.system_writer.system_id == str(system.get("id", "")):
 		Game.system_writer.stop()
 
@@ -238,12 +246,12 @@ func still_to_make() -> Array:
 		left.append("its words")
 	if Game.system_writer.uncomposed(game, system):
 		left.append("its music")
-	var maps: int = Game.system_writer.unpainted(system).size()
+	var maps: int = SystemWriter.unpainted(system).size()
 	if not SystemWords.written(system):  # (their surfaces aren't written yet: every rocky world's map is still to come)
 		maps = system["planets"].filter(func(b: Dictionary) -> bool: return not SystemWords.giant(b)).size()
 	if maps > 0:
 		left.append("%d map%s" % [maps, "" if maps == 1 else "s"])
-	var pictures: int = Game.system_writer.unpictured(system).size() if SystemWords.written(system) else SystemWords.pictured(system).size()
+	var pictures: int = SystemWriter.unpictured(system).size() if SystemWords.written(system) else SystemWords.pictured(system).size()
 	if pictures > 0:
 		left.append("%d picture%s" % [pictures, "" if pictures == 1 else "s"])
 	return left
@@ -309,8 +317,9 @@ func deal() -> void:
 
 
 ## A try was kept: the status and the strings shown again; the system put right said once.
-func _on_part_changed(_part: Dictionary) -> void:
+func _on_part_changed(part: Dictionary) -> void:
 	Game.theme_player.play(system)  # (a part back swells in; a sour one out of tune)
+	Game.chatter.happened(_fact_of(part))
 	if Trouble.solved(system):
 		var found := Galaxy.find_way(system, int(game["galaxy"].get("seed", 0)))  # (the tune whole: a way on, once)
 		var put_right := "All of %s's music is back: the system's put right." % system["name"]
@@ -324,6 +333,24 @@ func _on_part_changed(_part: Dictionary) -> void:
 		if situation_panel.visible:
 			_said_under = put_right  # (said again when the panel's closed: it covers the words)
 	_say_where()
+
+
+## A try at a part of the trouble, as a fact for the channel: what the captain tried, how code's dice had it go,
+## and where that leaves the part and the system.
+func _fact_of(part: Dictionary) -> String:
+	var tries: Array = part.get("tries", [])
+	if tries.is_empty():
+		return ""
+	var last: Dictionary = tries[-1]
+	var place := str(Galaxy.place(system, str(part.get("at", ""))).get("name", "a place here"))
+	var fact := "At %s the captain tried: \"%s\". How it went: %s." % [place, str(last.get("attempt", "")).left(160), str(last.get("outcome", ""))]
+	if str(part.get("state", "")) == "back":
+		fact += " That part of %s's music is back." % system["name"]
+	elif str(part.get("state", "")) == "sour":
+		fact += " That part of the music came back sour, out of tune."
+	if Trouble.solved(system):
+		fact += " All of the system's music is back now: it's put right."
+	return fact
 
 
 ## What was said while the Deal with it screen covered it (the system put right, its new wormhole), said again.
@@ -348,6 +375,7 @@ func _resonance_done(said: String) -> void:
 	if said != "":
 		Game.save()
 		RunLog.write("resonance", {"system": system["id"], "picked": system.get("resonance", -1), "said": said})
+		Game.chatter.happened("The captain has chosen what this system leaves in the ship. %s" % said)
 	_show_map(null, false)
 	var both := [said, _said_under].filter(func(line: String) -> bool: return line != "")
 	_said_under = ""
@@ -498,6 +526,7 @@ func jump() -> void:
 	var to := Jump.through(game["galaxy"], system, str(hole["id"]))
 	var next: Dictionary = game["galaxy"]["systems"][to]
 	Game.tunnel.start(Jump.lines(system), Jump.tunnel_look(game["galaxy"], system, next))
+	Game.chatter.fill()  # (everyday talk made ahead, for the trip: the card's busy with the next system)
 	Game.theme_player.stop()  # (this system's music left behind)
 	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
 	game["jumps"] = int(game.get("jumps", 0)) + 1
@@ -513,7 +542,8 @@ func jump() -> void:
 
 ## Whether a map or a page is open over the system.
 func _covered() -> bool:
-	return [system_map, galaxy_map, ship_panel, place_panel, situation_panel, resonance_panel, log_panel].any(func(page: Control) -> bool: return page.visible)
+	var pages: Array[Control] = [system_map, galaxy_map, ship_panel, place_panel, situation_panel, resonance_panel, log_panel]
+	return pages.any(func(page: Control) -> bool: return page.visible)
 
 
 func _on_place_picked(id: String) -> void:
@@ -853,6 +883,16 @@ func _build_ui() -> void:
 		view_buttons[v] = button
 	views.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
 	camera.view_changed.connect(_on_view_changed)
+	channel = ChannelPanel.new()  # (always there, a fixed height: from under the status box to the view buttons)
+	layer.add_child(channel)
+	hud.append(channel)
+	var between := func() -> void:
+		channel.position = Vector2(top.position.x, top.position.y + top.size.y + CHANNEL_GAP)
+		channel.size = Vector2(maxf(top.size.x, ChannelPanel.WIDTH), maxf(views.position.y - CHANNEL_GAP - channel.position.y, 0.0))
+	top.resized.connect(between)
+	views.resized.connect(between)
+	get_viewport().size_changed.connect(between, CONNECT_DEFERRED)
+	between.call_deferred()
 
 	var foot := MarginContainer.new()  # (the whole screen, its foot kept clear of the buttons; clicks go through)
 	foot.name = "ToastArea"

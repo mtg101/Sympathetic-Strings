@@ -79,6 +79,11 @@ func busy() -> bool:
 	return _busy
 
 
+## How many jobs are waiting for the card behind it.
+func waiting() -> int:
+	return _waiting
+
+
 ## The real makers' servers started (ComfyUI, the shape server), if they have them: not jobs, nothing
 ## painted or loaded on the card. Called as the game starts. (A throwaway warm-up picture was painted
 ## here till Russell, 24 Dec: it seldom saved time, and cost it for anyone loading a ship from a save.)

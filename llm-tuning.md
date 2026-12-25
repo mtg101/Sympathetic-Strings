@@ -142,6 +142,22 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **What it means:** told a clause "follows the word but", the 9B writes the word; shown how the two are printed, and given two costs to copy the shape of, it doesn't. Every offer used both its ingredients and none repeated the whaler's keynote, though nearly all lean on its brass pipes and its sad songs (its own words: rule 4 kept, perhaps too eagerly). One round, and it stops. Left for the plan's round on the asking, if they read badly in play: gifts that say what the ship does without saying what use it is ("it hums V's silence against the rock"); costs still heavier than a nuisance ("it eats all hope from crew dreams"); a gift beginning with a small letter or "They" for one thing.
 
+## 2026-12-25: The ship's crew and channel (first look, one round)
+
+`tests/live/test_live_chatter.gd` (`run_tests.py --llm test_live_chatter`): the six starting ships each given a crew as the game asks (`crew.gd`), the last three with a Crew line written ("Six old whalers who never learned to whisper"; "My sister Odile flies her; the cook is a retired opera singer"; "A doctor who hates space and two cadets"), then two bursts each as the game asks (`chatter.gd`): one about a fact, one everyday. `reports/chatter_live/live-1.md` (before) and `live-2.md` (after).
+
+**The asking, before:** a burst's answer was a list of plain strings, and the last messages were shown as "Name: words"; a crew card with a Crew line read "1. Grumpy; goes on about...". **After:** each message is `{from, says}` ("only the words they type (their name isn't part of it)"), the last messages shown as `- from Name: "words"`; a card reads "A head of department, who is grumpy and goes on about..."; names "never their job, rank or title... never a word for their manner"; and the Crew line "comes first. Anyone it names or describes is one of the three, with that name and as described".
+
+| Measured on the six ships (12 bursts, 49 then 48 messages; 18 crew) | Before (`live-1`) | After (`live-2`) |
+|---|---|---|
+| Messages that begin with the speaker's name | 26 | 0 |
+| Bursts garbled (a name where a message should be) | 1 | 0 |
+| Crew named for a title or their manner ("Grumpy", "Chef Miller", "Officer Halloway") | 6 | 1 ("Gossip Glaze"), and a joke ("Barnacle Bill") |
+| A written Crew line kept to: the sister Odile on the bridge / the opera-singer cook / the doctor who hates space | yes / yes / no | no / yes / no |
+| A crew ask; a burst | 1.4 s once loaded (18.9 s the first); 1.2 s | 1.4 s; 1.7 s |
+
+**What it means:** a slot of its own for who's speaking stops the model writing the name into the words; that was the whole of the first fault. The chat itself is quick and in character (Pearl answers in questions, The Long Quiet says little). The round didn't fix the Crew line, which matters most (rule 4): the people the captain wrote are fitted or lost by chance, Odile kept before and dropped after. One round, as planned. Left for the next (plan-details): ask for the captain's people first, in an ask of their own; crew who say "captain" for the ship, or take the credit for a try; the ship's AI narrating. Not measured: a long journey's repeats, the plain lines with no storyteller.
+
 ## 2026-12-25: The music model making a ship's hum from the Hum words (a try-out, then built)
 
 The two sections below (the 9B choosing from six word lists) are how the hum was first made, kept as the record of why it changed: Russell's "A low bubble-popping pop-pop sound" came back as "low, warm, hollow, steady, breathing, clean". The 9B had kept "low"; code's hum, a drone steered by six lists, has nothing that can pop, so no wording of the ask could fix it. Their live test (`test_live_hum.gd`) is gone with that code.

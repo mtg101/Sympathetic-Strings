@@ -7,6 +7,7 @@ extends Control
 
 signal closed  ## Back pressed
 
+const Crew = preload("res://scripts/crew/crew.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 
@@ -114,6 +115,19 @@ func show_ship(ship: Dictionary) -> void:
 		var line := ShipSheet.resonance_words(each)
 		var from := str(each.get("from", "")).strip_edges()
 		_column.add_child(Style.label(line + ("   (from %s)" % from if from != "" else ""), 16))
+
+	if ship.has("crew"):  # (none till they're made: in the yard's Crew step, or as the journey starts)
+		var crew: Array = ship["crew"]
+		Style.tip(_heading("Aboard"), "Who's on the ship's channel with you, beside the ship itself: its three heads of department.", "Aboard")
+		if crew.is_empty():
+			_column.add_child(Style.label("Nobody but the ship itself, as you wrote.", 15, Style.MUTED))
+		for each: Dictionary in crew:
+			var about := str(each.get("about", "")).strip_edges()
+			var who := "%s, head of %s" % [each["name"], each["dept"]] if str(each["name"]) != Crew.plain_name(each) else str(each["name"])
+			var member := Style.label(who + (": " + about if about != "" else ""), 16)
+			member.name = "Crew_" + str(each["id"])
+			Style.tip(member, Crew.details(each), str(each["name"]))
+			_column.add_child(member)
 
 
 ## The ship's picture from the yard: the one its model was made from, else the one picked ("" none:

@@ -13,6 +13,8 @@ extends CanvasLayer
 ## To look at wormholes without playing to them: -- --tunnel=7 opens seed 7's first wormhole over whatever
 ## screen starts, N the next seed's, B the one before; its settings in the corner. Never in a played game.
 
+const ChannelPanel = preload("res://scripts/system/channel_panel.gd")
+const Crew = preload("res://scripts/crew/crew.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
@@ -33,6 +35,8 @@ const HINT := "Look round: drag, the arrow keys or the right stick · Roll: Q an
 var active := false
 var screen: ColorRect
 var said: Label
+## The ship's channel, shown through the jump (channel_panel.gd): the ship's own lines go onto it too.
+var channel: ChannelPanel
 ## How long the jump's taken so far, in the corner (Russell, 25 Dec: to see how long jumps take).
 var clock: Label
 ## How to look round, at the top left.
@@ -77,6 +81,7 @@ func _ready() -> void:
 	said.offset_top = -170
 	said.offset_bottom = -110
 	add_child(said)
+	said.visible = false  # (its lines are read on the ship's channel now, top left, with the crew's)
 	clock = Style.label("", 18, Style.MUTED)
 	clock.name = "Clock"
 	clock.autowrap_mode = TextServer.AUTOWRAP_OFF  # (the style wraps; with no width of its own it wrapped a letter a line)
@@ -88,6 +93,13 @@ func _ready() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 28)
 	add_child(hint)
+	channel = ChannelPanel.new()
+	add_child(channel)
+	channel.set_anchors_preset(Control.PRESET_LEFT_WIDE)  # (top left under the hint, down to where a system's ends)
+	channel.offset_left = 28
+	channel.offset_top = 64
+	channel.offset_right = 28 + ChannelPanel.WIDTH
+	channel.offset_bottom = -70
 	screen.gui_input.connect(_on_screen_input)
 	visible = false
 	for arg in OS.get_cmdline_user_args():
@@ -122,6 +134,7 @@ func start(lines: Array, its := {}) -> void:
 	_lines = lines.duplicate()
 	_line_left = 0.0
 	said.text = ""
+	channel.refill()
 	_started = Time.get_ticks_msec()
 	Game.hum.strain = 1.0
 
@@ -219,10 +232,13 @@ func _process(delta: float) -> void:
 	if _fade_to > 0.0 and trying < 0:
 		clock.text = "In the wormhole · %d s" % int((Time.get_ticks_msec() - _started) / 1000.0)
 	clock.modulate.a = _fade
+	channel.modulate.a = _fade
 	hint.modulate.a = _fade * 0.8
 	_line_left -= delta
 	if _line_left <= 0.0:
 		said.text = str(_lines.pop_front()) if not _lines.is_empty() else ""
+		if said.text != "" and trying < 0:
+			Game.chatter.post(Crew.SHIP, said.text)  # (kept on the channel, as everything the ship says is)
 		_line_left = LINE_SECONDS
 	said.modulate.a = _fade * clampf(_line_left / 0.5, 0.0, 1.0) * clampf((LINE_SECONDS - _line_left) / 0.4, 0.0, 1.0)
 	if _fade <= 0.0 and _fade_to <= 0.0:

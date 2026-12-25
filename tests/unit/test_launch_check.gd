@@ -51,14 +51,15 @@ func test_launching_at_the_pictures_says_what_will_be_done_and_finishing_starts_
 	var undone: Dictionary = yard.strip.unfinished()
 	assert_bool(undone["painted"]).is_true()
 	var left: Array = undone["left"]
-	assert_int(left.size()).is_equal(4)
+	assert_int(left.size()).is_equal(5)
 	assert_str(left[0]).contains("made into its 3D shape while you fly")
 	assert_str(left[1]).is_equal("Its look: as painted, clean.")
 	assert_str(left[2]).is_equal("How it moves: steady, with blue engines and no lights.")
 	assert_str(left[3]).contains("Its hum: made for it from your words as you fly")
+	assert_str(left[4]).contains("Its crew: found for it from your words as you fly")
 	yard.ask_launch()
 	assert_str((yard.launch_check.find_child("GoOn", true, false) as Button).text).is_equal("Finish it for me and launch")
-	assert_int(yard.launch_check.find_children("*", "Label", true, false).size()).is_equal(6)  # (its title, its words, the four things left)
+	assert_int(yard.launch_check.find_children("*", "Label", true, false).size()).is_equal(7)  # (its title, its words, the five things left)
 	yard.strip.finish_for_player()
 	assert_bool(Game.ship_works.busy()).is_true()  # (its shape being made, to carry on in flight)
 	assert_str(yard.ship_from_fields()["model"]["picture"]).is_not_empty()
@@ -73,6 +74,9 @@ func test_nothing_is_left_once_every_step_has_been_seen() -> void:
 	assert_str(yard.strip.unfinished()["left"][0]).contains("Its hum")
 	yard.find_child("ToHum", true, false).pressed.emit()
 	await _until(func() -> bool: return yard.strip.humming.chosen == 0)  # (five made from its words, the first picked)
+	assert_str(yard.strip.unfinished()["left"][0]).contains("Its crew")
+	yard.find_child("ToCrew", true, false).pressed.emit()
+	await _until(func() -> bool: return yard.strip.crewing.made())
 	assert_array(yard.strip.unfinished()["left"]).is_empty()  # (Launch goes straight off)
 
 

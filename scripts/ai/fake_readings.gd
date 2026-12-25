@@ -35,6 +35,26 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"fit": "good" if asked.to_lower().contains("keynote") and sings else "fair", "why": "A sensible try."}
 		"situation tell":
 			said = {"telling": "You try it, and the place answers: %s" % asked.get_slice("What happens: ", 1).strip_edges()}
+		"crew":  # (plain: a name for each numbered card of the question; a department each, the first three, if asked to pick)
+			var crew := []
+			var names := ["Ansel", "Brin", "Calla", "Dov", "Esme"]
+			var depts := ["engineering", "security", "medical"]
+			for row in asked.split("\n"):
+				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". ":
+					var one := {"name": names[crew.size() % names.size()], "about": "Keeps to the job and says so."}
+					if asked.contains("\"department\""):
+						one["department"] = depts[crew.size() % depts.size()]
+					crew.append(one)
+			said = {"crew": crew}
+		"crew member":  # (plain: someone new)
+			said = {"name": "Fenn", "about": "New aboard, and glad of it."}
+		"chatter":  # (plain: a line for each numbered speaker of the question, saying what it's about)
+			var topic := asked.get_slice("They're talking about: ", 1).get_slice(".", 0) if asked.contains("They're talking about: ") else "what's just happened"
+			var lines := []
+			for line in asked.get_slice("each from the one named:\n", 1).split("\n"):
+				if line.length() > 3 and line[0].is_valid_int():
+					lines.append({"from": line.get_slice(". ", 1), "says": "%s here, on %s." % [line.get_slice(". ", 1), topic]})
+			said = {"messages": lines}
 		"random ship":  # (plain, straight from code's rolls: random_ship.gd)
 			said = RandomShip.plain(asked)
 		"system theme":  # (plain: code's own stand-in instruments)

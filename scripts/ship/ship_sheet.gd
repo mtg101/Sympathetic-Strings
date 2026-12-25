@@ -21,6 +21,7 @@ const FIELDS := [
 	["personality", "Personality and voice", "How your ship talks to you: its manner and its moods"],
 	["wormhole_effect", "Wormhole effect", "What opening a wormhole looks and sounds like"],
 	["hum", "Hum", "The sound of its engines"],
+	["crew", "Crew", "A quick description of who's aboard: your three crew are made from it"],
 ]
 ## Fields older ships may have, shown when written (rule 4: never dropped), never asked for.
 const OLD_FIELDS := [["looks", "Looks"]]

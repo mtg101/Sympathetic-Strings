@@ -10,6 +10,7 @@ const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 const Hovers = preload("res://scripts/ui/hovers.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const ShipHum = preload("res://scripts/sound/ship_hum.gd")
+const Chatterer = preload("res://scripts/crew/chatterer.gd")
 const BackgroundQuiet = preload("res://scripts/sound/background_quiet.gd")
 const Makers = preload("res://scripts/ai/makers.gd")
 const ShipWorks = preload("res://scripts/ai/ship_works.gd")
@@ -50,6 +51,8 @@ const QUIET_ARGS := ["--behind", "--minimized", "--quiet"]
 
 ## The open game ({} on the title screen). A game with "demo" set (a scene run on its own) is never saved.
 var current := {}
+## The ship's channel kept going (the ship's AI and crew talking: crew/chatterer.gd).
+var chatter: Chatterer
 ## The ship's hum, kept here so it carries on between screens (each screen says which hum: use()).
 var hum: ShipHum
 ## The system's theme, its three parts (theme_player.gd): kept here so it plays on under the maps and the menu.
@@ -86,6 +89,9 @@ func _ready() -> void:
 	add_child(ship_works)
 	system_writer = SystemWriter.new()
 	add_child(system_writer)
+	chatter = Chatterer.new()
+	chatter.on = not under_test()  # (a test of the chatter turns it on for itself)
+	add_child(chatter)
 	tunnel = Tunnel.new()
 	add_child(tunnel)
 	add_inputs()

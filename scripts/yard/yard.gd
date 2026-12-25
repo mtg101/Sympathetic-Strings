@@ -204,6 +204,8 @@ func ship_from_fields() -> Dictionary:
 	var made := strip.model()
 	if not made.is_empty():
 		ship_now["model"] = made
+	if strip.crewing.made():  # (the crew found in the yard, as typed over; none made, they're found in flight)
+		ship_now["crew"] = strip.crewing.crew()
 	if strip.humming.file() != "":  # (the hum picked in the yard; none picked, one's made from the words in flight)
 		ship_now["hum_file"] = strip.humming.file()
 	var chosen := strip.pictures.chosen
@@ -389,9 +391,7 @@ func _build_ui() -> void:
 	column.add_child(_row("Describe it", description))
 
 	column.add_child(_gap(4))
-	column.add_child(Style.label(ShipSheet.HEADING, 22, Style.ACCENT))
-	column.add_child(Style.label(ShipSheet.NOTE, 14, Style.MUTED))
-	for field in FIELDS:
+	for field in FIELDS:  # (no heading of their own: Russell, 25 Dec; each one's hover says what it sets)
 		var line := _line(ShipSheet.LIMITS["field"])
 		line.name = "Sheet_" + field[0]
 		line.placeholder_text = field[2]
@@ -464,6 +464,8 @@ func _build_ui() -> void:
 	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": ""}
 	strip.humming.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"hum": (fields["hum"] as WordsField).text.strip_edges()}}
+	strip.crewing.ship_for = func() -> Dictionary:
+		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"crew": (fields["crew"] as WordsField).text.strip_edges()}}
 	strip.started.connect(func() -> void:
 		if ship is GenericShip:
 			(ship as GenericShip).outline(true))
