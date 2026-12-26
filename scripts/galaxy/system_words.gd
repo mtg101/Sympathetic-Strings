@@ -135,11 +135,12 @@ static func _invent_question(sys: Dictionary) -> Dictionary:
 		return "- %s: %s" % [p["at"], _what_is(sys, str(p["at"]))])
 	var asked := ("Something has gone wrong in this star system and broken its music. Invent what, starting from two words rolled by dice: \"%s\" and \"%s\". "
 		+ "Let them suggest it; they needn't appear. Use only what's in this system.\n\n"
-		+ "In \"kind\": what's gone wrong, one phrase of four to ten words, beginning with \"a\", \"an\" or \"the\", no full stop. "
+		+ "In \"kind\": what's gone wrong, named in four to ten words: a thing with its description, not a sentence, beginning with \"a\", \"an\" or \"the\", no full stop. "
 		+ "One cause, something a visiting ship and its captain could put right; never only a mood or a sound.\n\n"
 		+ "Two places each hold a lost part of the music:\n%s\n"
-		+ "For each, in \"fault\": the one thing there that must be dealt with, a phrase of four to twelve words beginning with \"a\", \"an\" or \"the\", no full stop. "
-		+ "A machine, creature, person or thing a captain can act on, part of what's gone wrong, fitting what that place is, and different at each place. "
+		+ "For each, in \"fault\": the one thing there that must be dealt with, named in four to twelve words, not a sentence, beginning with \"a\", \"an\" or \"the\", no full stop. "
+		+ "Something a captain can act on, part of what's gone wrong, fitting what that place is. The two are different sorts: "
+		+ "one is someone or something that can answer back (a person, a crew, a creature, a mind in a machine), the other a machine or a thing. "
 		+ "Not solved yet, and not how to solve it.") % [sparks[0], sparks[1], "\n".join(held)]
 	var so_far := _so_far(sys)
 	var ids: Array = Trouble.places(sys)
@@ -155,7 +156,7 @@ static func _what_is(sys: Dictionary, id: String) -> String:
 	for body in sys["planets"]:
 		if str(body["id"]) == id:
 			var life: String = {"none": "no life", "simple": "simple life", "complex": "complex life"}.get(str(body.get("life", "none")), "no life")
-			return "%s, a %s world with %s" % [p["name"], body.get("type", "rocky"), life]
+			return "%s, a %s with %s" % [p["name"], body.get("type", "rocky world"), life]
 	for extra in sys.get("extras", []):
 		if str(extra["id"]) == id:
 			return "%s, a %s near %s" % [p["name"], extra.get("type", "station"), Galaxy.place(sys, str(extra.get("near", ""))).get("name", "a planet")]

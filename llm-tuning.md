@@ -508,6 +508,21 @@ The Look stage's ask (`ShipLooks.question`, "ship look"): the ship's name and de
 
 For a system found through a Resonance wormhole the star and extras asks tell the storyteller to give no name (the star: "It's uncharted: give it no name, and call it only \"the star\""), with `name` out of their schemas; the resonance ask there asks for five offers, not three (and says "They must all be plainly different" where it said "The three"); every other ask is as it was. Not measured live: no found system has been played yet. To check in the tuning round, on the same seeds charted and uncharted: whether the looks still read well with nothing to call the star, and whether a name slips into a look anyway.
 
+## 2026-12-26: The 9B invents troubles (one round on the asking, measured before and after, stopped)
+
+`run_tests.py --llm test_live_invented_troubles` (`reports/invented_live/invented-1.md`, `invented-2.md`): eight systems, seeds 21 to 28, qwen3.5:9b, each worded as the game words it, then its trouble twice on the same seed: from code's lists, and invented from two dice words (`system_words.gd`'s invent ask, `trouble.gd`'s `invent`), both worded by the same trouble ask, a plain try ("Go in closer, carefully, and scan it") judged at the first place.
+
+| | Invented answers used | The invent ask | Plain try judged, listed | Plain try judged, invented | Places with someone to deal with |
+|---|---|---|---|---|---|
+| invented-1 (first wording) | 6 of 8 | 1.4 s | 8 fair | 8 fair | 0 of 12 |
+| invented-2 (after the change) | 6 of 8 | 1.4 s | 8 fair | 8 fair | 6 of 12 |
+
+**What the first run showed:** every invented fault was a thing or a machine (a seized gear, a clogged vent, a storm of static), where the lists mix in keepers, crews and creatures; the dice words were taken literally (silt, ash, ice); and two answers were whole sentences longer than the 90 letters allowed, so the lists' rolls stood for those two.
+
+**The one change:** the ask now says the kind and each fault are a thing named, not a sentence, and that the two faults are different sorts, "one is someone or something that can answer back (a person, a crew, a creature, a mind in a machine), the other a machine or a thing"; the letters allowed went from 90 to 120; and a place's line lost a doubled word ("a desert world world" was a slip in the first wording). After it, half the places have someone there (a silent crew on the solar sail, a forgotten keeper in the rings, a dying crewmember in the wreck).
+
+**Left as it is (the round has stopped):** two in eight are still too long and fall back to the lists (different seeds each run); the kind is still sometimes a sentence ("the clockwork heart has stopped beating"); a fault can name something that isn't at its place (a monastery's vent given to the ice giant it orbits); "sentient" storms and spirits on worlds code rolled with no life; the judge marks the plain try fair on every trouble, listed or invented, so this measure doesn't show whether invented troubles are harder to put right. For the tuning round, and for Russell's play.
+
 ## YYYY-MM-DD: What was changed
 
 What was asked before and after, on what, with the scores either side, and what it means for what's next.

@@ -33,7 +33,7 @@ const SPARKS := ["rust", "a debt", "tide", "a lullaby", "salt", "a wedding", "fr
 	"sleep", "a bridge", "static", "an heirloom", "drought", "a parade", "mirrors", "a toll", "roots", "a choir", "ice", "a quarantine",
 	"seeds", "an echo", "ink", "a clock"]
 ## How long an invented kind or fault can be (a phrase, as the lists' are).
-const INVENTED_LIMIT := 90
+const INVENTED_LIMIT := 120
 ## The theme's three parts, low to high (the music model makes them in this order).
 const PARTS := ["low", "middle", "high"]
 const PART_NAMES := {"low": "the low part (the bass line)", "middle": "the middle part (the melody)", "high": "the high part (the shimmer)"}
@@ -112,8 +112,9 @@ static func to_invent(sys: Dictionary) -> bool:
 ## an answer without one leaves the lists' rolls standing. Code still keeps every fact. True if it's used.
 static func invent(sys: Dictionary, answer: Variant) -> bool:
 	var trouble: Dictionary = sys["trouble"]
+	var untried: bool = (trouble["parts"] as Array).all(func(p: Dictionary) -> bool: return (p["tries"] as Array).is_empty())
 	trouble["invented"] = false
-	if not (answer is Dictionary):
+	if not (answer is Dictionary) or not untried:  # (never swapped under a trouble already being dealt with)
 		return false
 	var kind := _phrase((answer as Dictionary).get("kind", ""))
 	var faults := {}

@@ -76,7 +76,9 @@ The README's list of everything built had grown into one paragraph of thirty sen
 
 **Found systems are better.** A system reached through a Resonance wormhole is now uncharted. The storyteller is asked for no names there, so it arrives as "Uncharted 1" with numbered planets, and the Here page has a box to name its star and each place. The captain's names are kept as written and show at once in space, on the maps, in the log and on the channel; planets still numbered follow the star's new name. And a found system offers five resonances where another offers three. Code decides all of it (which systems are uncharted, how many offers); the storyteller still only words things.
 
-Next: Russell's play of the crafting flow, the crew's ideas and a found system; then the 9B inventing troubles.
+**The 9B invents troubles.** Until now what had gone wrong in a system, and the thing at fault at each place, were picked from two lists in code. Now the storyteller makes them up, once a system, from two words rolled by code's dice ("a lighthouse" and "silt") and what's actually there; code still decides where the lost parts are and keeps every fact, and the lists stand whenever the answer is no use. Measured on eight systems against the lists on the same seeds: the first wording gave nothing but broken machines, so the ask now wants one place with someone who can answer back; after that half the places had a keeper, a crew or a creature. Two answers in eight are still too long-winded and fall back to the lists.
+
+Next: Russell's play of everything built today.
 
 ## 2026-12-26: Every ship comes with a crew line
 

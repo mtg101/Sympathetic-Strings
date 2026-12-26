@@ -60,17 +60,22 @@ The first four are the ship-crafting flow, reviewed in one round (26 Dec). It pa
 - Leave it and read the log: the entry says it was on no chart, and what you named.
 - Look at: whether the five cards are readable at that width, and whether the system's own words fit a place with no name.
 
+**The 9B invents troubles** (built and measured 26 Dec). Passes when you've played two systems whose troubles weren't on any list, and they could still be put right.
+
+- Start a new journey: the home system's trouble is made up by the storyteller from two dice words and what's there (about one time in four it's too long-winded and the old lists' trouble is used instead).
+- Read the trouble on the Deal with it screen at both places: one should have someone to deal with, the other a machine or a thing.
+- Put it right as usual: tries, costs and the parts coming back work as before.
+- Look at: whether the troubles make sense for the places they're at, whether they can be acted on, and whether they read alike from system to system.
+
 ## Questions for Russell
 
 None open: the crafting review's answered 26 Dec, the answers in the [concept](concept.md#the-ship).
 
 ## Do next, in order
 
-Make things first, tune later. Each step stops at a quick version Russell plays once before the next starts; whether a wait is too long is his to judge in play.
+Make things first, tune later. First is Russell's play of what's under For Russell to try (seven things, built one after another on 26 Dec at his word); whether a wait is too long is his to judge in play.
 
-### 1. Now: the 9B invents troubles
-
-Troubles and what's at fault at a place, made up by the 9B from code's dice (the system's facts and a rolled word or two) where code's fixed lists are used now; the lists stay for when there's no storyteller or its answer's late, and for the tests. Code still keeps every fact: what's solved, how a try went, what a cost hits (rule 3). It stops at troubles and faults: costs and extras are in Later. Built 26 Dec (one ask a system, before the trouble's worded, from two dice words and what's there); left: the one live measure against the lists on the same seeds, then it goes to For Russell to try. *Done when* Russell has played two systems whose troubles weren't on any list, and they could still be put right.
+Nothing left to build before the tuning round: everything made is under For Russell to try. What comes next is his to say after playing (the Later list, or a second round on what stopped him).
 
 ## Tuning, later
 
@@ -84,6 +89,7 @@ One round, once the steps in Do next are made: each ask changed once at most, me
 - **The takes, wormhole and way of travelling:** gaps filled with guesses, then kept in all five (a pace, fine streaks and a rising hum in the tunnel; a hushed hum, white and a line of light on a trip); "tears open" for words about no opening; sound marked as spoken of where it isn't; a line that says more than its take has, or only lists its settings; grey with no colour of its own.
 - **The random ship:** nine travel phrases in ten begin "It leaves a trail of", and name things no list has.
 - **Resonances' offers and the log's entries,** *if play shows it*: an offer that's the system's music or a place, not a thing aboard, says no use, or costs more than a nuisance; an entry leaning on one phrase of the personality, or muddling who did what.
+- **Invented troubles** (its one change made and measured, 26 Dec: left as it is unless play shows it): two in eight too long and dropped for the lists'; a kind that's a sentence; a fault naming something that isn't at its place; life invented on lifeless worlds; dice words taken literally.
 - **An uncharted system's asks** (never measured): the star and extras told to give no name, five resonances asked where three were; whether the looks read well with nothing to call the star, and whether five offers stay different.
 - **A system's words, maps, pictures and theme,** *if play shows it* (plan-details, The systems; Music and sound).
 - **Set by eye, no model asked,** with Russell watching: the sizes written before anyone saw them (the engines' styles, the Look sliders' ranges, the way of travelling's effects and its hum on a trip, the large wormhole view, the nose arrow and the view's angle at Engines: plan-details, The ship).

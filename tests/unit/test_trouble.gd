@@ -157,3 +157,13 @@ func test_an_answer_of_no_use_leaves_the_lists_rolls_and_is_not_asked_again() ->
 	var tried := Galaxy.system(7, 1, "Next", Vector2.ZERO)
 	Trouble.keep(Trouble.part_at(tried, Trouble.places(tried)[0]), "Sing to it", "fair", "works", {}, "It worked.")
 	assert_bool(Trouble.to_invent(tried)).is_false()  # (never invented under a trouble already being dealt with)
+
+
+func test_an_answer_that_lands_after_a_try_changes_nothing() -> void:
+	var sys := Galaxy.system(7, 1, "Next", Vector2.ZERO)
+	var first := str(Trouble.places(sys)[0])
+	var fault := str(Trouble.part_at(sys, first)["fault"])
+	Trouble.keep(Trouble.part_at(sys, first), "Sing to it", "fair", "works", {}, "It worked.")
+	var faults: Array = Trouble.places(sys).map(func(id: String) -> Dictionary: return {"id": id, "fault": "a new thing altogether"})
+	assert_bool(Trouble.invent(sys, {"kind": "a late answer", "faults": faults})).is_false()
+	assert_str(Trouble.part_at(sys, first)["fault"]).is_equal(fault)
