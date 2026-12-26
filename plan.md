@@ -67,30 +67,39 @@ The first four are the ship-crafting flow, reviewed in one round (26 Dec). It pa
 - Put it right as usual: tries, costs and the parts coming back work as before.
 - Look at: whether the troubles make sense for the places they're at, whether they can be acted on, and whether they read alike from system to system.
 
+**The tuning round's kept changes** (measured 26 Dec). Nothing to pass: only what you may notice.
+
+- A person written into the Crew line (a sister, a cook) is among the three aboard.
+- A random ship's How it travels names something the Movement stage can show.
+- A telling no longer says how the try was judged ("this fair approach").
+- Look at: whether a vague try gets off too lightly now (the judge marks it fair more often).
+
 ## Questions for Russell
 
 None open: the crafting review's answered 26 Dec, the answers in the [concept](concept.md#the-ship).
 
 ## Do next, in order
 
-Make things first, tune later. First is Russell's play of what's under For Russell to try (seven things, built one after another on 26 Dec at his word); whether a wait is too long is his to judge in play.
+Make things first, tune later.
 
-Nothing left to build before the tuning round: everything made is under For Russell to try. What comes next is his to say after playing (the Later list, or a second round on what stopped him).
+### 1. Now: Russell's play
 
-## Tuning, later
+Nothing's being built. Russell plays what's under For Russell to try (seven things built 26 Dec, and the tuning round's changes); whether a wait is too long is his to judge in play. What comes after is his to say: something from Later, or a second tuning round on what stopped him (agreed as a list, with its stopping point, before it starts).
 
-One round, once the steps in Do next are made: each ask changed once at most, measured before and after on the same seeds (a trouble with the 9B playing five seeds), then it stops. The numbers each earlier round left are in `llm-tuning.md`. A line marked *if play shows it* is left alone unless Russell's seen it.
+## Tuning: what's left
 
-- **Dealing with a trouble** (changed in play, never measured): the judge leaning good, and judging a repeat good; the teller inventing costs or making them last for ever; the mechanics showing ("the dice say"); the teller echoing the try, or ending on what's undone; a trouble's title and goal.
-- **The crew and the channel:** first, whether the three keep to a written Crew line (rule 4): the reworded ask measured (`run_tests.py --llm test_live_chatter` against `reports/chatter_live/live-2.md`); if it still misses, the captain's people get an ask of their own. Then names that are a manner or a joke; "captain" said where the ship's meant; a try credited to themselves; the ship's AI narrating. The crew's help with a trouble (`llm-tuning.md`, 26 Dec; `reports/crew_ideas_live/ideas-1.md`): ideas that leave the person's department for someone else's thing, or run past 18 words; a word that retells the try or says what should have been done.
+The tuning round is done (26 Dec: seven jobs, each ask changed once at most and measured before and after on the same seeds; in the [devlog](docs/index.md), the numbers in `llm-tuning.md`). Each line below is what a job left, and is left alone unless Russell's seen it in play.
+
+- **Dealing with a trouble** (its one change each made and measured, 26 Dec: left as it is unless play shows it; `llm-tuning.md`, `reports/situation_live/`): the judge marking a vague try fair, a keynote try only fair, or reading the keynote's drawback as a strength; the teller bringing up an earlier try's cost on a try that cost nothing, saying the ask's own words ("one more good push would do it"), opening by retelling the try, or not ending on what's undone; a trouble's title and goal (the system's words, not looked at).
+- **The crew and the channel** (its one change made and measured, 26 Dec: the written Crew line is kept; left as it is unless play shows it): names made from the captain's own words where the Crew line names nobody ("Hate Space", "Rust Cadet"); a burst repeating the one before; "captain" said where the ship's meant; the ship's AI narrating. The crew's help with a trouble, not in this round (`llm-tuning.md`, 26 Dec; `reports/crew_ideas_live/ideas-1.md`): ideas that leave the person's department for someone else's thing, or run past 18 words; a word that retells the try or says what should have been done.
 - **How much chatter,** judged in a play: twelve bursts a system and one every two minutes; a new system too quiet at first.
-- **The crew's portraits:** a crew all one age and kind whatever the Crew line says; a line's detail painted literally (a green-lit face); a crew that isn't people (a swarm) painted as a person.
-- **The storyteller's first choices in the yard:** Look (wear overdone, bare metal missed, lights guessed); Engines (amber where the words say nothing; None, twin, triple and sparks never chosen); the bob (Sway on ships that aren't alive, Lean at 8 on most).
-- **The takes, wormhole and way of travelling:** gaps filled with guesses, then kept in all five (a pace, fine streaks and a rising hum in the tunnel; a hushed hum, white and a line of light on a trip); "tears open" for words about no opening; sound marked as spoken of where it isn't; a line that says more than its take has, or only lists its settings; grey with no colour of its own.
-- **The random ship:** nine travel phrases in ten begin "It leaves a trail of", and name things no list has.
+- **The crew's portraits** (its one change made and measured, 26 Dec, worse and put back: left as it is unless play shows it; `llm-tuning.md`, `reports/portraits/`): a crew all one age and kind whatever the Crew line says; a line's detail painted literally (a green-lit face); a crew that isn't people (a swarm) painted as a person.
+- **The storyteller's first choices in the yard** (each ask's one change made and measured, 26 Dec, all three worse or no better and put back: left as they are unless play shows it; `llm-tuning.md`, `reports/ship_bob/`): Look (a little wear on clean ships, bare metal only 3, a stray faint glow, running lights on eight of twelve); Engines (amber where no colour's named, a flame on Old Mother; twin, triple and sparks never chosen); the bob (Sway on ships that aren't alive, Lean 7 or more on most).
+- **The takes, wormhole and way of travelling** (each ask's one change made and measured, 26 Dec: left as they are unless play shows it; `llm-tuning.md`): the wormhole's reading is as it was, its change made things worse and was put back (a pace, a twist, fine streaks, a hum and a colour guessed on most ships and kept in all five; "tears open" for words about no opening; two examples still in the ask); on a trip, a line of light where the words name no trail, and grey taken from the ship's description; a line that names a flash or a ripple its take hasn't.
+- **The random ship** (its one change made and measured, 26 Dec: what's seen on its way is code's roll now; left as it is unless play shows it): seven travel phrases in ten begin "It glides", and six are red.
 - **Resonances' offers and the log's entries,** *if play shows it*: an offer that's the system's music or a place, not a thing aboard, says no use, or costs more than a nuisance; an entry leaning on one phrase of the personality, or muddling who did what.
 - **Invented troubles** (its one change made and measured, 26 Dec: left as it is unless play shows it): two in eight too long and dropped for the lists'; a kind that's a sentence; a fault naming something that isn't at its place; life invented on lifeless worlds; dice words taken literally.
-- **An uncharted system's asks** (never measured): the star and extras told to give no name, five resonances asked where three were; whether the looks read well with nothing to call the star, and whether five offers stay different.
+- **An uncharted system's asks** (measured, its one change made and measured, 26 Dec, worse and put back: left as it is unless play shows it; `llm-tuning.md`, `reports/uncharted_live/`): code's label written into a planet's look ("Uncharted 1 II hangs…", 14 of 41), stale once the captain names the star; every star's look opening "The star burns as…" or "The star hangs as…".
 - **A system's words, maps, pictures and theme,** *if play shows it* (plan-details, The systems; Music and sound).
 - **Set by eye, no model asked,** with Russell watching: the sizes written before anyone saw them (the engines' styles, the Look sliders' ranges, the way of travelling's effects and its hum on a trip, the large wormhole view, the nose arrow and the view's angle at Engines: plan-details, The ship).
 

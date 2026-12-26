@@ -18,8 +18,14 @@ const SAID_LIMIT := 700
 ## The longest try the box takes (what the AI is fed stays bounded: rule 1).
 const TRY_LIMIT := 240
 
-const JUDGE := "You judge one idea in a space game. Judge only how well it fits: the captain's ship (their own words, always true), what's here, and what's been tried. You never decide whether it works: dice do that.\n\n- good: it uses the ship's own nature or something particular to this place cleverly (a ship of singing pipes sings to a creature that hears music).\n- fair: a sensible try that would suit any ship (scan it, call out to it, go closer carefully).\n- poor: it ignores the ship and the place, can't work here, or repeats something already tried here.\n\nMost ideas are fair. Answer \"fit\" (good, fair or poor) and \"why\" in one short sentence."
-const TELL := "You tell a space game's story, in two to four sentences, speaking to the captain as \"you\". Tell exactly the outcome you're given, neither softer nor harsher; never mention dice, steps, rolls or odds; don't repeat the captain's words back. The captain's words about their ship are always true: never take away anything the ship is or has. A cost is exactly the one given, lasting only as long as given: nothing permanent beyond it."
+const JUDGE := "You judge one idea in a space game. Judge only how well it fits: the captain's ship (their own words, always true), what's here, and what's been tried. You never decide whether it works: dice do that.\n\n- good: it puts to use something this ship is or has, as its own words give it, or something particular to this place, in a way that bears on what's wrong here.\n- fair: a sensible try that would suit any ship.\n- poor: it has nothing to do with what's wrong here, says nothing definite to do, can't work here, or repeats something already tried here.\n\nMost ideas are fair. Go only by what's written of the ship: give it nothing it isn't said to have, and what follows \"but\" in a line about it is its drawback, not what it's good at. Only an idea that matches one in the list of what's been tried here is a repeat: a new idea isn't one, however plain. Answer \"fit\" (good, fair or poor) and \"why\" in one short sentence."
+const TELL := "You tell a space game's story, in two to four sentences, speaking to the captain as \"you\". Tell exactly the outcome you're given, neither softer nor harsher; never mention dice, steps, rolls or odds, nor how good the idea was; don't repeat the captain's words back. The captain's words about their ship are always true: never take away anything the ship is or has. If a cost is given, it is the only harm done, it is new with this try, and it passes when the time given is up: say that time in the words given. If no cost is given, nothing aboard is harmed. What was tried before is told to you so that you don't tell it again: this try is told afresh, in words of its own."
+## What the teller's told of how the judge found the idea: only what to show, never the mark or the judge's own
+## words (given those, it said them to the captain: llm-tuning.md, 26 Dec 2026). Nothing for a fair idea.
+const SUITED := {
+	"good": "The idea made real use of what this ship is or has, or of what's here: let that be seen at work in what happens.",
+	"poor": "The idea had little to do with what's wrong here: whatever comes of it comes by luck, or in spite of it.",
+}
 ## What the teller's told for a try that helps but doesn't yet put the place right.
 const HELPS := {
 	"works": "It helps: what's wrong here eases, clearly, but it is NOT put right yet and the lost part of the music is NOT back yet (a faint hint of it at most). Leave something plainly still to do, and don't say what.",
@@ -83,7 +89,7 @@ static func judge(ship: Dictionary, sys: Dictionary, place_id: String, attempt: 
 
 
 ## The teller's question for a try, told code's outcome ("works", "works at a cost", "goes wrong", "sour") and cost.
-## judged: [fit, why] from the judge, so the telling can say what the ship's own nature did for it. left: how many
+## judged: [fit, why] from the judge: only its fit is used, as SUITED's words (what to show, never the mark). left: how many
 ## more tries that help it still needs after this one (said in words, never as a number).
 static func tell(ship: Dictionary, sys: Dictionary, place_id: String, attempt: String, outcome: String, paid: Dictionary, put_right := true,
 		judged := [], left := 0) -> Dictionary:
@@ -92,8 +98,8 @@ static func tell(ship: Dictionary, sys: Dictionary, place_id: String, attempt: S
 	var happens := said_plainly(outcome, {}, put_right, false)
 	if outcome != "works":
 		happens = happens % [paid.get("what", "a jolt"), paid.get("lasts", "for now")]
-	if judged.size() == 2 and str(judged[1]) != "":
-		happens += "\nHow well the idea suited the ship and this place: %s (%s). If it used something of the ship's own, say what that did, well or badly." % [judged[0], judged[1]]
+	if not judged.is_empty() and SUITED.has(str(judged[0])):
+		happens += "\n" + SUITED[str(judged[0])]
 	if not put_right and outcome != "sour":
 		happens += "\nStill to do here: %s End with one short sentence that turns back to it: what of the goal is still undone, as the ship would put it to its captain, never telling them what to try." % NEAR[clampi(left, 1, NEAR.size())]
 	var user := "%s\n\n%s\n\n%s\n\nThe captain tries: \"%s\"\nWhat happens: %s" % [ship_words(ship), scene(sys, place_id), "Before:\n" + before if before != "" else "", attempt, happens]

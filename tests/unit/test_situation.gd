@@ -60,7 +60,8 @@ func test_the_teller_is_given_codes_outcome_and_cost_never_the_dice() -> void:
 	assert_str(helps).contains("NOT put right yet")  # (a try that helps, short of the last: eased, not fixed)
 	assert_str(str(Situation.tell(SHIP, sys, id, "Ram it", "works", {}, true)["messages"][-1]["content"])).contains("is put right")
 	var back_to_it := str(Situation.tell(SHIP, sys, id, "Sing", "works", {}, false, ["good", "It uses the pipes."], 1)["messages"][-1]["content"])
-	assert_str(back_to_it).contains("It uses the pipes.")  # (told how the judge found it, to say what the ship's own did)
+	assert_str(back_to_it).contains("made real use of what this ship is")  # (told what to show of a good idea)
+	assert_str(back_to_it).not_contains("It uses the pipes.")  # (never the judge's own words or its mark: it said them to the captain)
 	assert_str(back_to_it).contains("nearly put right")  # (and how near it is, to turn back to what's still to do)
 	assert_str(back_to_it).contains("what of the goal is still undone")
 

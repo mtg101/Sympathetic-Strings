@@ -16,6 +16,21 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-26: A tuning round, and what it didn't fix
+
+Everything built this week was built first and tuned little, on purpose. Today was the tuning: one round, seven jobs, each of the local model's asks changed once at most, measured before and after on the same seeds, then left, whatever the numbers said. Of the thirteen asks changed, seven changes were kept and six were worse or no better and put back word for word.
+
+What was kept:
+
+- **The crew.** Each person's answer now begins with the model copying the captain's own words for them, before it names them, so a sister written into the Crew line is aboard, and the doctor and the cook turn up.
+- **Dealing with a trouble.** The judge lost its examples (one, "singing pipes", had been turning up on other ships) and stopped calling new tries repeats (8 → 1 of 15). The teller is no longer handed the judge's mark, so it no longer says "this fair approach" aloud (8 → 0). These two are the least sure of the round: the storyteller worded four of the five systems differently between the runs.
+- **The random ship.** What's seen on its way is rolled by code from the things the Movement stage can show; phrases naming things the game can't draw went 8 → 1 of 10.
+- **The takes.** The way of travelling's reading stopped guessing a hum (6 → 0), and its lines stopped naming a colour the take hasn't (9 → 1 of 60); the wormhole's lines say more than the take has less often (5 → 1 of 25).
+
+What was put back: the wormhole's reading, the yard's three first choices (Look, Engines, the bob), the crew's portraits, and an uncharted system's planets. The portraits were the plainest lesson: moving the word "crew" to the front of the painter's ask put caps and name tags on everyone. And telling the model a found system's planets have no names took code's label out of their looks (14 → 0 of 41), but turned eighteen of them into fragments.
+
+What was learned: the faults the plan feared mostly weren't there (the judge doesn't lean to good, a repeat is never judged good, no reply in several hundred failed its form), and several changes moved a fault rather than removing it. What each job left is listed in the plan's Tuning section, to be picked up only if it shows in play. Next is that play.
+
 ## 2026-12-26: The crew have ideas
 
 The Deal with it screen, where the captain types what to try at a place in trouble, now has the crew on it. Each head of department offers one idea of their own, on a card with their portrait; press a card and it's tried as theirs. The local model words the ideas from the ship as the player wrote it, the place, what's been tried and who each person is; code gives each of the three a different approach by its dice ("sly", "by the book", "asking it nicely"), so they don't all say the same thing. An idea taken is a try like any other: the same judge, the same dice, no better odds. The talk, the ship's channel and the captain's log all say whose idea it was.

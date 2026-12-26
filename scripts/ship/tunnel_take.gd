@@ -121,7 +121,7 @@ static func readings_question(ship: Dictionary, takes: Array) -> Dictionary:
 	for i in takes.size():
 		rows.append("%d. %s" % [i + 1, told({"tunnel_take": takes[i]})])
 	var lines := [_ship_lines(ship), "Five ways this ship's wormholes could open and run, for the captain to choose between:\n%s" % "\n".join(rows)]
-	lines.append("For each, in that order, one short line for the captain, at most 12 words, saying how it shows their words: what in the tunnel stands for what they wrote (for falling leaves: \"Your leaves: orange coils winding slowly down\"). Only what that way has, nothing a tunnel can't do, and no two lines alike.")
+	lines.append("For each, in that order, one short line for the captain, at most 12 words, saying how it shows their words: what in the tunnel stands for what they wrote. Name only what that way has, in its own colour, nothing it hasn't, and no two lines alike.")
 	var schema := {"title": "tunnel readings", "type": "object", "required": ["readings"],
 		"properties": {"readings": {"type": "array", "minItems": takes.size(), "maxItems": takes.size(), "items": {"type": "string"}}}}
 	return {"messages": [{"role": "system", "content": READINGS_SYSTEM}, {"role": "user", "content": "\n\n".join(lines)}], "schema": schema}

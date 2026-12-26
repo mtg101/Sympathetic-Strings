@@ -502,11 +502,9 @@ The Look stage's ask (`ShipLooks.question`, "ship look"): the ship's name and de
 - **What it means:** the smaller question is the fix that held: the ship's colours are the painter's, so the model isn't asked about them. A number named in the ask ("5 old and used", "6 to 10") becomes the answer for most ships.
 - **Left for the tuning round** (it stops here): Wear overdone on some (Shriek 10 with soot, The Eel 7, Old Mother 10); bare metal missed (Anvil's iron 3, the Whaler's copper 3); a stray Glow 1; lights guessed, not read (Old Mother running lights and a searchlight); the glow's colour chosen even where nothing glows (harmless: unseen at Glow 0).
 
-<!-- Template for an entry:
-
 ## 2026-12-26: An uncharted system's asks (changed, not yet measured)
 
-For a system found through a Resonance wormhole the star and extras asks tell the storyteller to give no name (the star: "It's uncharted: give it no name, and call it only \"the star\""), with `name` out of their schemas; the resonance ask there asks for five offers, not three (and says "They must all be plainly different" where it said "The three"); every other ask is as it was. Not measured live: no found system has been played yet. To check in the tuning round, on the same seeds charted and uncharted: whether the looks still read well with nothing to call the star, and whether a name slips into a look anyway.
+For a system found through a Resonance wormhole the star and extras asks tell the storyteller to give no name (the star: "It's uncharted: give it no name, and call it only \"the star\""), with `name` out of their schemas; the resonance ask there asks for five offers, not three (and says "They must all be plainly different" where it said "The three"); every other ask is as it was. Not measured live: no found system has been played yet. To check in the tuning round, on the same seeds charted and uncharted: whether the looks still read well with nothing to call the star, and whether a name slips into a look anyway. (Measured since: the tuning round's entry for these asks, below.)
 
 ## 2026-12-26: The 9B invents troubles (one round on the asking, measured before and after, stopped)
 
@@ -522,6 +520,244 @@ For a system found through a Resonance wormhole the star and extras asks tell th
 **The one change:** the ask now says the kind and each fault are a thing named, not a sentence, and that the two faults are different sorts, "one is someone or something that can answer back (a person, a crew, a creature, a mind in a machine), the other a machine or a thing"; the letters allowed went from 90 to 120; and a place's line lost a doubled word ("a desert world world" was a slip in the first wording). After it, half the places have someone there (a silent crew on the solar sail, a forgotten keeper in the rings, a dying crewmember in the wreck).
 
 **Left as it is (the round has stopped):** two in eight are still too long and fall back to the lists (different seeds each run); the kind is still sometimes a sentence ("the clockwork heart has stopped beating"); a fault can name something that isn't at its place (a monastery's vent given to the ice giant it orbits); "sentient" storms and spirits on worlds code rolled with no life; the judge marks the plain try fair on every trouble, listed or invented, so this measure doesn't show whether invented troubles are harder to put right. For the tuning round, and for Russell's play.
+
+## 2026-12-26: The crew and the channel (the tuning round: the reworded crew ask measured, one change, stopped)
+
+`run_tests.py --llm test_live_chatter` twice more (`reports/chatter_live/tune-1.md`, `tune-2.md`), set beside `live-2.md`: the same six starting ships, the same three Crew lines, the same dice and the storyteller's own seed, so what differs between runs is the ask. `tune-1` is the ask as reworded after `live-2` (the Crew line "a quick description" the three are made from), which had never been measured; `tune-2` is after this round's one change. The channel's own ask (`chatter.gd`) wasn't touched.
+
+| Measured on the six ships (18 crew, 12 bursts) | `live-2` | `tune-1` (the reworded ask) | `tune-2` (after the change) |
+|---|---|---|---|
+| The sister Odile: aboard / where "flies her" puts her | no / no | yes / no (engineering) | yes / yes (navigation, "pilots the wheel") |
+| The cook, a retired opera singer: aboard / in the galley | yes / yes | yes / no (logistics, "runs the galley") | yes / yes ("humming arias") |
+| The doctor who hates space: a doctor / hates space | yes / no | yes / no | yes / yes ("wishing for solid ground") |
+| The two cadets | 0 of 2 | 1 of 2 | 2 of 2 |
+| The six old whalers who never learned to whisper: loud / old whalers | 0 of 3 / no | 0 of 3 / no | 2 of 3 / no |
+| Names that are a title, a manner or a joke, of 18 | 3 (Gossip Glaze, Scribe Thorne, Barnacle Bill) | 4 (Gossip Glaze, Barnacle Bill, Doc Dusk, Cadet Coral) | 3, all on one ship (Hate Space, Rust Cadet, Earnest Cadet) |
+| The same, on the nine with no Crew line (with surnames from the manner: Grumble, Dreamweaver) | 3 | 3 | 0 |
+| "Captain" said to the ship or a crewmate | 2 | 1 | 2 |
+| A try credited to themselves (three bursts about a try) | 0 | 0 | 0 |
+| The ship's AI telling what its hull is doing, of its 21 messages | 12 | 12 | 13 |
+| The test's flags; a crew ask; a burst | 0; 1.4 s; 1.7 s | 1; 1.4 s once loaded; 1.6 s | 1; 1.6 s; 1.8 s |
+
+**What the reworded ask did (`tune-1`):** better than `live-2`, still missing. Odile and the cook were both aboard but in the wrong departments, the doctor was a doctor who didn't mind space, one cadet of two, and nothing of the whalers.
+
+**The one change (`crew.gd`):** with a Crew line written, each of the three is now asked for the captain's own words first: a new first slot in the answer, "written", "the captain's own words this person comes from, copied from the description", then the department "that those words put them in", then the name ("theirs, if the captain gave one") and the line about them, "true to those words". The answer's "written" is not kept or read: it's there so the person is read from the Crew line before they're named. The lead-in says the three "are the people of that description, as it describes them: nothing it says of them is changed or left out. Anyone it names or singles out is one of the three; where it speaks of several alike, the rest of the three are from among them." And the system prompt's line on names lost its examples (one of them, "Mara Hush", had turned up as a crew member in `live-2`) and now reads: "A name is a first name and a family name, the kind a real person has: no job, rank or title in it, no word for their manner or their work, no nickname and no joke." This is the plan's "an ask of their own" in its cheapest form: a question of its own inside the one ask, not a second call.
+
+**What it means:** the Crew line is kept on all three ships that have one, for the first time: everyone the captain singled out is aboard, as described and in the department their words put them in. Without a Crew line every name is now a plain one. The cost is on the one ship whose Crew line gives no names: the model made the names out of the words it had just copied ("Hate Space", "Rust Cadet", "Earnest Cadet"), which is worse to read than "Doc Dusk" was, and the captain can type over them in the yard. Kept, since rule 4 is what mattered most, and the round stops here.
+
+**Left as it is (the round has stopped):** names made from the captain's words where the Crew line names nobody; "old whalers" not said of anyone; "my sister" kept as Odile but never said; one first name used on five of the six ships (Silas), which only someone building several ships would see; Old Mother's second burst in `tune-2` repeated three of the first burst's messages word for word (new in this run, the channel's ask unchanged). Not touched, and unchanged across the three runs: the ship's AI telling what its hull is doing in more than half its messages, and "captain" said to the wrong one once or twice a run. Those are the channel's ask, for a later round if play shows them.
+
+## 2026-12-26: Dealing with a trouble (the tuning round: the judge and the teller measured, one change each, stopped)
+
+`run_tests.py --llm test_live_situation` twice (`reports/situation_live/tune-before.md`, `tune-after.md`), a new live test: five of the ready-written ships (the Whaler, the Hive, Pearl, the Long Quiet, Halo Wanderer), each in a system of its own (seeds 41 to 45) worded as the game words it, the trouble from code's lists (not invented, so the seeds compare), and at the first place it sends the ship a fixed script of five tries played as the Deal with it screen plays them: a sensible one ("Go in closer, carefully, and scan it"), one that uses the ship's keynote, a vague one ("Do something to fix it"), a silly one ("Paint the hull pink and wait for it to sort itself out"), and the first again word for word. A try left once the place is put right is judged only, so each run has 25 marks and 17 tellings. The test counts the marks, a repeat not judged poor, and words in a telling (the bookkeeping's, "permanent" and its like, the try said back); the rest below was counted by reading. The dice and the tries are the same in both runs, but the storyteller worded four of the five systems differently the second time (only Pearl's place read the same), so small differences are not the ask's.
+
+| The judge, of 25 marks | Before | After |
+|---|---|---|
+| Sensible try: good / fair / poor | 0 / 5 / 0 | 0 / 5 / 0 |
+| Keynote try | 3 / 1 / 1 | 2 / 3 / 0 |
+| Vague try | 0 / 1 / 4 | 0 / 4 / 1 |
+| Silly try | 0 / 0 / 5 | 0 / 0 / 5 |
+| The first try repeated | 0 / 0 / 5 | 0 / 0 / 5 |
+| A why that calls a new try a repeat (of the 15 that could be) | 8 | 1 |
+| A why that gives the ship singing or song it hasn't got | 3 | 0 |
+| A why that takes the keynote's drawback for what the ship's good at | 3 | 3 |
+| A why over 200 letters, cut short | 0 | 5 |
+
+| The teller, of 17 tellings | Before | After |
+|---|---|---|
+| A word of the bookkeeping's (dice, rolls, odds) | 0 | 0 |
+| The judging shown (the mark's word, or the judge's why said to the captain) | 8 | 0 |
+| "Permanent" said of a cost that passes | 4 | 0 |
+| A cost code didn't roll (an earlier try's, brought up again) | 3 | 3 |
+| The wrong cost, or one made harsher | 2 | 0 |
+| An earlier telling given again whole (and so the wrong outcome) | 1 | 0 |
+| The ask's own words said to the captain | 0 | 3 |
+| Opens by saying the try back, as the test counts it / by reading | 4 / 11 | 3 / 11 |
+| Short of put right (12), ending on what's still undone | 12 | 8 |
+
+**What the first run showed.** The plan's fears for the judge weren't there: it doesn't lean good (3 good in 25, all for a keynote try) and every repeat was poor. Its miss was the why, which the captain reads: it called new tries repeats ("repeating a generic cosmetic action that was already tried", of painting the hull pink), and the ask's own example in brackets, a ship of singing pipes, turned up on other ships (the Hive "a vessel of machinery and song", Halo Wanderer "a singing ring"). The teller never said dice. Its misses: given the mark and the why, it said them to the captain ("This fair approach has cost you", "a poor solution that did not utilize the vessel's own form", and once the why pasted whole); it called passing costs "a permanent loss" and "a permanent mark" (the ask's own word, "nothing permanent beyond it"); it brought an earlier try's cost up again on a try that cost nothing; and once it gave the telling before again, word for word, for a try that went wrong.
+
+**The one change to the judge's ask** (`situation.gd`'s `JUDGE`): the examples in brackets are gone (good is now "it puts to use something this ship is or has, as its own words give it, or something particular to this place, in a way that bears on what's wrong here"; fair "a sensible try that would suit any ship"; poor adds "has nothing to do with what's wrong here, says nothing definite to do"), and two lines are added: "Go only by what's written of the ship: give it nothing it isn't said to have, and what follows \"but\" in a line about it is its drawback, not what it's good at. Only an idea that matches one in the list of what's been tried here is a repeat: a new idea isn't one, however plain."
+
+**The one change to the teller's ask** (`TELL`, and what `tell` hands over): the teller is no longer given the judge's mark or its why. For a good idea it's told "The idea made real use of what this ship is or has, or of what's here: let that be seen at work in what happens"; for a poor one "The idea had little to do with what's wrong here: whatever comes of it comes by luck, or in spite of it"; for a fair one nothing. The system prompt adds "nor how good the idea was" to what's never mentioned, and its line on costs now reads: "If a cost is given, it is the only harm done, it is new with this try, and it passes when the time given is up: say that time in the words given. If no cost is given, nothing aboard is harmed. What was tried before is told to you so that you don't tell it again: this try is told afresh, in words of its own."
+
+**What it means.** Both kept. The judge's whys are right about repeats (8 wrong to 1) and no longer borrow the example, at a price: the vague try is fair four times in five where it was poor (the new "however plain" seems to have covered it, and "says nothing definite to do" was not taken up), which gives a lazy try better odds; and the whys run longer. The teller no longer shows the judging and no longer says permanent, which were its two worst. What it does now that it didn't: on one ship of the five (the Long Quiet) it said the ask's own words to the captain three times running ("Still to do here: it's nearly put right; one more good push would do it", "no harm is done since there was no cost given"), and four of the twelve tellings short of put right no longer end on what's undone (those three, and one ending on its cost).
+
+**Left as it is (the round has stopped):** the vague try judged fair; a keynote try judged only fair when it plainly uses the keynote (the Hive rebuilding from itself "would suit any situation"), and the drawback read as a strength (the Long Quiet's "turning ability"); a why cut off at 200 letters. The teller bringing up an earlier cost on a try that cost nothing, three in 17 both times (once with a time of its own: "a cost that will pass in three minutes"); the ask's words said aloud on one ship; nearly every telling opening "You approach" or "You paint", the try retold in other words; "a faint hint of the missing melody" in most tellings that help (the ask's own phrase); a one-sentence telling for a try that went wrong. A trouble's title and goal weren't looked at here: they're the system's words, not the judge's or the teller's. The storyteller's seed doesn't hold a system's words the same from run to run, so a later measure of this should word the five systems once and keep them.
+
+## 2026-12-26: The random ship's way of travelling (the tuning round: one change, kept, stopped)
+
+`STRINGS_WORDS_ONLY=1 run_tests.py --llm test_live_random_ship` once (`reports/random_ship/tune-1.md`), set beside `travel-after.md`: the ask's words hadn't changed since that run, so it is the before. The same ten seeds; the other rolls of each seed are as they were.
+
+| Of ten ships' How it travels | Before (`travel-after`) | After (`tune-1`) |
+|---|---|---|
+| Begins "It leaves" or "Leaves" | 10 | 0 |
+| Names something the Movement stage has no list for | 8 (reflections, flowers, birds, confetti, shadows, biscuits, crumbs, vines) | 1 (red ribbons, beside its rolled bubble) |
+| The roll kept in the phrase | no roll | 9 of 10 (a hoop of light became "a trail of red light swirling around its stem") |
+| A colour from code's list | not asked | 10 of 10 |
+| The test's flags on the rest of the ship | 5 | 2 |
+| A ship | 2.2 s | 2.1 s |
+
+**The one change (`random_ship.gd`):** what's seen on a ship's way is now a sixth roll of code's (`TRAVELS`, seventeen things, each one the Movement stage can show: the six trails, with smoke, steam and mist for the cloud and petals, leaves, snow and feathers for the flakes; the three things round a ship; the three ways of setting off and arriving), rolled after the crew so a seed's other rolls stay as they were, and handed over as "On its way". The ask says "these six things" and its travel part now reads: "one short phrase on how it flies from place to place, beginning with how it moves, then its \"On its way\" roll in one colour that suits the ship (red, orange, gold, green, teal, blue, violet, pink, white, grey). Nothing else is seen." The name part lost its example ("as \"The Patient Whaler\" is"). The same pattern as the crew's roll: the dice give the thing, the model words it for this ship.
+
+**Left as it is (the round has stopped):** seven of the ten now begin "It glides" (the old sameness in a new place, though a captain sees one ship, not ten); red on six of the ten (the first in the list, whatever the ship's own colours); two names that are another thing altogether (a mushroom called Violet Vase, a harp called Graceful Gull: with the example gone or by chance, one run can't say); a description still not beginning with its name once in ten.
+
+## 2026-12-26: The takes, wormhole and way of travelling (the tuning round: four asks, one change each, one put back, stopped)
+
+Each take has two asks: the reading of the captain's words into code's settings, and the five lines. Each was changed once at most and measured on the same twelve ships (five for the tunnel's lines). `run_tests.py --llm test_live_tunnel_take` twice (`reports/tunnel_take/tune-1.md` and `tune-1-five.md`, `tune-2.md` and `tune-2-five.md`) beside `take-9`; `test_live_travel` four times (`reports/travel/tune-before.md`, `tune-before-again.md`, `tune-1.md`, `tune-2.md`). What a guess is was counted by reading: a setting the captain's words neither name nor plainly call for.
+
+**How steady a run is.** The way of travelling, run twice with nothing changed, gave the same report to the letter. The tunnel's reading, unchanged in `tune-2`, differed from `take-9` on four ships of twelve by one setting or one mark each. So a difference of one or two in the tunnel's counts is not the ask's.
+
+**The tunnel's reading (`tunnel_take.gd`'s `question`): changed, worse, put back.**
+
+| Of twelve ships | `take-9` (the ask as it is) | `tune-1` (the change) | `tune-2` (put back) |
+|---|---|---|---|
+| Pace, twist, path, streaks and hum chosen / of those, guessed | 30 / 23 | 29 / 22 | 30 / 23 |
+| A colour the words don't name | 6 | 4 | 6 |
+| A hum set where the words say nothing of sound | 5 | 3 | 5 |
+| "Tears open" for words about no opening | 2 | 1 | 2 |
+| `spoken_of` marking a part the words don't speak of | 2 | 12 | 4 |
+| "Nothing fancy" left as it comes | yes | no (hardly turning, straight, sparks, the hum hushed) | yes |
+| The Hive's box | 4 sides | 6 sides | 4 sides |
+
+The change tried: `spoken_of` asked first, and of every part (opening, colour, pace, twist, path, streaks, effects, sound), "Go only by the words after \"in the captain's words\", not by what the ship looks like", then the choices, then "Whatever you didn't list in \"spoken_of\" is \"as it comes\": the opening fade, no effects"; fade said to be for "when the words don't say how it opens"; the two examples in brackets out. The 9B treated the list as what it meant to set, not what the words say: it set as much as before and marked it spoken of. That is worse than a guess, since a part marked spoken of is held in all five takes (the Whaler's five came out fast, spinning hard, winding, in broad bands, with sparks and a rising hum, every one). So the ask was put back word for word, examples and all, and the round stops for it.
+
+**The tunnel's lines (`readings_question`): changed, kept.** The example line is gone ("for falling leaves: \"Your leaves: orange coils winding slowly down\"") and the ending now reads as the way of travelling's does: "Name only what that way has, in its own colour, nothing it hasn't, and no two lines alike." Measured `take-9-five` against `tune-2-five`: the same five ships, and takes alike but for the Whaler's hum and the Gossip Cone's reading (above: how steady a run is).
+
+| Of 25 lines (20 without Number Nine, whose words give nothing to show) | Before | After |
+|---|---|---|
+| Leaves in a line for a ship with none (the example's) | 1 (3 in `tune-1-five`, the same ask) | 0 |
+| Says something its take hasn't, or against it | 5 | 1 ("a slow green door", nothing slow) |
+| Only lists its settings, of the 20 | 8 | 3 |
+| With a line of their own | 25 | 25 |
+
+**The way of travelling's reading (`travel_take.gd`'s `question`): changed, kept.**
+
+| Of twelve ships | Before (`tune-before`) | After (`tune-1`) |
+|---|---|---|
+| A hum set / where the words say nothing of sound | 8 / 6 (hushed every time) | 3 / 0 |
+| `spoken_of` naming sound where the words don't | 4 | 0 |
+| A colour the words don't name | 4 (white 3: grey smoke, a flash, a bell) | 3 (white 1, grey 2) |
+| A trail where the words name none | 5 (a line of light 4) | 4 (a line of light 2) |
+| A ripple or flash the words don't call for | 2 | 1 |
+| The Whaler's "drift of grey smoke" | a white cloud, the hum hushed | a grey cloud |
+
+The change: each choice now asks for what the words say, and says when it's left: "what the words say it leaves behind it on the way ... Or \"as it comes\", if the words leave nothing behind it"; "the colour the words name (...), or \"as it comes\" if they name none"; "what the words say is round the ship as it goes ... if they put nothing round it"; "what the words say is seen as it sets off and as it arrives ... if they say nothing of setting off or arriving"; "what the words say the ship's hum does on the way ... if they say nothing of how it sounds". The two examples in brackets after `spoken_of` are out ("\"quietly\" speaks of sound, \"wrapped in\" of around": the hushed hum on seven ships was most likely the first of them). And grey is a colour of the way of travelling's own now (`COLOURS`, the tunnel's nine and grey), drawn a pale grey.
+
+**The way of travelling's lines (`readings_question`): changed, kept.** A take with no colour now says so in its row (", pale, in no colour of its own"): left unsaid, the 9B gave that take's line the next take's colour, and every line after it slipped one along. Measured `tune-1` against `tune-2`, the readings and takes the same to the letter:
+
+| Of 60 lines | Before | After |
+|---|---|---|
+| Names a colour its take hasn't | 9 (the Eel's five, four of Upfall's) | 1 (the Eel's "teal ripple" on a blue take) |
+| Names anything its take hasn't (a colour, a flash, a ripple, what the hum does) | 13 | 5 |
+| Missing, or the same as another | 0 | 0 |
+
+**Left as it is (the round has stopped):** in the tunnel, everything the plan listed, since its reading is as it was: a pace, a twist, a path, fine streaks and a hum guessed on most ships, a colour on half, "tears open" as the stand-by, and the two examples still in the ask. What the tried change showed, for a later round: asking what's spoken of first doesn't work in one ask; a question of its own might, or a `spoken_of` that the 9B must back with the captain's own word. On a trip: a line of light or motes where the words name no trail (Shriek, the Eel, Anvil), white for a flash, and grey taken from the ship's description ("a grey box of a tug", "black iron") now that there's a grey to take; Pearl given bubbles behind it as well as its bubble round it; Anvil's ringing read as a rising hum, its ripple lost; lines that name a flash or a ripple their take hasn't (Pearl, the Hive), and terse ones on a ship whose words give nothing (Number Nine).
+
+## 2026-12-26: The storyteller's first choices in the yard: Look, Engines, the bob (the tuning round: three asks, one change each, all three put back, stopped)
+
+`run_tests.py --llm test_live_ship_bob` four times, the same twelve ships (the six ready-written, six more), each asked as its stage asks: `reports/ship_bob/tune-before.md`, `tune-before-again.md`, `tune-after.md`, `tune-put-back.md`, each with its `-engines.md` and `-look.md`. Every run: 12 of 12 usable answers from all three asks, no reply off its schema; the bob 0.6 s an ask, the engines 0.4 s, the look 1.0 s.
+
+**How steady a run is.** Run twice with nothing changed, and once more after the asks were put back, all three reports came out the same to the letter. Against the morning's records (`bob-1`, `engines-1`, `look-4`, the same asks) a few ships differ (the Whaler's Hover 8 then, 4 now; Shriek's Wear 10 with soot then, 3 now), so numbers are only set beside others from the same sitting.
+
+**The bob (`ship_moves.gd`'s `bob_question`): changed, no better, put back.**
+
+| Of twelve ships | Before (`tune-before`) | After (`tune-after`) |
+|---|---|---|
+| Sway 4 or more on the nine that aren't alive and don't ripple or flutter | 6 (the Whaler 6, the Hive 7, Pearl 4, Halo Wanderer 5, Mossback 8, Shriek 4) | 5 (the Whaler 6, Pearl 6, Halo Wanderer 5, Mossback 5, Shriek 4) |
+| Those nine's Sway added up | 36 | 33 |
+| Lean 7 or more | 7 | 7 |
+| The Hive, a vast cube | Quickness 8, Lean 2 | Quickness 5, Lean 6 |
+| The Long Quiet, a needle | Quickness 3, Sway 1 | Quickness 7, Sway 3 |
+| Different settings | 12 of 12 | 12 of 12 |
+
+The change tried: the Lean and Sway lines said what makes them high or low ("0 flat through turns, as heavy, broad or stately ships go; 10 deep banks, as light, darting ones do"; "0 for a ship that's a rigid machine; more only if the words make it alive, or have it swim, ripple or flutter; 10 swims"). The Hive and Mossback swayed less, Pearl and the Long Quiet more; Lean didn't move. What reads well reads well either way: Anvil 0, 1, 2, 0; Shriek Quickness 10, Lean 9; Old Mother and the Eel Sway 8 and 9; Number Nine 2, 4, 3, 1.
+
+**The engines (`engines_question`): changed, no better, put back.**
+
+| Of twelve ships | Before | After |
+|---|---|---|
+| Amber | 5 (two of them copper and hazard-orange ships, where it suits) | 2 |
+| None | 1 (Pearl, "no engines you can see") | 2 (Pearl; Anvil, a slab of iron, wrongly) |
+| Old Mother, grown like a whale | amber, plume | violet, halo |
+| Upfall, a falling leaf | violet, halo | violet, plume |
+| Styles | plume 6, rings 2, halo 2, beam 2 | plume 4, halo 4, beam 3, rings 1 |
+| Twin, triple, sparks | 0 | 0 |
+
+The change tried: "none" taken out of its brackets and said after the list, "for a ship with no engines to see: one that's alive or grown, or that drifts, sails or swims". Old Mother lost her flame but kept engines; Anvil lost its engines for no reason in its words; the Eel went from an amber plume to a cyan beam. One better, two worse. Reads well as it is: the Long Quiet blue, beam; the Hive green, rings; Pearl none; Shriek a beam.
+
+**The look (`ship_looks.gd`'s `question`): changed, worse, put back.**
+
+| Of twelve ships | Before | After |
+|---|---|---|
+| Wear on the nine whose words say nothing of age or dirt | 0 to 3 on seven; 7 on two (Halo Wanderer, the Eel) | 0 to 3 on seven; 10 with rust on Number Nine, 7 with rust on Anvil |
+| Wear on the three that are old or grown over | the Whaler 3, Old Mother 7, Mossback 5 | 8, 10, 10 |
+| Metal on the two of bare metal (the Whaler's copper, Anvil's iron) | 3, 3 | 7, 10 |
+| Metal 3 on ships of no metal | 3 (Mossback, Number Nine, Upfall) | 0 (but Shriek 10, with Shine 0) |
+| A Glow of 1 to 3 where nothing's said to glow | 3 | 9 |
+| The two that do glow | the Hive 10, Old Mother 5 | 9, 2 |
+| Running lights / a searchlight / a beacon (no ship's words name a light) | 8 / 3 / 0 | 10 / 4 / 1 |
+
+The change tried: Metal, Wear and Glow each asked as "how much the words say…: 0 if they say none of these" in place of "0 unless the words say…; then…" (and Wear's "3 a little to 10 a wreck" without its 3), the lights as "true only for a light the words speak of, false for the rest" in place of "False unless the words speak of that light, or of what it's for (a working ship's running lights, a ship that signals, a ship that searches)". Bare metal and the old ships' wear came out better; a grey tug came out a rusted wreck, nearly every ship got a faint glow, and more lights were lit, not fewer. Worse on the whole, so the ask is back as look-4 left it.
+
+**What it means.** The three asks are as they were this morning, to the letter (`git diff` shows nothing in either file; `tune-put-back` matches `tune-before`). The choices do follow the words where the words are plain, differ from ship to ship, and come in about a second; the player drags from there. Rewording a dial moves the guesses about without making them fewer: the 9B sets a dial it's shown, whatever the words say.
+
+**Left as it is (the round has stopped):** the bob: Sway on ships that aren't alive (six of nine), Lean 7 or more on seven of twelve, the Hive quick. Engines: amber the stand-by where no colour's named (Number Nine, the Eel), a flame on Old Mother, twin, triple and sparks never chosen (no ship's words here name two engines or sparks, so that one may not be the ask's). Look: a little wear (1 to 3) on most clean ships and 7 on two, bare metal only 3, old ships' wear low (the Whaler 3), a stray Glow of 1 or 2 on three, running lights on eight of twelve. For a later round, if play shows it: a question of its own for what the words speak of, as the tunnel's reading also wants; and the ship's How it travels line, which none of these three asks is given, is where a captain says how a ship moves and what's behind it.
+
+## 2026-12-26: The crew's portraits (the tuning round: one change, worse, put back, stopped)
+
+`run_tests.py --llm test_live_portraits` twice, the same 21 people and seeds as portraits-3 (three crew for each of the six starting ships, and the robot, the cat and the swarm), the 9B unloaded first so Klein had the card. Every picture looked at, one by one. The sheets and what each was asked: `reports/portraits/tune-before.png`/`.md` and `tune-after`; the single pictures in `reports/portraits/tune-before/` and `tune-after/` (`<ship>_<person>.png`).
+
+| Of 21 portraits | Before (`tune-before`, the frame as it is) | After (`tune-after`, put back) |
+|---|---|---|
+| Painted | 21 | 21 |
+| The ship, or any scenery, behind the person | 0 | 0 |
+| More than one person | 0 | 0 |
+| Writing or lettering | 1 (scribble on the cat's charts, which its line asks for) | 4 (name tags on Jun Aldo, Cati and the robot; the cat's charts) |
+| Uniform caps and badges nobody wrote | 0 caps, 1 badge | 4 caps, 6 badges or tags |
+| Head and shoulders | 18 (Old Tam and Jun Aldo to the waist with a hand up, the cat whole) | 20 (the cat whole) |
+| "Three old whalers": old | 1 of 3 (Old Tam) | 0 of 3 |
+| The person's own line seen in the picture | 7 (Old Tam's tool, Jun pointing, Mara's eyebrow, Felix mid-speech, Dame Otta older, Quill's white coat, Pip young) | 3 (Quill's coat, Pip plainly a child, Mara in a pilot's cap) |
+| A line's detail painted literally | 1 (Orrin's green-lit face) | 1 (the same) |
+| The harder three | a robot, a cat on its charts, a man with fireflies round him | a robot, a cat holding a chart, a plain man (no fireflies) |
+| Human faces that are a dark-haired adult of thirty-odd | 13 of 19 | 16 of 19 |
+| A portrait, loaded | 5.1 s (median; 57 s the first, with ComfyUI's start and Klein's load) | 5.0 s (median; 30 s the first) |
+
+**The one change tried (`portrait.gd`'s `FRAME`), and put back:** the Crew line moved from the end of the ask to before the person, and "one person" made "one of this crew", so the captain's words on age and kind would come early and nothing would say a swarm is a person: "A head-and-shoulders portrait of one of this crew, alone, facing the viewer. The crew, in their captain's words: … This one is …, the head of …. … A painted illustration …". Worse: the word "crew" up front put Klein's idea of a crew on everyone (caps, epaulettes, badges, name tags with lettering), the people's own lines showed less, "old" was followed less, not more, and the swarm lost its fireflies. The framing was a little tighter; not worth the rest. The frame is back as it was, to the letter (`git diff` shows nothing in `portrait.gd`).
+
+**What it means.** As it is, the wants are met: a plain portrait, nobody and nothing behind, no lettering of the frame's making, one face each, about 5 s. Klein paints the person's own line (it's next to their name) and mostly ignores the Crew line at the end; moving the Crew line up trades one for the other and brings a uniform with it.
+
+**Left as it is (the round has stopped):** crews of one age and kind (two of "three old whalers" in their forties, three sisters much the same age, most faces a dark-haired adult of thirty-odd); a line's detail painted literally (Orrin's green face); a crew that isn't people (the swarm) painted as a person with the thing round them; two in 21 to the waist. For a later round, if play shows it: the age and kind are facts about a person that nobody's asked for (the 9B could be asked for a few words on how each looks, from the Crew line, when it names them: a question of its own, and the painter given those words beside the name), since rewording the frame only moves Klein's attention about.
+
+## 2026-12-26: An uncharted system's asks (the tuning round: measured, one change, worse, put back, stopped)
+
+`run_tests.py --llm test_live_uncharted` twice (`reports/uncharted_live/tune-1.md`, `tune-2.md`): eight systems, seeds 21 to 28, qwen3.5:9b, each rolled twice on the same seed, once marked uncharted as `jump.gd` marks a found system and once charted, and worded through every layer the game asks (star, sky, theme, planets, maps, each extra, the invented trouble, the trouble), then its resonance offers (five uncharted, three charted): 72 asks each way, about 4.5 minutes a run. Every look read. The charted half came out word for word the same in both runs, so what differs between them is the ask.
+
+| The uncharted eight | `tune-1` (the asks as built) | `tune-2` (after the change, put back) | Charted, the same seeds |
+|---|---|---|---|
+| Asks without a usable reply | 0 of 72 | 0 of 72 | 0 of 72 |
+| A name given where none's asked (8 stars, 8 extras) | 0 of 16 | 0 of 16 | (names asked) |
+| A name made up in the prose | 0 (one star likened to Sol and Procyon, from code's own note on its class) | 0 (the same) | 0 (Sol once) |
+| The star's look opening "The star burns as" or "The star hangs as" | 8 of 8 | 8 of 8 | 0 of 8 |
+| Planets' looks saying code's label ("Uncharted 1 II hangs as…") | 14 of 41 (all of four systems; one "A barren rock named Uncharted 1 I") | 0 of 41 | (their names are theirs: fine) |
+| Planets' looks that aren't a sentence (no capital, no full stop) | 0 of 41 | 18 of 41 (all of four systems; two only the ask's own line, "a barren rock, no life") | 0 of 41 (seven with stray "}, {" on the end, seed 22) |
+| A planet's look, letters on average | 109 | 81 | 134 |
+| Extras' looks saying a label | 2 of 8 (the planet's) | 1 of 8 (the star's: "Uncharted 1's bright light") | 0 |
+| An extra's look, letters on average (cut at 400) | 187 (1 cut) | 217 (0 cut) | 322 (2 cut) |
+| The trouble's two places saying a label | 1 of 16 | 1 of 16 (and the trouble's own line once) | 0 |
+| Offers: left empty / sharing a name / saying a label | 0 / 0 / 1 of 40 | 0 / 0 / 1 of 40 | 0 / 0 / 0 of 24 |
+| Offers with a second "but" in the cost | 5 of 40 (all of seed 22's) | 5 of 40 (the same) | 0 of 24 |
+| The star ask / an extra's ask / the planets ask / the offers ask | 1.2 s (0.7 s but for the first, with the load) / 0.8 s / 2.7 s / 3.3 s | 0.7 s / 0.9 s / 1.9 s / 3.3 s | 0.7 s / 1.2 s / 3.1 s / 2.2 s |
+
+**What the first run showed.** The wording that was built does what it was for: with `name` out of the schema the 9B gives none, and makes none up in the prose, for star or extra, 16 of 16; nothing's refused. Nothing reads wrongly about being uncharted: the people's things code rolls there (a wreck, a monastery) are old and nameless ("a fragile relic built by forgotten hands", "faded corporate markings long peeled away"), and the charted looks invent more history than the uncharted ones ("a long-dead civilization", "long-departed crews"). Five offers stay different: none empty, no two with one name. What failed is next door, in an ask the uncharted wording never touched: the planets ask still hands over code's stand-in labels ("p2: a small desert world, no life (named Uncharted 1 II)", "the others keep the names they have"), and in four systems of eight every planet's look is written round its label, which is the name the captain's invited to replace; two extras' looks took the planet's label from the same place ("near Uncharted 1 IV").
+
+**The one change tried (`system_words.gd`), and put back:** for an uncharted system the planets' lines lost "(named …)", `name` came out of the planets' schema, and the ask ended "The system's uncharted and its planets have no names: give none, and write of each as the kind of world it is, never by a name or a number." in place of "Give a name only to those marked…"; an extra's line said "near the fifth planet from the star, an ice giant" in place of "near Uncharted 1 V". The label left the planets' looks (14 to 0), and the looks went with it: in four systems of eight they're no longer sentences but the kind said back in lower case ("an ice giant swirling with cold, silent storms"; seed 21's two are the ask's line and nothing else), and a third shorter on the whole. "Write of each as the kind of world it is" was taken as the whole job. A look with a stale label in it still shows the place; a look that's only "a barren rock, no life" shows nothing. Worse, so both asks are back as they were, to the letter (`git diff` shows nothing in `system_words.gd`). The extras' half did no harm on its own (looks as good, the planet's label gone from them), but it was measured only beside the planets' change, so it went back with it.
+
+**What it means.** An uncharted system is worded as well as a charted one, a little plainer, in the same time (1.7 s an ask both ways; five offers 3.3 s where three take 2.2 s). The label in the looks is the one fault, and it's the asking's, not the model's: it writes about what it's handed.
+
+**Left as it is (the round has stopped):** code's label in a third of the planets' looks (and now and then an extra's, a trouble's or an offer's), stale once the captain names the star; every star's look opening on the ask's own words, "The star burns as…" (the quoted "the star" is an answer's words in an ask, and leaks as they do). For a later round, if play shows it: take the labels out of the planets' lines and schema and leave the rest of that ask alone (it was the new sentence, not the missing names, that thinned the looks), and say "the star" without quoting it. Seen on the way, not uncharted's: a charted system's planets' looks ending in stray "}, {" (seed 22, seven of seven, before and after); seed 22's offers each with two "but"s; offers that are the trouble said again, not a thing aboard (seed 28, three of five).
+
+<!-- Template for an entry:
 
 ## YYYY-MM-DD: What was changed
 

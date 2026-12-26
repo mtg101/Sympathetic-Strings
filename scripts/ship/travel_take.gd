@@ -16,8 +16,13 @@ const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 
 ## What a choice says when the words say nothing about it.
 const PLAIN := "as it comes"
-## The colours a ship's way of travelling can have: the tunnel take's.
-const COLOURS: Dictionary = TunnelTake.COLOURS
+## The colours a ship's way of travelling can have: the tunnel take's, and grey (smoke, ash, mist: "a drift of
+## grey smoke" was read as white, there being no grey: llm-tuning.md, 26 Dec).
+const COLOURS := {
+	"red": Color(1.0, 0.18, 0.14), "orange": Color(1.0, 0.52, 0.1), "gold": Color(1.0, 0.8, 0.25), "green": Color(0.25, 1.0, 0.4),
+	"teal": Color(0.15, 0.95, 0.85), "blue": Color(0.2, 0.45, 1.0), "violet": Color(0.62, 0.3, 1.0), "pink": Color(1.0, 0.4, 0.75),
+	"white": Color(1.0, 1.0, 1.0), "grey": Color(0.56, 0.58, 0.62),
+}
 ## What it leaves behind it on the way (travel_effect.gd draws each): how many specks at once, how long each
 ## lasts (seconds), how big (a share of the ship's length), how far they scatter (degrees), how fast they leave
 ## (ship's lengths a second), how they drift (down positive, ship's lengths a second squared), whether they
@@ -87,15 +92,15 @@ static func question(ship: Dictionary) -> Dictionary:
 	var said := func(list: Dictionary) -> String:
 		return "; ".join(list.keys().map(func(key: String) -> String: return "%s: %s" % [key, list[key]["is"]]))
 	var choices := "\n".join([
-		"- \"trail\": what it leaves behind it on the way. %s. Or \"%s\"." % [said.call(TRAILS), PLAIN],
-		"- \"colour\": the colour of all of that (%s), or \"%s\"." % [", ".join(COLOURS.keys()), PLAIN],
-		"- \"around\": what's round the ship as it goes. %s. Or \"%s\"." % [said.call(AROUNDS), PLAIN],
-		"- \"ends\": what's seen as it sets off and as it arrives. %s. Or \"%s\"." % [said.call(ENDS), PLAIN],
-		"- \"sound\": what the ship's hum does on the way: rising, falling, wavering, hushed, or \"%s\"." % PLAIN,
+		"- \"trail\": what the words say it leaves behind it on the way. %s. Or \"%s\", if the words leave nothing behind it." % [said.call(TRAILS), PLAIN],
+		"- \"colour\": the colour the words name (%s), or \"%s\" if they name none." % [", ".join(COLOURS.keys()), PLAIN],
+		"- \"around\": what the words say is round the ship as it goes. %s. Or \"%s\", if they put nothing round it." % [said.call(AROUNDS), PLAIN],
+		"- \"ends\": what the words say is seen as it sets off and as it arrives. %s. Or \"%s\", if they say nothing of setting off or arriving." % [said.call(ENDS), PLAIN],
+		"- \"sound\": what the words say the ship's hum does on the way: rising, falling, wavering, hushed. Or \"%s\", if they say nothing of how it sounds." % PLAIN,
 	])
 	var lines := [_ship_lines(ship), "Choose, for every trip this ship makes between places:\n" + choices]
 	lines.append("Most captains' words speak of only one or two of these. Whatever the words don't name or plainly call for is \"%s\"." % PLAIN)
-	lines.append("- \"spoken_of\": which of around, ends and sound the captain's words themselves speak of (\"quietly\" speaks of sound, \"wrapped in\" of around). Often none.")
+	lines.append("- \"spoken_of\": which of around, ends and sound the captain's words themselves speak of. Often none.")
 	var props := {}
 	var from := lists()
 	for part: String in PARTS:
@@ -187,7 +192,8 @@ static func rolled(ship: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 static func readings_question(ship: Dictionary, takes: Array) -> Dictionary:
 	var rows := []
 	for i in takes.size():
-		rows.append("%d. %s" % [i + 1, told({"travel_take": takes[i]})])
+		# (A take with no colour says so: left unsaid, its line was given the next take's colour: llm-tuning.md, 26 Dec.)
+		rows.append("%d. %s%s" % [i + 1, told({"travel_take": takes[i]}), "" if COLOURS.has(str(takes[i].get("colour", ""))) else ", pale, in no colour of its own"])
 	var lines := [_ship_lines(ship), "Five ways this ship could look and sound as it flies between places, for the captain to choose between:\n%s" % "\n".join(rows)]
 	lines.append("For each, in that order, one short line for the captain, at most 12 words, saying how it shows their words: what in it stands for what they wrote. Name only what that way has, in its own colour, nothing it hasn't, and no two lines alike.")
 	var schema := {"title": "travel readings", "type": "object", "required": ["readings"],

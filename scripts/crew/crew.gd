@@ -29,7 +29,7 @@ const THINGS := ["their own cooking", "home", "the noises the engines make", "an
 	"their mother", "money they're owed", "the old names of the stars", "a book they're writing", "how little sleep they get", "luck and omens"]
 ## What the captain writes on the Crew line to have nobody aboard.
 const NOBODY := ["none", "no crew", "nobody", "no one", "no-one", "just the ship", "alone"]
-const SYSTEM := "You name the heads of department of a spaceship's crew for a space game, from its captain's own words about the ship. For each you give a name that suits this ship and one short line about them. Never contradict what the captain wrote. A name is what a person is called, a first name or a first and last name (\"Mara Hush\"): never their job, rank or title (not \"Chef Miller\", not \"Officer Halloway\") and never a word for their manner (not \"Grumpy\")."
+const SYSTEM := "You name the heads of department of a spaceship's crew for a space game, from its captain's own words about the ship. For each you give a name that suits this ship and one short line about them. Never contradict what the captain wrote. A name is a first name and a family name, the kind a real person has: no job, rank or title in it, no word for their manner or their work, no nickname and no joke."
 
 
 ## The sheet's Crew line, as written.
@@ -81,11 +81,12 @@ static func question(ship: Dictionary, cards: Array) -> Dictionary:
 		rows.append("%d. %s, who is %s and goes on about %s." % [i + 1, whose, cards[i]["manner"], cards[i]["thing"]])
 	var item := {"type": "object", "required": ["name", "about"], "properties": {"name": {"type": "string"}, "about": {"type": "string"}}}
 	if picks:
-		lines.append("The captain's quick description of the crew: %s\nMake the three from that description: every one of them must plainly belong to the crew it describes. Use a name it gives; where it says what someone is or is like, that's what they are, and the rolled manner is only for what it leaves unsaid." % line(ship))
+		lines.append("The captain's quick description of the crew: %s\nThe three heads of department are the people of that description, as it describes them: nothing it says of them is changed or left out. Anyone it names or singles out is one of the three; where it speaks of several alike, the rest of the three are from among them. The rolled manner is only for what it leaves unsaid." % line(ship))
 		lines.append("The three heads of department, as rolled:\n%s" % "\n".join(rows))
-		lines.append("For each, in that order: its \"department\", the one of these that best fits what the captain wrote (%s; no department twice), a \"name\" (at most %d letters) and \"about\": one short line on who they are aboard (at most %d letters)." % [", ".join(DEPARTMENTS), NAME_LIMIT, ABOUT_LIMIT])
-		item["required"] = ["department", "name", "about"]
-		item["properties"]["department"] = {"type": "string", "enum": DEPARTMENTS}
+		lines.append("For each, in that order: \"written\", the captain's own words this person comes from, copied from the description; its \"department\", the one of these that those words put them in (%s; no department twice); a \"name\" (theirs, if the captain gave one; at most %d letters); and \"about\": one short line on who they are aboard, true to those words (at most %d letters)." % [", ".join(DEPARTMENTS), NAME_LIMIT, ABOUT_LIMIT])
+		# (the captain's words asked for first, so each person is read from the Crew line before they're named: rule 4; not kept)
+		item = {"type": "object", "required": ["written", "department", "name", "about"],
+			"properties": {"written": {"type": "string"}, "department": {"type": "string", "enum": DEPARTMENTS}, "name": {"type": "string"}, "about": {"type": "string"}}}
 	else:
 		lines.append("The three heads of department, as rolled:\n%s" % "\n".join(rows))
 		lines.append("Give each, in that order, a \"name\" (at most %d letters) and \"about\": one short line on who they are aboard (at most %d letters)." % [NAME_LIMIT, ABOUT_LIMIT])
