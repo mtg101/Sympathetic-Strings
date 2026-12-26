@@ -34,6 +34,18 @@ static func facts(game: Dictionary, sys: Dictionary) -> Dictionary:
 	var before := _told_before(game, str(sys.get("id", "")))
 	var told := {"tries": {}, "states": {}, "solved": Trouble.solved(sys), "found": sys.has("found"), "resonance": sys.has("resonance")}
 	var lines := []
+	if bool(sys.get("uncharted", false)):  # (a found system: said once, and each name the captain's given since)
+		var names := ["star"] if Galaxy.named(sys, "star") else []
+		for body in sys.get("planets", []) + sys.get("extras", []):
+			if bool(body.get("named", false)):
+				names.append(str(body["id"]))
+		told["uncharted"] = true
+		told["named"] = names
+		if not bool(before.get("uncharted", false)):
+			lines.append("This system was on no chart: we came to it through a Resonance wormhole.")
+		for id: String in names:
+			if not (before.get("named", []) as Array).has(id):
+				lines.append("The captain named %s: %s." % ["its star, and the system" if id == "star" else "a place here", Galaxy.place(sys, id)["name"]])
 	for part in sys.get("trouble", {}).get("parts", []):
 		var key := str(part["part"])
 		var tries: Array = part.get("tries", [])

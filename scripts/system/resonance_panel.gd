@@ -17,6 +17,8 @@ const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const WIDTH := 900.0
 ## An offer's card, and the gap between cards (three across the page).
 const CARD := Vector2(288, 400)
+## A card's width when a found system offers five.
+const FOUND_CARD := 236.0
 const GAP := 18
 const COST_COLOUR := Color(0.93, 0.62, 0.45)
 
@@ -24,6 +26,7 @@ const COST_COLOUR := Color(0.93, 0.62, 0.45)
 var cards: Array[Button] = []
 var let_go: Array[Button] = []
 var later: Button
+var _card_width := CARD.x
 var _column: VBoxContainer
 var _game := {}
 var _system := {}
@@ -72,7 +75,11 @@ func _fill() -> void:
 	var offered := Resonance.offers(_system, int(_game.get("galaxy", {}).get("seed", 0)))
 	Style.tip(_say("Something of %s stays with your ship" % _system.get("name", "this system"), 26, Style.ACCENT), ShipSheet.RESONANCE_HELP, "Resonances")
 	if _chosen < 0:
-		_say("Its music whole again, it leaves a resonance ringing in the hull. Pick one of three: each a gift, and what it costs.", 16, Style.MUTED)
+		var found := offered.size() > Resonance.OFFERS  # (a found system: five to pick from, narrower cards on a wider page)
+		_card_width = FOUND_CARD if found else CARD.x
+		_column.custom_minimum_size.x = offered.size() * _card_width + (offered.size() - 1) * GAP if found else WIDTH
+		var pick_of := "Found through a Resonance wormhole, it offers more: pick one of five" if found else "Pick one of three"
+		_say("Its music whole again, it leaves a resonance ringing in the hull. %s: each a gift, and what it costs." % pick_of, 16, Style.MUTED)
 		var row := HBoxContainer.new()
 		row.name = "Offers"
 		row.add_theme_constant_override("separation", GAP)
@@ -97,7 +104,7 @@ func _fill() -> void:
 	foot.add_theme_constant_override("separation", 12)
 	_column.add_child(foot)
 	if _chosen >= 0:
-		var back := Style.button("Back to the three", 17, 200)
+		var back := Style.button("Back to the offers", 17, 200)
 		back.pressed.connect(func() -> void:
 			_chosen = -1
 			_fill())
@@ -143,7 +150,7 @@ func _say(words: String, font_size: int, colour: Color) -> Label:
 ## card's the button; its words sit on it and let clicks through.
 func _offer_card(offer: Dictionary) -> Button:
 	var card := Button.new()
-	card.custom_minimum_size = CARD
+	card.custom_minimum_size = Vector2(_card_width, CARD.y)
 	card.clip_contents = true
 	var edge := MarginContainer.new()
 	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -165,7 +172,7 @@ func _offer_card(offer: Dictionary) -> Button:
 		var said := Style.label(str(each[1]), int(each[2]), each[3])
 		said.name = str(each[0])
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		said.custom_minimum_size = Vector2(CARD.x - 36, 0)
+		said.custom_minimum_size = Vector2(_card_width - 36, 0)
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		said.visible = str(each[1]) != ""
 		if each[0] == "From":  # (at the foot, whatever the words above take)

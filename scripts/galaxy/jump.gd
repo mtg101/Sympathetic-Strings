@@ -32,6 +32,9 @@ static func through(galaxy: Dictionary, from: Dictionary, hole_id: String) -> St
 	var angle := float(hole["angle"])
 	var from_at := Vector2(float(from["at"][0]), float(from["at"][1]))
 	var sys := Galaxy.system(int(galaxy["seed"]), index, "Unknown", from_at + Vector2(cos(angle), sin(angle)) * DISTANCE)
+	if bool(hole.get("found", false)):  # (through a Resonance wormhole: uncharted, the captain's to name)
+		var others: Array = galaxy["systems"].values().filter(func(each: Dictionary) -> bool: return bool(each.get("uncharted", false)))
+		Galaxy.uncharted(sys, others.size() + 1)
 	var back: Dictionary = sys["wormholes"][0]
 	back["to"] = str(from["id"])
 	back["angle"] = angle + PI  # (its line on the galaxy map points home)

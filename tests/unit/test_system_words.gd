@@ -241,7 +241,7 @@ func test_the_writer_writes_every_layer_and_saves_as_it_goes() -> void:
 		await get_tree().process_frame
 	Game.system_writer.worded.disconnect(listen)
 	assert_bool(Game.system_writer.busy()).is_false()
-	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() + sys["extras"].size() + 1)  # (the four, each extra on its own, then the trouble)
+	assert_int(heard.size()).is_equal(SystemWords.LAYERS.size() + sys["extras"].size() + 2)  # (the four, each extra, the trouble invented, then worded)
 	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["galaxy"]["systems"]["s0"]
 	assert_bool(SystemWords.written(saved)).is_true()
 	assert_str(str(saved["name"])).is_equal(str(sys["name"]))
@@ -341,7 +341,7 @@ func test_each_extra_is_asked_on_its_own() -> void:
 			break
 	assert_int(sys["extras"].size()).is_equal(2)
 	var layers := SystemWords.left(sys)
-	assert_array(layers.slice(-3)).is_equal(["extra:x1", "extra:x2", "trouble"])
+	assert_array(layers.slice(-4)).is_equal(["extra:x1", "extra:x2", "invent", "trouble"])
 	var asked := str(SystemWords.question(sys, "extra:x2")["messages"][-1]["content"])
 	assert_str(asked).contains("- x2:")
 	assert_str(asked).not_contains("- x1:")

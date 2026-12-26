@@ -50,6 +50,10 @@ const ROLLS := 2
 ## What a wormhole rung open by a system put right is called, so it's told from the ones that were there
 ## (Russell, 25 Dec 2026); one a system.
 const FOUND_NAME := "Resonance wormhole"
+## What an uncharted system is called till its captain names it (a system reached through a Resonance wormhole:
+## Russell, 26 Dec 2026), with its number among them, and how long a captain's name for a place can be.
+const UNCHARTED_NAME := "Uncharted"
+const OWN_NAME_LIMIT := 40
 const BINARY_CHANCE := 0.2
 const BELT_CHANCE := 0.45
 const ROMAN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -240,6 +244,51 @@ static func fill(sys: Dictionary, galaxy_seed: int) -> void:
 	Trouble.roll(sys, galaxy_seed)  # (its trouble and the two places holding its other parts: trouble.gd)
 	SystemTheme.roll(sys, galaxy_seed)  # (its music's tempo, key and seed: theme.gd)
 	find_way(sys, galaxy_seed)  # (an older save's system, already put right: its way on found now)
+
+
+## A system marked uncharted (code's, as it's made through a Resonance wormhole: jump.gd): no names from the
+## words model, its star and places labelled by code till the captain names them. nth: its number among them.
+static func uncharted(sys: Dictionary, nth: int) -> void:
+	sys["uncharted"] = true
+	sys["name"] = "%s %d" % [UNCHARTED_NAME, nth]
+	var planets: Array = sys.get("planets", [])
+	for i in planets.size():
+		planets[i]["special"] = false  # (no name of its own from the words model: the captain's to give)
+		planets[i]["name"] = "%s %s" % [sys["name"], ROMAN[i]]
+
+
+## Whether the captain can name this place: the star, a planet or an extra of an uncharted system (never a wormhole).
+static func nameable(sys: Dictionary, id: String) -> bool:
+	return bool(sys.get("uncharted", false)) and str(place(sys, id).get("kind", "")) in ["star", "planet", "extra"]
+
+
+## The captain's name for a place in an uncharted system, kept as written (rule 4): trimmed, one line,
+## OWN_NAME_LIMIT letters at most. The star's name is the system's, and the planets still numbered after it follow
+## it. False (and nothing changed) if the place can't be named or the name's empty.
+static func name_place(sys: Dictionary, id: String, written: String) -> bool:
+	var called := written.replace("\n", " ").strip_edges().left(OWN_NAME_LIMIT).strip_edges()
+	if called == "" or not nameable(sys, id):
+		return false
+	if id == "star":
+		sys["name"] = called
+		sys["named"] = true
+		var planets: Array = sys["planets"]
+		for i in planets.size():
+			if not bool(planets[i].get("named", false)):
+				planets[i]["name"] = "%s %s" % [called, ROMAN[i]]
+		return true
+	for body in sys["planets"] + sys.get("extras", []):
+		if str(body["id"]) == id:
+			body["name"] = called
+			body["named"] = true
+	return true
+
+
+## Whether the captain has named this place (the star: the system).
+static func named(sys: Dictionary, id: String) -> bool:
+	if id == "star":
+		return bool(sys.get("named", false))
+	return (sys["planets"] + sys.get("extras", [])).any(func(body: Dictionary) -> bool: return str(body["id"]) == id and bool(body.get("named", false)))
 
 
 ## The way on found when a system's put right (concept: "Wormholes are never locked"): once all its music is back,

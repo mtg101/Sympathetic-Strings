@@ -5,6 +5,8 @@ extends Control
 ## like the maps, the status panel and buttons hidden under it; Back, P or Esc closes it.
 
 signal closed  ## Back pressed
+## The captain's name for the place shown (an uncharted system's star, planet or extra): its id, the name as typed.
+signal named(id: String, written: String)
 
 const Style = preload("res://scripts/ui/style.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
@@ -26,6 +28,11 @@ var words: Label
 var map: TextureRect
 ## Shown where the map or picture will go, till it's painted ("Scan in progress").
 var scanning: PanelContainer
+## The captain's own name for a place in an uncharted system (Russell, 26 Dec 2026): a box and a button, shown
+## only where a place can be named.
+var naming: HBoxContainer
+var name_box: LineEdit
+var _id := ""
 
 
 func _ready() -> void:
@@ -62,6 +69,23 @@ func _ready() -> void:
 	kind.name = "PlaceKind"
 	kind.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(kind)
+	naming = HBoxContainer.new()
+	naming.name = "Naming"
+	naming.add_theme_constant_override("separation", 10)
+	column.add_child(naming)
+	name_box = LineEdit.new()
+	name_box.name = "NameBox"
+	name_box.max_length = Galaxy.OWN_NAME_LIMIT
+	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_box.add_theme_font_size_override("font_size", 18)
+	Style.field_look(name_box)
+	name_box.text_submitted.connect(func(written: String) -> void: named.emit(_id, written))
+	naming.add_child(name_box)
+	var name_it := Style.button("Name it", 17, 130)
+	name_it.name = "NameIt"
+	Style.tip(name_it, "No chart has this place: the name you give it is its name from now on, on the maps, in the log and on the ship's channel.", "Uncharted")
+	name_it.pressed.connect(func() -> void: named.emit(_id, name_box.text))
+	naming.add_child(name_it)
 	map = TextureRect.new()
 	map.name = "PlaceMap"
 	map.custom_minimum_size = MAP
@@ -92,6 +116,14 @@ func show_place(sys: Dictionary, id: String, galaxy := {}) -> void:
 		p = Galaxy.place(sys, "star")
 	title.text = str(p["name"])
 	kind.text = what(sys, p, Galaxy.leads_to(galaxy, sys, str(p["id"])))
+	naming.visible = Galaxy.nameable(sys, str(p["id"]))
+	if naming.visible:
+		var yours := Galaxy.named(sys, str(p["id"]))
+		kind.text += " You named it." if yours else " Uncharted: yours to name."
+		if _id != str(p["id"]) or not name_box.has_focus():
+			name_box.text = str(p["name"]) if yours else ""
+		name_box.placeholder_text = "A name for %s" % ("this star, and its system" if p["kind"] == "star" else "this place")
+	_id = str(p["id"])
 	var said := SystemWords.look(sys, str(p["id"]))
 	if p["kind"] == "star" and SystemWords.look(sys, "sky") != "":
 		said += "\n\nAll round: " + SystemWords.look(sys, "sky")

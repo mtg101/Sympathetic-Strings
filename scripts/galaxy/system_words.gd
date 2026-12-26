@@ -47,6 +47,9 @@ const LOOK_LIMIT := 400
 const SYSTEM := "You write the places in a space game, a few at a time. Code has already rolled every fact about this star system; you give only names and how things look. Never add, drop or change a fact: no planets, moons, ships, life or wonders beyond what you're told. Real kinds of things only, as an astronomer would expect them, made vivid. Everything is seen from space, from a ship passing by: there's no ground, horizon or sky overhead. The system's mood is %s: let it colour the words without saying the word itself, and never change a fact. Show each thing in its own words: don't repeat what's already been said, restate its kind, or start with 'From orbit'. Names are short and easy to say, each beginning with the sound it's given; never 'Prime', 'Nova', or numbers."
 
 
+const INVENT := "You invent what has gone wrong in a star system, for a space game about putting broken music right. Code has rolled the system, where its lost music is held, and two words to start from; you make up the trouble. It must fit what's really there: no new planets, moons or stations. Plain, concrete things, each something a ship's captain could do something about. The system's mood is %s: let it colour the trouble without saying the word."
+
+
 ## The layers still to write, in order: the four, then one per extra.
 static func left(sys: Dictionary) -> Array:
 	var done: Array = sys.get("words", {}).get("done", [])
@@ -54,8 +57,10 @@ static func left(sys: Dictionary) -> Array:
 	if not done.has("extras"):
 		all.append_array(sys.get("extras", []).map(func(e: Dictionary) -> String: return "extra:" + str(e["id"])))
 	if sys.has("trouble"):
+		if Trouble.to_invent(sys) and not done.has("trouble"):
+			all.append("invent")  # (what's wrong, made up from code's dice and what's here, before it's worded)
 		all.append("trouble")  # (last: what's wrong, told everything that's here)
-	return all.filter(func(layer: String) -> bool: return not done.has(layer) or (layer == "trouble" and _trouble_stale(sys)))
+	return all.filter(func(layer: String) -> bool: return layer == "invent" or not done.has(layer) or (layer == "trouble" and _trouble_stale(sys)))
 
 
 ## A trouble worded before its places had goals, and not yet tried: worded again (once), with them.
@@ -79,11 +84,16 @@ static func look(sys: Dictionary, id: String) -> String:
 static func question(sys: Dictionary, layer: String) -> Dictionary:
 	if layer == "theme":
 		return SystemTheme.question(sys, str(Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), "")))
+	if layer == "invent":
+		return _invent_question(sys)
 	var asked := ""
 	var schema := {}
 	if layer.begins_with("extra:"):
 		asked = "Near its planets:\n%s\nName it (beginning with the sound given) and say in two or three sentences how it looks from a ship close by: its shape, size, colours and lights, and who made it, fitting what's already here." % _extra_line(_extra(sys, layer), sys)
 		schema = _object("system extra", {"name": {"type": "string"}, "look": {"type": "string"}})
+		if bool(sys.get("uncharted", false)):  # (uncharted: no names from the words model, the captain's to give)
+			asked = "Near its planets:\n%s\nGive it no name: it's uncharted. Say in two or three sentences how it looks from a ship close by: its shape, size, colours and lights, and who made it, fitting what's already here." % _extra_line(_extra(sys, layer), sys)
+			schema = _object("system extra", {"look": {"type": "string"}})
 	match layer:
 		"trouble":
 			var held: Array = sys["trouble"]["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "").map(func(p: Dictionary) -> String:
@@ -96,6 +106,9 @@ static func question(sys: Dictionary, layer: String) -> Dictionary:
 		"star":
 			asked = "The star: %s%s Name the star (the system takes its name; it begins with '%s'), and say in one or two sentences how it looks from a ship close by." % [Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), ""), _companion(sys), sys.get("sound", "")]
 			schema = _object("system star", {"name": {"type": "string"}, "look": {"type": "string"}})
+			if bool(sys.get("uncharted", false)):
+				asked = "The star: %s%s It's uncharted: give it no name, and call it only \"the star\". Say in one or two sentences how it looks from a ship close by." % [Galaxy.CLASS_NOTES.get(str(sys["star"]["class"]), ""), _companion(sys)]
+				schema = _object("system star", {"look": {"type": "string"}})
 		"sky":
 			asked = "What's seen far off, all round this system: %s. Nothing else is in the sky: no nebulae, moons or comets. In one or two sentences, how that far-off sky looks from here (the star's been described: leave it out)." % ", ".join(_sky(sys))
 			schema = _object("system sky", {"look": {"type": "string"}})
@@ -113,6 +126,42 @@ static func question(sys: Dictionary, layer: String) -> Dictionary:
 	return {"messages": [{"role": "system", "content": SYSTEM % str(sys.get("mood", "quiet"))}, {"role": "user", "content": user}], "schema": schema}
 
 
+## The question that has the 9B invent a system's trouble (trouble.gd's invent): what's gone wrong and what's at
+## fault at each place holding a lost part, from two words of code's dice and what's here. Code has already
+## rolled where the parts are and keeps every fact; the lists' rolls stand if the answer's no use.
+static func _invent_question(sys: Dictionary) -> Dictionary:
+	var sparks: Array = sys["trouble"].get("sparks", Trouble.SPARKS.slice(0, 2))  # (rolled with the trouble: trouble.gd)
+	var held: Array = sys["trouble"]["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "").map(func(p: Dictionary) -> String:
+		return "- %s: %s" % [p["at"], _what_is(sys, str(p["at"]))])
+	var asked := ("Something has gone wrong in this star system and broken its music. Invent what, starting from two words rolled by dice: \"%s\" and \"%s\". "
+		+ "Let them suggest it; they needn't appear. Use only what's in this system.\n\n"
+		+ "In \"kind\": what's gone wrong, one phrase of four to ten words, beginning with \"a\", \"an\" or \"the\", no full stop. "
+		+ "One cause, something a visiting ship and its captain could put right; never only a mood or a sound.\n\n"
+		+ "Two places each hold a lost part of the music:\n%s\n"
+		+ "For each, in \"fault\": the one thing there that must be dealt with, a phrase of four to twelve words beginning with \"a\", \"an\" or \"the\", no full stop. "
+		+ "A machine, creature, person or thing a captain can act on, part of what's gone wrong, fitting what that place is, and different at each place. "
+		+ "Not solved yet, and not how to solve it.") % [sparks[0], sparks[1], "\n".join(held)]
+	var so_far := _so_far(sys)
+	var ids: Array = Trouble.places(sys)
+	var item := {"type": "object", "required": ["id", "fault"], "properties": {"id": {"type": "string", "enum": ids}, "fault": {"type": "string"}}}
+	var schema := _object("trouble invented", {"kind": {"type": "string"}, "faults": {"type": "array", "items": item, "minItems": ids.size(), "maxItems": ids.size()}})
+	var user := asked if so_far.is_empty() else "What's here:\n%s\n\n%s" % ["\n".join(so_far), asked]
+	return {"messages": [{"role": "system", "content": INVENT % str(sys.get("mood", "quiet"))}, {"role": "user", "content": user}], "schema": schema}
+
+
+## What a place is, in code's facts, for the storyteller ("Velora II, a small desert world with simple life").
+static func _what_is(sys: Dictionary, id: String) -> String:
+	var p := Galaxy.place(sys, id)
+	for body in sys["planets"]:
+		if str(body["id"]) == id:
+			var life: String = {"none": "no life", "simple": "simple life", "complex": "complex life"}.get(str(body.get("life", "none")), "no life")
+			return "%s, a %s world with %s" % [p["name"], body.get("type", "rocky"), life]
+	for extra in sys.get("extras", []):
+		if str(extra["id"]) == id:
+			return "%s, a %s near %s" % [p["name"], extra.get("type", "station"), Galaxy.place(sys, str(extra.get("near", ""))).get("name", "a planet")]
+	return "%s, the star" % p.get("name", "the star")
+
+
 ## A layer's answer put into the system: names where code asked for them, looks by place. Anything the
 ## answer adds that code didn't ask for (a planet that isn't there, a name not asked for) is dropped.
 static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
@@ -121,11 +170,14 @@ static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
 	if not sys.has("words"):
 		sys["words"] = {"done": []}
 	var words: Dictionary = sys["words"]
+	if layer == "invent":
+		Trouble.invent(sys, answer)  # (used or not, it's kept: never asked twice)
+		return
 	if layer.begins_with("extra:"):
 		var extra := _extra(sys, layer)
 		words[str(extra["id"])] = _clean(answer.get("look", ""), LOOK_LIMIT)
 		var named := _clean(answer.get("name", ""), NAME_LIMIT)
-		if named != "":
+		if named != "" and not bool(sys.get("uncharted", false)):
 			extra["name"] = named
 	match layer:
 		"theme":
@@ -139,7 +191,7 @@ static func apply(sys: Dictionary, layer: String, answer: Variant) -> void:
 					words["title:" + str(each["id"])] = _clean(each.get("title", ""), NAME_LIMIT + 10).trim_suffix(".")
 		"star":
 			var called := _clean(answer.get("name", ""), NAME_LIMIT)
-			if called != "":
+			if called != "" and not bool(sys.get("uncharted", false)):
 				sys["name"] = called
 				_number_planets(sys)
 			words["star"] = _clean(answer.get("look", ""), LOOK_LIMIT)
@@ -178,7 +230,7 @@ static func _number_planets(sys: Dictionary) -> void:
 	var planets: Array = sys["planets"]
 	for i in planets.size():
 		var body: Dictionary = planets[i]
-		if not (named and bool(body.get("special", false))):
+		if not (named and bool(body.get("special", false))) and not bool(body.get("named", false)):  # (never one the captain's named)
 			body["name"] = "%s %s" % [sys["name"], Galaxy.ROMAN[i]]
 
 
@@ -304,6 +356,8 @@ static func _extra_line(extra: Dictionary, sys: Dictionary) -> String:
 	var near := Galaxy.place(sys, str(extra.get("near", "")))
 	var what := str(extra.get("type", "station"))
 	var article := "an" if "aeiou".contains(what[0]) else "a"
+	if bool(sys.get("uncharted", false)):
+		return "- %s: %s %s, near %s" % [extra["id"], article, what, near.get("name", "a planet")]
 	return "- %s: %s %s, near %s; its name begins with '%s'" % [extra["id"], article, what, near.get("name", "a planet"), extra.get("sound", "")]
 
 

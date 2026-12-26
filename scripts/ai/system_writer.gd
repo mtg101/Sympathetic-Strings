@@ -114,6 +114,9 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		_asking = ""
 		if not reply["ok"]:
 			RunLog.write("system_words_failed", {"system": sys["id"], "layer": layer, "error": reply["error"]})
+			if layer == "invent" and not str(reply["error"]) in [Game.makers.FULL, Game.makers.Words.STOPPED]:
+				SystemWords.Trouble.leave_listed(sys)  # (no trouble invented: the lists' roll stands, and is worded next)
+				continue
 			break  # (written next time the system's open: each layer needs the ones before)
 		SystemWords.apply(sys, layer, reply["data"])
 		if str(Game.current.get("id", "")) == str(game.get("id", "")):

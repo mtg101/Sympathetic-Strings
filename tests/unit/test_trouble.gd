@@ -107,3 +107,53 @@ func test_a_trouble_worded_before_goals_is_worded_again_unless_its_been_tried() 
 	assert_array(SystemWords.left(sys)).is_equal(["trouble"])
 	Trouble.keep(Trouble.part_at(sys, str(Trouble.places(sys)[0])), "x", "fair", "works", {}, "...")
 	assert_array(SystemWords.left(sys)).is_empty()  # (once tried, its words stay as they were told)
+
+
+func test_two_dice_words_are_rolled_for_each_trouble_never_the_same_twice() -> void:
+	var seen := {}
+	for game_seed in 40:
+		var sys := Galaxy.system(game_seed, 1, "Next", Vector2.ZERO)
+		var sparks: Array = sys["trouble"]["sparks"]
+		assert_int(sparks.size()).is_equal(2)
+		assert_str(str(sparks[0])).is_not_equal(str(sparks[1]))
+		assert_array(Trouble.SPARKS).contains(sparks)
+		assert_array(Trouble.sparks(sys, game_seed)).is_equal(sparks)  # (the same seed, the same words)
+		seen[sparks[0]] = true
+	assert_int(seen.size()).is_greater(12)  # (a spread, not one word)
+
+
+func test_the_invented_trouble_takes_the_lists_place_and_code_keeps_the_facts() -> void:
+	var sys := Galaxy.system(7, 1, "Next", Vector2.ZERO)
+	var places: Array = Trouble.places(sys)
+	var where: Array = sys["trouble"]["parts"].map(func(p: Dictionary) -> String: return str(p["at"]))
+	assert_bool(Trouble.to_invent(sys)).is_true()
+	assert_array(SystemWords.left(sys)).contains(["invent", "trouble"])
+	var asked := SystemWords.question(sys, "invent")
+	var said := str(asked["messages"][1]["content"])
+	assert_str(said).contains("\"%s\" and \"%s\"" % sys["trouble"]["sparks"])
+	for id: String in places:
+		assert_str(said).contains("- %s: " % id)
+	SystemWords.apply(sys, "invent", FakeReadings.answer(str(asked["schema"]["title"]), asked["messages"]))
+	assert_bool(sys["trouble"]["invented"]).is_true()
+	assert_str(sys["trouble"]["kind"]).is_equal("a trouble that began with %s" % sys["trouble"]["sparks"][0])
+	for id: String in places:
+		assert_str(Trouble.part_at(sys, id)["fault"]).contains("a keeper of")
+	assert_array(sys["trouble"]["parts"].map(func(p: Dictionary) -> String: return str(p["at"]))).is_equal(where)  # (where the parts are is code's)
+	assert_bool(Trouble.to_invent(sys)).is_false()  # (once a system)
+	assert_array(SystemWords.left(sys)).not_contains(["invent"])
+	assert_str(str(SystemWords.question(sys, "trouble")["messages"][1]["content"])).contains("a keeper of")  # (worded from what was invented)
+
+
+func test_an_answer_of_no_use_leaves_the_lists_rolls_and_is_not_asked_again() -> void:
+	for answer: Variant in [null, {}, {"kind": "a fine trouble", "faults": []}, {"kind": "", "faults": [{"id": "p1", "fault": "a thing"}]},
+			{"kind": "x".repeat(200), "faults": []}]:
+		var sys := Galaxy.system(7, 1, "Next", Vector2.ZERO)
+		var kind := str(sys["trouble"]["kind"])
+		var faults: Array = Trouble.places(sys).map(func(id: String) -> String: return str(Trouble.part_at(sys, id)["fault"]))
+		assert_bool(Trouble.invent(sys, answer)).is_false()
+		assert_str(sys["trouble"]["kind"]).is_equal(kind)
+		assert_array(Trouble.places(sys).map(func(id: String) -> String: return str(Trouble.part_at(sys, id)["fault"]))).is_equal(faults)
+		assert_bool(Trouble.to_invent(sys)).is_false()
+	var tried := Galaxy.system(7, 1, "Next", Vector2.ZERO)
+	Trouble.keep(Trouble.part_at(tried, Trouble.places(tried)[0]), "Sing to it", "fair", "works", {}, "It worked.")
+	assert_bool(Trouble.to_invent(tried)).is_false()  # (never invented under a trouble already being dealt with)

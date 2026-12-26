@@ -51,6 +51,15 @@ The first four are the ship-crafting flow, reviewed in one round (26 Dec). It pa
 - Type a try of your own: after it's told, one of the crew says a line under it.
 - Look at: whether the ideas make you stop thinking of your own, whether the three read alike, and whether the shorter talk (while cards show) is too cramped.
 
+**Found systems are better** (built 26 Dec). Passes when you've rung a wormhole open, named what you found there, and say the finding was worth the fixing.
+
+- Put a system right, then jump through its Resonance wormhole: the new system is called Uncharted 1, and a line says it's yours to name.
+- Fly to its star and open Here (P): type a name and press Name it. The title, the labels in space and the maps change at once, and the numbered planets follow the star's name.
+- Name a planet or an extra the same way; a wormhole can't be named.
+- Put the found system right: it offers five resonances, not three.
+- Leave it and read the log: the entry says it was on no chart, and what you named.
+- Look at: whether the five cards are readable at that width, and whether the system's own words fit a place with no name.
+
 ## Questions for Russell
 
 None open: the crafting review's answered 26 Dec, the answers in the [concept](concept.md#the-ship).
@@ -59,13 +68,9 @@ None open: the crafting review's answered 26 Dec, the answers in the [concept](c
 
 Make things first, tune later. Each step stops at a quick version Russell plays once before the next starts; whether a wait is too long is his to judge in play.
 
-### 1. Now: found systems are better, a first pass
+### 1. Now: the 9B invents troubles
 
-A system reached through a Resonance wormhole is worth the finding (Russell, 26 Dec). Two things, each code's to decide (rule 3). It's uncharted: its star and places come with no names, and the captain names them, kept as written (rule 4) and used in the log and on the channel; unnamed, a place shows as code labels it, so nothing waits on the naming (rule 2). And its resonance is a better pick: five offers where an ordinary system gives three (rule 1: five, no more), still one taken. *Done when* Russell has rung a wormhole open, named what he found there, and says the finding was worth the fixing.
-
-### 2. The 9B invents troubles
-
-Troubles and what's at fault at a place, made up by the 9B from code's dice (the system's facts and a rolled word or two) where code's fixed lists are used now; the lists stay for when there's no storyteller or its answer's late, and for the tests. Code still keeps every fact: what's solved, how a try went, what a cost hits (rule 3). It stops at troubles and faults: costs and extras are in Later. *Done when* Russell has played two systems whose troubles weren't on any list, and they could still be put right.
+Troubles and what's at fault at a place, made up by the 9B from code's dice (the system's facts and a rolled word or two) where code's fixed lists are used now; the lists stay for when there's no storyteller or its answer's late, and for the tests. Code still keeps every fact: what's solved, how a try went, what a cost hits (rule 3). It stops at troubles and faults: costs and extras are in Later. Built 26 Dec (one ask a system, before the trouble's worded, from two dice words and what's there); left: the one live measure against the lists on the same seeds, then it goes to For Russell to try. *Done when* Russell has played two systems whose troubles weren't on any list, and they could still be put right.
 
 ## Tuning, later
 
@@ -79,6 +84,7 @@ One round, once the steps in Do next are made: each ask changed once at most, me
 - **The takes, wormhole and way of travelling:** gaps filled with guesses, then kept in all five (a pace, fine streaks and a rising hum in the tunnel; a hushed hum, white and a line of light on a trip); "tears open" for words about no opening; sound marked as spoken of where it isn't; a line that says more than its take has, or only lists its settings; grey with no colour of its own.
 - **The random ship:** nine travel phrases in ten begin "It leaves a trail of", and name things no list has.
 - **Resonances' offers and the log's entries,** *if play shows it*: an offer that's the system's music or a place, not a thing aboard, says no use, or costs more than a nuisance; an entry leaning on one phrase of the personality, or muddling who did what.
+- **An uncharted system's asks** (never measured): the star and extras told to give no name, five resonances asked where three were; whether the looks read well with nothing to call the star, and whether five offers stay different.
 - **A system's words, maps, pictures and theme,** *if play shows it* (plan-details, The systems; Music and sound).
 - **Set by eye, no model asked,** with Russell watching: the sizes written before anyone saw them (the engines' styles, the Look sliders' ranges, the way of travelling's effects and its hum on a trip, the large wormhole view, the nose arrow and the view's angle at Engines: plan-details, The ship).
 

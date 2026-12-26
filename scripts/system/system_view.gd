@@ -129,7 +129,8 @@ func _ready() -> void:
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
 		Game.chatter.happened("The ship has come out of the wormhole into a new system, %s." % system["name"])
-		_say_later.call_deferred("Through to %s." % system["name"])
+		var yours := bool(system.get("uncharted", false)) and not Galaxy.named(system, "star")  # (one line: a second would cover the first)
+		_say_later.call_deferred("Through to %s.%s" % [system["name"], " No chart has it: its star and places are yours to name, on Here (P)." if yours else ""])
 		get_tree().create_timer(HINT_AFTER_JUMP).timeout.connect(_hint_if_here)
 	else:
 		_hint_first.call_deferred()  # (an opened journey whose words are already written)
@@ -456,6 +457,27 @@ func _on_view_changed(now: String) -> void:
 static func first_sentence(words: String) -> String:
 	var end := words.find(". ")
 	return words if end < 0 else words.left(end + 1) + " (More: Here, P.)"
+
+
+## The captain's name for a place in an uncharted system (galaxy.gd's name_place): kept as written, shown
+## everywhere at once, saved, and told to the crew.
+func name_place(id: String, written: String) -> void:
+	var was := str(Galaxy.place(system, id).get("name", ""))
+	if not Galaxy.name_place(system, id, written):
+		return
+	var now := str(Galaxy.place(system, id)["name"])
+	Game.save()
+	RunLog.write("named", {"system": system["id"], "place": id, "was": was, "name": now})
+	title.text = str(system["name"])
+	for p in Galaxy.places(system):
+		if labels.has(p["id"]):
+			labels[p["id"]].text = Galaxy.shown_name(game["galaxy"], system, p)
+	var what := "this system's star, and the system with it" if id == "star" else "a place here"
+	Game.chatter.happened("The captain has named %s: it's %s from now on (it was on no chart)." % [what, now])
+	say("Named: %s." % now)
+	_say_where()
+	if place_panel.visible:
+		_show_map(place_panel, true)
 
 
 ## A short message at the foot of the screen, in its box, that fades.
@@ -934,6 +956,7 @@ func _build_ui() -> void:
 	place_panel = PlacePanel.new()
 	layer.add_child(place_panel)
 	place_panel.closed.connect(_show_map.bind(null, false))
+	place_panel.named.connect(name_place)
 	situation_panel = SituationPanel.new()
 	layer.add_child(situation_panel)
 	situation_panel.closed.connect(_show_map.bind(null, false))

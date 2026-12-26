@@ -15,6 +15,8 @@ const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 
 ## How many are offered (golden rule 1), each from this many ingredients.
 const OFFERS := 3
+## How many a found (uncharted) system offers: a better pick for the finding (Russell, 26 Dec 2026; rule 1: five, no more).
+const FOUND_OFFERS := 5
 const EACH := 2
 const WHAT_LIMIT := 110
 const COST_LIMIT := 90
@@ -57,7 +59,7 @@ static func ingredients(sys: Dictionary, galaxy_seed: int) -> Array:
 		pool[i] = pool[j]
 		pool[j] = held
 	var sets := []
-	for i in OFFERS:
+	for i in count(sys):
 		sets.append(range(EACH).map(func(k: int) -> String: return str(pool[(i * EACH + k) % pool.size()])))
 	return sets
 
@@ -76,7 +78,7 @@ static func question(ship: Dictionary, sys: Dictionary, sets: Array) -> Dictiona
 	var made_of := []
 	for i in sets.size():
 		made_of.append("%d. %s" % [i + 1, "; and ".join(sets[i])])
-	var asked := "%s\n\nThe system it has put right: %s.\n\nWrite %d resonances, in order, each made from its own pair of things from this system and from nothing else:\n%s\n\nFor each:\n- \"name\": its name, two to four words, like the title on a card (\"The Thaw Lamp\", \"Ostinato Pipes\").\n- \"what\": what it is and what it does, drawn from both its things, said plainly in under 100 letters. Begin with the thing itself, a noun (\"A red glow in the hull plates that warms frozen ground\"): never with \"it\", and no \"the ship\".\n- \"cost\": its drawback, under 80 letters. The game prints them as \"<name>: <what>, but <cost>\", so write only the words after \"but\": begin with \"it\" or \"they\" (as in \"it only works in the dark\", \"they wake everyone aboard\"). A small, lasting nuisance in the ship's day-to-day working, never a death, a curse, or anything done to the captain.\nThe three must be plainly different from each other and from what the ship already has." % [
+	var asked := "%s\n\nThe system it has put right: %s.\n\nWrite %d resonances, in order, each made from its own pair of things from this system and from nothing else:\n%s\n\nFor each:\n- \"name\": its name, two to four words, like the title on a card (\"The Thaw Lamp\", \"Ostinato Pipes\").\n- \"what\": what it is and what it does, drawn from both its things, said plainly in under 100 letters. Begin with the thing itself, a noun (\"A red glow in the hull plates that warms frozen ground\"): never with \"it\", and no \"the ship\".\n- \"cost\": its drawback, under 80 letters. The game prints them as \"<name>: <what>, but <cost>\", so write only the words after \"but\": begin with \"it\" or \"they\" (as in \"it only works in the dark\", \"they wake everyone aboard\"). A small, lasting nuisance in the ship's day-to-day working, never a death, a curse, or anything done to the captain.\nThey must all be plainly different from each other and from what the ship already has." % [
 		"\n".join(lines), sys.get("name", "a system"), sets.size(), "\n".join(made_of)]
 	var item := {"type": "object", "required": ["name", "what", "cost"], "properties": {"name": {"type": "string"}, "what": {"type": "string"}, "cost": {"type": "string"}}}
 	var schema := {"title": "resonances", "type": "object", "required": ["offers"], "properties": {"offers": {"type": "array", "items": item, "minItems": sets.size(), "maxItems": sets.size()}}}
@@ -103,10 +105,15 @@ static func plain(made_of: Array) -> Dictionary:
 	return {"name": "An Echo", "what": "An echo of %s, felt through the hull" % first, "cost": "it never quite goes quiet", "from": made_of}
 
 
-## The three offers for a system: those worded for it, else code's plain ones from its ingredients.
+## How many offers a system makes: three, or five if it was found through a Resonance wormhole (uncharted).
+static func count(sys: Dictionary) -> int:
+	return FOUND_OFFERS if bool(sys.get("uncharted", false)) else OFFERS
+
+
+## The offers for a system: those worded for it, else code's plain ones from its ingredients.
 static func offers(sys: Dictionary, galaxy_seed: int) -> Array:
 	var kept: Variant = sys.get("offers", [])
-	if kept is Array and (kept as Array).size() == OFFERS:
+	if kept is Array and (kept as Array).size() == count(sys):
 		return kept
 	return ingredients(sys, galaxy_seed).map(plain)
 

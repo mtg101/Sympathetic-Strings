@@ -74,7 +74,9 @@ The README's list of everything built had grown into one paragraph of thirty sen
 
 **Nothing made after launch.** With every stage done before launch, the code that made a ship's shape, hum, wormhole take, crew and faces in flight for one that left early came out, with its tests. A ship whose maker failed in the yard flies without that thing (Russell, 26 Dec).
 
-Next: Russell's play of the whole crafting flow, then found systems.
+**Found systems are better.** A system reached through a Resonance wormhole is now uncharted. The storyteller is asked for no names there, so it arrives as "Uncharted 1" with numbered planets, and the Here page has a box to name its star and each place. The captain's names are kept as written and show at once in space, on the maps, in the log and on the channel; planets still numbered follow the star's new name. And a found system offers five resonances where another offers three. Code decides all of it (which systems are uncharted, how many offers); the storyteller still only words things.
+
+Next: Russell's play of the crafting flow, the crew's ideas and a found system; then the 9B inventing troubles.
 
 ## 2026-12-26: Every ship comes with a crew line
 

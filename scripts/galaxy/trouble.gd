@@ -26,6 +26,14 @@ const FAULTS := [
 	["a swarm of something small, feeding on the sound", 2], ["a sleeper that must be woken, gently", 2], ["a fire, a leak or a failing reactor", 2],
 	["a frightened mind in an old machine", 2], ["a blockage choking something that should flow", 2],
 ]
+## The words code rolls for the 9B to invent a trouble from (Russell, 25 Dec 2026: troubles made up, not picked
+## from the lists above; rule 3: never from nothing). Two a system, by its own dice.
+const SPARKS := ["rust", "a debt", "tide", "a lullaby", "salt", "a wedding", "frost", "a map", "hunger", "a bell", "moss", "an oath",
+	"glass", "a harvest", "smoke", "a twin", "silt", "a festival", "wire", "a grave", "pollen", "a ledger", "ash", "a lighthouse",
+	"sleep", "a bridge", "static", "an heirloom", "drought", "a parade", "mirrors", "a toll", "roots", "a choir", "ice", "a quarantine",
+	"seeds", "an echo", "ink", "a clock"]
+## How long an invented kind or fault can be (a phrase, as the lists' are).
+const INVENTED_LIMIT := 90
 ## The theme's three parts, low to high (the music model makes them in this order).
 const PARTS := ["low", "middle", "high"]
 const PART_NAMES := {"low": "the low part (the bass line)", "middle": "the middle part (the melody)", "high": "the high part (the shimmer)"}
@@ -49,6 +57,8 @@ const LASTS := [["for the rest of this system", 3], ["until the next port", 2]]
 static func roll(sys: Dictionary, galaxy_seed: int) -> void:
 	if sys.has("trouble"):
 		_faults(sys, galaxy_seed)
+		if not sys["trouble"].has("sparks"):
+			sys["trouble"]["sparks"] = sparks(sys, galaxy_seed)
 		return
 	var rng := SeededRng.make(galaxy_seed, "system:%d/trouble" % int(sys.get("index", 0)))
 	var spots: Array = (sys.get("planets", []) + sys.get("extras", [])).map(func(b: Dictionary) -> String: return str(b["id"]))
@@ -66,7 +76,7 @@ static func roll(sys: Dictionary, galaxy_seed: int) -> void:
 			parts.append({"part": PARTS[i], "at": "", "state": "back", "tries": []})
 		else:
 			parts.append({"part": PARTS[i], "at": spots.pop_front(), "state": "lost", "tries": []})
-	sys["trouble"] = {"kind": _pick(rng, KINDS), "parts": parts}
+	sys["trouble"] = {"kind": _pick(rng, KINDS), "parts": parts, "sparks": sparks(sys, galaxy_seed)}
 	_faults(sys, galaxy_seed)
 
 
@@ -78,6 +88,57 @@ static func _faults(sys: Dictionary, galaxy_seed: int) -> void:
 		var fault := _pick(rng, FAULTS)  # (rolled for each, kept only where it's wanted: the same dice either way)
 		if str(part["at"]) != "" and not part.has("fault"):
 			part["fault"] = fault
+
+
+## The two words rolled for a system's invented trouble: its own dice, the same every time.
+static func sparks(sys: Dictionary, galaxy_seed: int) -> Array:
+	var rng := SeededRng.make(galaxy_seed, "system:%d/trouble sparks" % int(sys.get("index", 0)))
+	var first := rng.randi_range(0, SPARKS.size() - 1)
+	var second := (first + rng.randi_range(1, SPARKS.size() - 1)) % SPARKS.size()  # (never the same word twice)
+	return [SPARKS[first], SPARKS[second]]
+
+
+## Whether the system's trouble is still to be invented: asked once a system (rule 1), before anything's been
+## tried there. Invented or not, the answer's kept (trouble["invented"]), so it's never asked again.
+static func to_invent(sys: Dictionary) -> bool:
+	var trouble: Dictionary = sys.get("trouble", {})
+	if trouble.is_empty() or trouble.has("invented"):
+		return false
+	return (trouble["parts"] as Array).all(func(p: Dictionary) -> bool: return (p["tries"] as Array).is_empty())
+
+
+## The 9B's invented trouble put in the lists' place: what's gone wrong, and what's at fault at each place holding
+## a part ({kind, faults: [{id, fault}]}). Only its form is checked (a phrase for the kind and for every place);
+## an answer without one leaves the lists' rolls standing. Code still keeps every fact. True if it's used.
+static func invent(sys: Dictionary, answer: Variant) -> bool:
+	var trouble: Dictionary = sys["trouble"]
+	trouble["invented"] = false
+	if not (answer is Dictionary):
+		return false
+	var kind := _phrase((answer as Dictionary).get("kind", ""))
+	var faults := {}
+	for each: Variant in (answer as Dictionary).get("faults", []) if (answer as Dictionary).get("faults", []) is Array else []:
+		if each is Dictionary:
+			faults[str((each as Dictionary).get("id", ""))] = _phrase((each as Dictionary).get("fault", ""))
+	var held: Array = trouble["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "")
+	if kind == "" or held.any(func(p: Dictionary) -> bool: return str(faults.get(str(p["at"]), "")) == ""):
+		return false
+	trouble["kind"] = kind
+	for part: Dictionary in held:
+		part["fault"] = faults[str(part["at"])]
+	trouble["invented"] = true
+	return true
+
+
+## No answer to invent from (no storyteller, or it failed): the lists' rolls stand, and it isn't asked again.
+static func leave_listed(sys: Dictionary) -> void:
+	if sys.has("trouble"):
+		sys["trouble"]["invented"] = false
+
+
+static func _phrase(said: Variant) -> String:
+	var words := str(said).replace("\n", " ").strip_edges().trim_suffix(".")
+	return words if words.length() <= INVENTED_LIMIT else ""
 
 
 ## The part held at a place ({} if none there).

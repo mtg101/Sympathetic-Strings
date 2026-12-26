@@ -504,6 +504,10 @@ The Look stage's ask (`ShipLooks.question`, "ship look"): the ship's name and de
 
 <!-- Template for an entry:
 
+## 2026-12-26: An uncharted system's asks (changed, not yet measured)
+
+For a system found through a Resonance wormhole the star and extras asks tell the storyteller to give no name (the star: "It's uncharted: give it no name, and call it only \"the star\""), with `name` out of their schemas; the resonance ask there asks for five offers, not three (and says "They must all be plainly different" where it said "The three"); every other ask is as it was. Not measured live: no found system has been played yet. To check in the tuning round, on the same seeds charted and uncharted: whether the looks still read well with nothing to call the star, and whether a name slips into a look anyway.
+
 ## YYYY-MM-DD: What was changed
 
 What was asked before and after, on what, with the scores either side, and what it means for what's next.

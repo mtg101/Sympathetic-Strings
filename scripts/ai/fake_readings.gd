@@ -22,6 +22,13 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"planets": _places(asked, "p", "seen from orbit")}
 		"system maps":
 			said = {"maps": _maps(asked)}
+		"trouble invented":  # (plain: a trouble built on the first dice word, a fault for each place asked about)
+			var spark := asked.get_slice("rolled by dice: \"", 1).get_slice("\"", 0)
+			var made := []
+			for line in asked.split("\n"):
+				if line.begins_with("- ") and line.contains(": ") and not line.contains(": holds "):
+					made.append({"id": line.trim_prefix("- ").get_slice(":", 0), "fault": "a keeper of %s who has gone silent" % spark})
+			said = {"kind": "a trouble that began with %s" % spark, "faults": made}
 		"system trouble":
 			var wrong := []
 			for line in asked.split("\n"):
