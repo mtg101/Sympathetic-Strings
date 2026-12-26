@@ -1,4 +1,5 @@
 extends CanvasLayer
+# gdlint: disable=max-returns
 ## A small badge at the top in the middle, over every screen (the title too), while a model is
 ## loading or its server starting ("Starting the painter…", "Loading the words model…"), so a wait
 ## that isn't the player's own doing is never a blank (golden rule 2). Each maker says itself what
@@ -82,6 +83,8 @@ static func plain(what: String) -> String:
 		return "this system's music"
 	if what.begins_with("ship hum"):
 		return "your ship's hum"
+	if what.ends_with("'s portrait"):
+		return "one of your crew"
 	if what.begins_with("picture "):
 		return "your ship, %s" % what
 	return what.trim_prefix("system ")

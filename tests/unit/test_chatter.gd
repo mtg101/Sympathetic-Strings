@@ -214,7 +214,7 @@ func test_the_crew_are_named_then_two_bursts_kept_ready_and_whats_happened_is_ta
 	var first: Dictionary = game["ship"]["crew"][0]
 	assert_str(member.tooltip_text).contains("Head of %s." % first["dept"]).contains(str(first["about"])).contains("Goes on about %s" % first["thing"])
 	var row: Node = view.channel.rows.get_child(0)
-	assert_str((row.get_child(0) as Label).tooltip_text).is_not_empty()  # (hover a message: who's speaking, in full)
+	assert_str((row.find_child("Who", true, false) as Label).tooltip_text).is_not_empty()  # (hover a message: who's speaking, in full)
 	assert_str(str(Crew.hover(game, Crew.SHIP)["text"])).contains("How it talks: Gloomy, fond of you")
 
 

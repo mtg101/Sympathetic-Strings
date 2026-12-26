@@ -9,13 +9,21 @@ extends Node
 ## shown every EVERY seconds. A burst's messages come one at a time, GAP apart, as if typed. With no words
 ## model a fact's said plainly, under the name of whoever the dice had speak first, and that's all. Rule 1: one ask at a time, READY kept, Chatter's
 ## budgets, and a rest after any ask that fails.
+##
+## The crew's portraits too (Russell, 26 Dec 2026; portrait.gd): any not painted in the yard are painted here, one
+## at a time, once the everyday bursts are ready (the words model's on the card till then: one change of model
+## for all three), each tried Crew.ASKS times at most (rule 1); a stand-in's shown meanwhile (rule 2).
 
 ## A message is on the channel: {who, says} (channel_panel.gd shows it).
 signal said(message: Dictionary)
+## One of the crew's portraits is painted (their id): whatever shows faces shows it.
+signal portrait(who: String)
 
 const Crew = preload("res://scripts/crew/crew.gd")
+const Portrait = preload("res://scripts/crew/portrait.gd")
 const Chatter = preload("res://scripts/crew/chatter.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
+const SaveStore = preload("res://scripts/save/save_store.gd")
 
 const READY := 2
 const EVERY := 120.0
@@ -108,17 +116,21 @@ func _process(delta: float) -> void:
 	if _look > 0.0:
 		return
 	_look = LOOK_EVERY
-	if _asking or _rest > 0.0 or _fails >= FAILS or not card_free():
+	if _asking or not card_free():
 		return
 	var game: Dictionary = Game.current
 	var sys: Dictionary = Game.system()
-	if not Crew.settled(game.get("ship", {})):
+	var ship: Dictionary = game.get("ship", {})
+	var can_ask := _rest <= 0.0 and _fails < FAILS
+	if can_ask and not Crew.settled(ship):
 		_name_crew(game)
-	elif _fact != "" and _showing.is_empty() and Chatter.room(sys):
+	elif can_ask and _fact != "" and _showing.is_empty() and Chatter.room(sys):
 		_talk(game, _fact)
-	elif kept.size() < READY and (Game.makers.card in ["words", ""] or (kept.is_empty() and _quiet >= EVERY)):
+	elif can_ask and kept.size() < READY and (Game.makers.card in ["words", ""] or (kept.is_empty() and _quiet >= EVERY)):
 		_talk(game, "")  # (made ahead while the words model's on the card anyway; fetched back for it only once it's run dry)
-	elif _quiet >= EVERY and _showing.is_empty() and Chatter.room(sys):
+	elif Crew.settled(ship) and str(game.get("id", "")) != "" and Portrait.next(ship["crew"]) >= 0:
+		_paint_portrait(game)  # (after the talk that's ready: the painter takes the card from the words model)
+	elif can_ask and _quiet >= EVERY and _showing.is_empty() and Chatter.room(sys):
 		_show(kept.pop_front())
 
 
@@ -143,6 +155,28 @@ func _name_crew(game: Dictionary) -> void:
 		ship["crew"] = Crew.plain(cards)
 	RunLog.write("crew", {"game": game.get("id", ""), "crew": ship.get("crew", []), "asks": ship.get("crew_asks", 0)})
 	Game.save()
+
+
+## The next of the crew's portraits still due, painted beside the journey's save and kept on their card.
+func _paint_portrait(game: Dictionary) -> void:
+	var ship: Dictionary = game["ship"]
+	var card: Dictionary = ship["crew"][Portrait.next(ship["crew"])]
+	var of := Portrait.words(card)
+	_asking = true
+	var run := _runs
+	var out := SaveStore.made_folder(str(game["id"])).path_join(Portrait.file(card))
+	var made: Dictionary = await Game.makers.paint("%s's portrait" % card["id"], Portrait.ask(ship, card), out)
+	if run != _runs:
+		return
+	_asking = false
+	if made["ok"]:
+		Portrait.kept(card, str(made["path"]), of)
+	elif not _stopped(made):
+		Portrait.missed(card)
+	RunLog.write("crew_portrait", {"game": game.get("id", ""), "who": card["id"], "ok": made["ok"], "path": made["path"], "error": made["error"]})
+	if made["ok"]:
+		Game.save()
+		portrait.emit(str(card["id"]))
 
 
 ## A burst asked for: about a fact (shown as soon as it's written), or everyday talk (kept ready).

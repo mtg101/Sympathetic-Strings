@@ -211,8 +211,8 @@ func ship_from_fields() -> Dictionary:
 	if strip.humming.file() != "":  # (the hum picked in the yard; none picked, one's made from the words in flight)
 		ship_now["hum_file"] = strip.humming.file()
 	var chosen := strip.pictures.chosen
-	if chosen >= 0 and strip.pictures.paths[chosen] != "":  # (the picture picked and the player's words for its changes, kept as written)
-		ship_now["picture"] = {"path": strip.pictures.paths[chosen], "changes": (strip.pictures.changes[chosen] as Array).duplicate()}
+	if chosen >= 0 and strip.pictures.paths[chosen] != "":  # (the picture picked)
+		ship_now["picture"] = {"path": strip.pictures.paths[chosen]}
 	return ship_now
 
 
@@ -226,6 +226,9 @@ static func keep_made(game: Dictionary) -> void:
 			made[key] = SaveStore.keep_made(id, str(made[key]))
 	if game["ship"].has("hum_file"):
 		game["ship"]["hum_file"] = SaveStore.keep_made(id, str(game["ship"]["hum_file"]))
+	for person: Dictionary in game["ship"].get("crew", []):  # (the crew's portraits painted in the yard)
+		if person.has("portrait"):
+			person["portrait"] = SaveStore.keep_made(id, str(person["portrait"]))
 	var picked: Dictionary = game["ship"].get("picture", {})
 	if picked.has("path"):
 		picked["path"] = SaveStore.keep_made(id, str(picked["path"]))
@@ -469,6 +472,9 @@ func _build_ui() -> void:
 	strip.tunnelling.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(),
 			"sheet": {"wormhole_effect": (fields["wormhole_effect"] as WordsField).text.strip_edges()}}
+	strip.moving.ship_for = func() -> Dictionary:
+		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(),
+			"sheet": {"personality": (fields["personality"] as WordsField).text.strip_edges()}}
 	strip.crewing.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"crew": (fields["crew"] as WordsField).text.strip_edges()}}
 	strip.started.connect(func() -> void:

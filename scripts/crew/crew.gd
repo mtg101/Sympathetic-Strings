@@ -11,6 +11,8 @@ extends RefCounted
 ## departments. "None": nobody's aboard and the ship talks alone. With no words model they're known by their
 ## departments. Made in the yard's Crew step (crew_stage.gd), where one can be asked again or typed over; a
 ## ship launched without them gets them in flight (chatterer.gd). ASKS answers at most there (rule 1).
+##
+## Each has a portrait too (portrait.gd), kept on their card.
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 

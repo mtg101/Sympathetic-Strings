@@ -62,7 +62,9 @@ func test_one_job_on_the_card_at_a_time_and_the_words_model_lets_the_painter_hav
 	asking.call()
 	painting.call()
 	assert_bool(makers.busy()).is_true()
-	await await_millis(200)
+	var since := Time.get_ticks_msec()
+	while order.size() < 4 and Time.get_ticks_msec() - since < 5000:  # (till both are done, not a fixed wait: GitHub's runner took over 200 ms, 26 Dec)
+		await get_tree().process_frame
 	assert_array(order).is_equal(["start words", "end words", "start painter", "end painter"])
 	assert_str(makers.card).is_equal("painter")
 	assert_bool((makers.words as FakeWords).loaded).is_false()  # (beside the painter, they spilled off the card)

@@ -16,6 +16,36 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-26: The crew have faces
+
+Each of a ship's three heads of department now has a portrait. The painter (the same local model that paints the ship) makes one from the person's name, department and line, the captain's Crew line and the ship's own words, each as written, about five seconds apiece. They're painted in the yard's Crew stage, one at a time, with the person's initial on a dark square until each arrives; type over someone or ask for someone else and that face is painted again. In flight every line on the ship's channel has its speaker's face beside it (the ship's own lines carry the ship's picture), and the Ship panel shows the three. A ship launched without faces, or a journey from before today, gets them in flight when the graphics card is free.
+
+A try-out sheet of 21 portraits (the six ready-written ships' crews, plus a robot, a cat and a swarm of fireflies) came out as one consistent set of faces with no lettering. Its fault: the ship itself got into six of them, a ring round the head or a whale under the chin. One reworded ask, with the ship's words first, made that twelve, so the first wording is kept and the rest waits for the tuning round.
+
+## 2026-12-26: Engines and Movement, in place of Moves
+
+The yard's Moves stage was doing too much, so it's now two. **Engines** has the glow's colour, which way the ship faces and where the glow sits. **Movement** has how the ship bobs along: four sliders (Hover, Quickness, Lean, Sway) in place of the five ready-made ways to fly. As the stage opens the local model reads the ship's words and sets the four to start with; after that they're the player's to drag, and a dragged slider is never set over. A ship from an older journey still flies exactly as it did.
+
+Measured on twelve ships before it was kept: twelve different settings, half a second each, none unusable. Anvil ("a slab of black iron") came out still and flat, Shriek ("a racing dart") quick with deep banks, Old Mother (a ship grown like a whale) slow with a full sway. It's a little free with Sway on ships that aren't alive (a cube covered in pipes got 7 of 10): one for the tuning round.
+
+Then four changes Russell asked for on reading that. The sliders are greyed out for the half second the model takes, then the player's. The stages run Pictures, Shape, Look, Engines, Hum, Movement, Wormhole, Crew. The engines' glow has nine colours as swatches and a colour picker for any other. And the engines have seven styles in place of the one cone with sparks: Plume, Beam (a thin needle three times as long), Twin, Triple, Rings (rings of light running back, no flame), Sparks (a thick trail, no flame) and Halo (a soft glow that swells with thrust). The styles were written without being seen, so their sizes are a first guess.
+
+Russell liked the sliders' way of working, the model choosing first and the player then changing it, and asked for it in every stage. So one small shared piece now does it: as a stage opens the model is asked once, the controls are greyed out till it answers, and what the player has touched is never chosen over. Engines got it first: on twelve ships the model's picks were sensible (The Long Quiet, written with "one blue engine", got a blue beam). The colour picker has a "Custom" label so it's plain it's there to click.
+
+**Look as sliders.** The rows of ready-made finishes, wears and glows are gone from the yard. In their place are seven sliders (Shine, Metal, Brightness, Colour, Tint, Wear, Glow), four buttons for what the wear is, and a colour for the glow. Under them the lights: running lights, a beacon and a new searchlight at the nose, each a switch with its own colour, with Bright and Blink sliders. A ship from an older journey keeps its named look exactly.
+
+The model's first choice for the look took a round on the asking. Asked for all seven sliders, it greyed ships whose words only named a dark colour (the Hive, "a vast black cube… glowing green", lost its green) and called blue enamel bare metal. The ship is already painted in its colours, so the question got smaller: it no longer asks for Brightness, Colour or Tint, which stay in the middle for the player. Two more wordings traded one fault for another (every ship half worn, then every ship half metal), and it stops at the fourth: clean ships stay clean, the Hive glows green at full, Old Mother is mossed and glowing. Left for the tuning round: a few ships over-worn, bare metal missed, lights guessed.
+
+A review before the commit caught one thing that would have been felt at once: the model's first choice waits its turn for the graphics card, and the card is busy for a minute or more while the ship's shape is made, which is exactly when the Look stage is offered. So the controls are greyed out for three seconds at most; after that they're free, and a touch makes them the player's.
+
+None of the sliders, styles or lights has been seen on screen yet: the tests draw nothing.
+
+**The crew's portraits, on Russell's first look.** Three things: the cards ran off the screen in the yard (the faces are smaller there now), every face had the ship behind it (the ship's description is out of what the painter's asked: it was the only place the ship came from), and the stand-in before a face is painted was the person's initial, where an M or an F read as a gender called out (it's a plain "…" now). "Change it" came off the Pictures stage: it was never used, and it painted a different ship, not the same one changed. Eight stage names now sit across the strip, set smaller to fit; how that's laid out is for the crafting review.
+
+Also fixed: GitHub's tests had failed on the last two pushes. One test of the graphics card's queue waited a fixed fifth of a second for two jobs to finish, and GitHub's machine took longer; it now waits until they're done.
+
+Next: each ship's own way of travelling, in the Movement stage.
+
 ## 2026-12-26: Every ship comes with a crew line
 
 The Crew line was the one part of the ship sheet left blank on the six ready-written ships and on a random one. The six have theirs now ("Three old whalers who never learned to whisper"; "Travelling players picked up along the way, always rehearsing"), and a random ship gets one too. Asked to invent a crew, the local model gave "three musicians" or "three gardeners" to seven ships in ten, so who's aboard is one more roll of the dice (clockmakers, former pirates gone honest, a grandmother and her two grandchildren) and the model says what they're like on this ship.

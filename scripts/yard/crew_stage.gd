@@ -7,17 +7,31 @@ extends VBoxContainer
 ## is opened, and afresh only if the ship's words have changed since; placeholders while they're made, never a
 ## blank (rule 2); known by their departments with no words model. "None" on the Crew line: nobody, no ask.
 ## Nothing made here, a launched ship gets its crew as it flies (chatterer.gd).
+##
+## Each card has its person's portrait (Russell, 26 Dec 2026; portrait.gd has what one's painted from): painted
+## once they're named, one at a time (rule 1), a plain stand-in with their initial till it comes (rule 2), and
+## again for someone typed over (once the typing's left) or asked again. One not painted by launch, or painted
+## from words since changed, is painted in flight.
 
 const Style = preload("res://scripts/ui/style.gd")
 const Crew = preload("res://scripts/crew/crew.gd")
+const Portrait = preload("res://scripts/crew/portrait.gd")
+const Face = preload("res://scripts/crew/face.gd")
+const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
+
+const FACE := 64.0  # (96 ran the strip off the screen with three cards across: 26 Dec)
 
 ## Gives the ship as written so far: {name, description, sheet: {crew}} (the yard's fields).
 var ship_for: Callable = func() -> Dictionary: return {}
 ## The people, a card each ([] none made, or nobody aboard).
 var people: Array = []
-## Each card's parts, in order: {dept: Label, name: LineEdit, about: LineEdit, again: Button}.
+## Each card's parts, in order: {dept: Label, name: LineEdit, about: LineEdit, again: Button, face: Face}.
 var cards: Array = []
 var note: Label
+## Where the portraits are painted while the ship's being built (copied beside the save at launch).
+var folder := PicturesStage.home.path_join("crew")
+var _painting := -1  # the card whose portrait is being painted (-1 none)
+var _painter_on := false  # the round of painting is under way
 var _made_of := "-"  # the words the crew were made from ("-" none asked for)
 var _by_hand := false  # the captain has typed over a name or a line: the crew are kept as they are
 var _asking := false
@@ -35,11 +49,20 @@ func _init() -> void:
 		var box := Style.panel(10)
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(box)
+		var across := HBoxContainer.new()
+		across.add_theme_constant_override("separation", 10)
+		box.add_child(across)
+		var face := Face.new(FACE)
+		face.name = "CrewFace_%d" % (i + 1)
+		across.add_child(face)
 		var column := VBoxContainer.new()
 		column.add_theme_constant_override("separation", 4)
-		box.add_child(column)
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		across.add_child(column)
 		var dept := Style.label("", 13, Style.ACCENT)
 		dept.autowrap_mode = TextServer.AUTOWRAP_OFF
+		dept.clip_text = true  # (three cards with faces across the strip: a long department is cut short, whole on hover)
+		dept.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		column.add_child(dept)
 		var named := LineEdit.new()
 		named.name = "CrewName_%d" % (i + 1)
@@ -47,6 +70,8 @@ func _init() -> void:
 		named.placeholder_text = "Their name"
 		Style.field_look(named)
 		named.text_changed.connect(func(text: String) -> void: _typed(i, "name", text))
+		named.focus_exited.connect(paint_faces)  # (typed over: a new portrait, once the typing's done)
+		named.text_submitted.connect(func(_text: String) -> void: paint_faces(i))
 		column.add_child(named)
 		var about := LineEdit.new()
 		about.name = "CrewAbout_%d" % (i + 1)
@@ -54,6 +79,8 @@ func _init() -> void:
 		about.placeholder_text = "A line about them"
 		Style.field_look(about)
 		about.text_changed.connect(func(text: String) -> void: _typed(i, "about", text))
+		about.focus_exited.connect(paint_faces)
+		about.text_submitted.connect(func(_text: String) -> void: paint_faces(i))
 		column.add_child(about)
 		var again := Style.button("Someone else", 13)
 		again.name = "CrewAgain_%d" % (i + 1)
@@ -61,7 +88,7 @@ func _init() -> void:
 		Style.tip(again, "Ask for someone new to head this department. Or just type over the name and the line.")
 		again.pressed.connect(ask_again.bind(i))
 		column.add_child(again)
-		cards.append({"dept": dept, "name": named, "about": about, "again": again})
+		cards.append({"dept": dept, "name": named, "about": about, "again": again, "face": face})
 	note = Style.label("", 14, Style.MUTED)
 	note.name = "CrewNote"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -83,10 +110,11 @@ func made() -> bool:
 	return _made_of == words(ship_for.call()) and (not people.is_empty() or Crew.nobody(ship_for.call()))
 
 
-## The crew to go with the ship (made() first): each as typed, a name left empty known by its department.
+## The crew to go with the ship (made() first): each as typed, a name left empty known by its department; a
+## portrait that isn't of them as they are now left behind (painted in flight).
 func crew() -> Array:
 	return people.map(func(card: Dictionary) -> Dictionary:
-		var kept: Dictionary = card.duplicate()
+		var kept: Dictionary = Portrait.settled(card)
 		if str(kept["name"]).strip_edges() == "":
 			kept["name"] = Crew.plain_name(kept)
 		return kept)
@@ -100,7 +128,10 @@ func busy() -> bool:
 func open() -> void:
 	var ship: Dictionary = ship_for.call()
 	var of := words(ship)
-	if _asking or of == _made_of:
+	if _asking:
+		return
+	if of == _made_of:
+		paint_faces()  # (any portrait still to paint: stopped for something else, or typed over since)
 		return
 	if _by_hand and not people.is_empty() and not Crew.nobody(ship):
 		_made_of = of  # (the captain's own crew are kept, not made afresh from the changed words: rule 4)
@@ -127,6 +158,7 @@ func open() -> void:
 	elif people.is_empty():
 		people = Crew.plain(rolled)  # (no storyteller, or its answer no use: by their departments, yours to name)
 	_show()
+	paint_faces()
 
 
 ## Someone new asked for in card i's place: its manner and thing rolled afresh, named by the words model.
@@ -148,11 +180,68 @@ func ask_again(i: int) -> void:
 	if not read.is_empty():
 		people[i] = read
 	_show([], -1, "" if not read.is_empty() else "Nobody new could be found just now. Type over the name and the line if you like.")
+	paint_faces()
+
+
+## Whether a portrait's being painted now.
+func painting() -> bool:
+	return _painter_on
+
+
+## Every portrait still due painted, one at a time (rule 1: three at most, each tried Crew.ASKS times at most):
+## a person whose name or line is being typed waits till the typing's left (sure: the one whose typing is
+## done, Enter pressed). Stopped for something else, the rest are painted when the step's next opened.
+func paint_faces(sure := -1) -> void:
+	if _painter_on or _asking or not is_inside_tree():
+		return
+	_painter_on = true
+	while is_inside_tree() and not _asking:
+		var i := _next_face(sure)
+		if i < 0:
+			break
+		sure = -1
+		var card: Dictionary = people[i]
+		var of := Portrait.words(card)
+		_painting = i
+		_show_faces()
+		var painted: Dictionary = await Game.makers.paint("%s's portrait" % card["id"], Portrait.ask(ship_for.call(), card), folder.path_join(Portrait.file(card)))
+		_painting = -1
+		if not is_inside_tree():
+			break
+		var whose := people.find(card)  # (still aboard: not asked again or made afresh meanwhile)
+		if painted["ok"] and whose >= 0 and Portrait.words(card) == of:
+			Portrait.kept(card, str(painted["path"]), of)
+		elif not painted["ok"] and str(painted["error"]) in [Game.makers.FULL, Game.makers.Painter.STOPPED]:
+			break
+		elif not painted["ok"] and whose >= 0:
+			Portrait.missed(card)
+	_painter_on = false
+	if is_inside_tree():
+		_show_faces()
+
+
+func _next_face(sure: int) -> int:
+	for i in people.size():
+		var typing: bool = i != sure and ((cards[i]["name"] as LineEdit).has_focus() or (cards[i]["about"] as LineEdit).has_focus())
+		if Portrait.due(people[i]) and not typing:
+			return i
+	return -1
+
+
+## Each card's face as it stands: their portrait, the one before till a new one comes, else their initial.
+func _show_faces(blank := false) -> void:
+	for i in cards.size():
+		var face: Face = cards[i]["face"]
+		if i < people.size() and not blank:
+			face.show_face(Portrait.path(people[i]), Portrait.initial(people[i]), str(people[i].get("portrait_of", "")), i == _painting)
+		else:
+			face.show_face("", "")
 
 
 func _typed(i: int, what: String, text: String) -> void:
 	if i < people.size():
 		people[i][what] = text.strip_edges()
+		people[i].erase("portrait_asks")  # (someone new to paint: their tries start again)
 		_by_hand = true
 		for part: String in ["dept", "name", "about"]:
 			Style.tip(cards[i][part], Crew.details(people[i]), str(people[i]["name"]) if str(people[i]["name"]) != "" else Crew.plain_name(people[i]))
@@ -177,7 +266,8 @@ func _show(finding: Array = [], one := -1, trouble := "") -> void:
 			else:
 				(card[part] as Control).tooltip_text = ""
 		(card["again"] as Button).disabled = _asking or i >= people.size()
-		((card["dept"] as Label).get_parent().get_parent() as Control).modulate.a = 0.35 if nobody else 1.0
+		((card["face"] as Control).get_parent().get_parent() as Control).modulate.a = 0.35 if nobody else 1.0
+	_show_faces(not finding.is_empty())
 	if trouble != "":
 		note.text = trouble
 	elif nobody:

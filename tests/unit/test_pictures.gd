@@ -70,38 +70,6 @@ func test_the_picked_picture_is_ringed_in_brass_the_others_not() -> void:
 	assert_int(plain.border_width_left).is_less(ring.border_width_left)
 
 
-func test_a_change_repaints_only_the_picked_one_from_itself_its_words_kept() -> void:
-	yard.strip.go_to_pictures()
-	await _painted()
-	var pictures: Node = yard.strip.pictures
-	pictures.pick(1)
-	var asked_before: int = _painter().asked.size()
-	pictures.change_field.text = "  more barnacles "
-	pictures.find_child("AskChange", true, false).pressed.emit()
-	await _painted()
-	var asks: Array = _painter().asked.slice(asked_before)
-	assert_int(asks.size()).is_equal(1)
-	assert_str(asks[0]["prompt"]).ends_with("Change: more barnacles")
-	assert_str(asks[0]["reference"]).is_equal(pictures.paths[1])
-	assert_array(pictures.changes[1]).is_equal(["more barnacles"])
-	assert_str(pictures.change_field.text).is_empty()
-
-
-func test_at_most_one_change_waits_for_each_picture() -> void:
-	yard.strip.go_to_pictures()
-	await _painted()
-	var pictures: Node = yard.strip.pictures
-	pictures.pick(0)
-	var asked_before: int = _painter().asked.size()
-	pictures.ask_change("first")
-	pictures.ask_change("second")
-	pictures.ask_change("third")  # (replaces "second", still waiting)
-	await _painted()
-	var asks: Array = _painter().asked.slice(asked_before)
-	assert_array(asks.map(func(a: Dictionary) -> String: return a["prompt"].get_slice("Change: ", 1))).is_equal(["first", "third"])
-	assert_array(pictures.changes[0]).is_equal(["first", "second", "third"])  # (every word the player wrote, kept)
-
-
 func test_the_same_words_keep_the_set_new_words_paint_a_new_one() -> void:
 	yard.strip.go_to_pictures()
 	await _painted()
@@ -135,8 +103,6 @@ func test_painting_again_after_a_failure_paints_only_the_missing_one() -> void:
 	await _painted()
 	var pictures: Node = yard.strip.pictures
 	pictures.pick(0)
-	pictures.ask_change("more barnacles")
-	await _painted()
 	pictures.paths[2] = ""  # (as a failed picture leaves it)
 	pictures._states[2] = "failed"
 	var asked_before: int = _painter().asked.size()
@@ -144,7 +110,6 @@ func test_painting_again_after_a_failure_paints_only_the_missing_one() -> void:
 	await _painted()
 	assert_int(_painter().asked.size()).is_equal(asked_before + 1)
 	assert_int(int(_painter().asked[-1]["seed"])).is_equal(3)
-	assert_array(pictures.changes[0]).is_equal(["more barnacles"])  # (kept)
 	assert_str(pictures.paths[2]).is_not_empty()
 
 

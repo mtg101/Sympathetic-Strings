@@ -76,6 +76,13 @@ static func answer(title: String, messages: Array) -> Variant:
 				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". ":
 					readings.append("Your words, as take %d." % (readings.size() + 1))
 			said = {"readings": readings}
+		"ship look":  # (plain: as it came)
+			said = {"shine": 3, "metal": 0, "brightness": 5, "colour": 5, "tint": 5, "wear": 0, "glow": 0, "wear_kind": "grime", "glow_colour": "blue",
+				"running": false, "beacon": false, "search": false}
+		"ship engines":  # (plain: a blue plume)
+			said = {"colour": "blue", "style": "plume"}
+		"ship bob":  # (plain: a deep slow hover, leaning well into turns, no sway)
+			said = {"hover": 7, "quickness": 2, "lean": 6, "sway": 0}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":

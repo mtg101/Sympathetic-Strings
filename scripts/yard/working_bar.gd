@@ -53,7 +53,7 @@ static func words_for(what: String) -> String:
 		return "Making it whole from every side"
 	if what.begins_with("picture "):
 		var n := what.get_slice(" ", 1)
-		return "Painting your change to picture %s" % n if what.ends_with("changed") else "Painting picture %s of %d" % [n, PicturesStage.PICTURES]
+		return "Painting picture %s of %d" % [n, PicturesStage.PICTURES]
 	return "Working: " + what
 
 

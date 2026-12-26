@@ -8,6 +8,8 @@ extends Control
 signal closed  ## Back pressed
 
 const Crew = preload("res://scripts/crew/crew.gd")
+const Portrait = preload("res://scripts/crew/portrait.gd")
+const Face = preload("res://scripts/crew/face.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
@@ -15,6 +17,8 @@ const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 const WIDTH := 860.0
 ## The picture's side (the page grows by it when there's a picture).
 const PICTURE := 300.0
+## A crew member's portrait's side, under Aboard.
+const FACE := 56.0
 
 var back: Button
 ## The yard's picture of the ship (hidden when it has none).
@@ -131,8 +135,17 @@ func show_ship(ship: Dictionary) -> void:
 			var who := "%s, head of %s" % [each["name"], each["dept"]] if str(each["name"]) != Crew.plain_name(each) else str(each["name"])
 			var member := Style.label(who + (": " + about if about != "" else ""), 16)
 			member.name = "Crew_" + str(each["id"])
+			member.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			member.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			Style.tip(member, Crew.details(each), str(each["name"]))
-			_column.add_child(member)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 12)
+			var face := Face.new(FACE)  # (their portrait, a stand-in till it's painted)
+			face.name = "Face_" + str(each["id"])
+			face.show_face(Portrait.path(each), Portrait.initial(each), str(each.get("portrait_of", "")))
+			row.add_child(face)
+			row.add_child(member)
+			_column.add_child(row)
 
 
 ## The ship's picture from the yard: the one its model was made from, else the one picked ("" none:

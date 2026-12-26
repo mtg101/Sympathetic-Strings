@@ -2,6 +2,8 @@
 // picture), in a finish (how shiny, how metal), a wear (grime, rust, soot or moss from noise in the
 // model's own space, each where it gathers: underneath, in streaks, at the back, on top) and a glow (from
 // within its bright parts, pulsing, an aura at its edges, glowing seams, a shimmer, embers in cracks).
+// The Look stage's sliders (Russell, 26 Dec 2026) drive the same numbers, and three more on the colours
+// themselves: brighter or darker, greyer or more vivid, warmer or cooler; their glow is kind 7.
 // All code's (golden rule 3): the AI made the shape and its colours; this only dresses them.
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
@@ -17,7 +19,12 @@ uniform float silver = 0.0;           // how far the colour goes towards bright 
 uniform float wear = 0.0;             // 0 clean, up to 1 caked
 uniform int wear_kind = 0;            // 0 grime, 1 rust, 2 soot (at the back), 3 moss (on top)
 uniform vec3 grime : source_color = vec3(0.24, 0.19, 0.13);
-uniform int glow_kind = 0;            // 0 none, 1 within, 2 pulsing, 3 aura, 4 seams, 5 shimmer, 6 embers
+uniform int glow_kind = 0;            // 0 none, 1 within, 2 pulsing, 3 aura, 4 seams, 5 shimmer, 6 embers, 7 the slider's
+uniform float glow_amount = 0.0;      // the Glow slider, 0 to 1 (glow_kind 7)
+uniform vec3 glow_tint : source_color = vec3(0.5, 0.8, 1.0);  // the glow's colour, chosen (glow_kind 7)
+uniform float bright = 1.0;           // the Brightness slider: the model's colours darker or brighter
+uniform float vivid = 1.0;            // the Colour slider: 0 grey, 1 as painted, 2 twice as strong
+uniform vec3 tint : source_color = vec3(1.0);  // the Tint slider: warm to cool
 uniform vec3 accent : source_color = vec3(0.5, 0.8, 1.0);  // the model's own strongest colour (measured)
 uniform float scale = 6.0;            // noise across the model (set from its size)
 uniform vec3 centre = vec3(0.0);      // the model's middle and half its length, in its own space
@@ -69,6 +76,7 @@ void fragment() {
 	if (use_corners) {
 		base *= corners_srgb ? to_linear(COLOR.rgb) : COLOR.rgb;
 	}
+	base = max(mix(vec3(dot(base, vec3(0.2126, 0.7152, 0.0722))), base, vivid), vec3(0.0)) * bright * tint;
 	float high = max(base.r, max(base.g, base.b));
 	float low = min(base.r, min(base.g, base.b));
 	float strong = high > 0.0001 ? (high - low) / high : 0.0;
@@ -121,6 +129,9 @@ void fragment() {
 		float flicker = 0.65 + 0.35 * sin(TIME * 3.0 + blotch * 25.0);
 		ALBEDO = mix(ALBEDO, ALBEDO * 0.3, crack);
 		shine = vec3(1.0, 0.35, 0.08) * crack * flicker * 4.0;
+	}
+	if (glow_kind == 7) {  // its bright parts lit from inside and a soft edge, both in the chosen colour
+		shine = (mix(base, glow_tint, 0.6) * lit * 5.0 + glow_tint * rim * 1.6) * glow_amount;
 	}
 	EMISSION = shine;
 }

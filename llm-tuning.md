@@ -4,6 +4,20 @@ What's been learned about asking the local models: what each is asked, how answe
 
 What WAISAD learned about the same model is in its own `llm-tuning.md`; the parts worth knowing go here when they're first used.
 
+## 2026-12-26: The crew's portraits (one round on the frame)
+
+Klein asked for a head-and-shoulders portrait of each crew member (`portrait.gd`'s `ask`: code's frame round the name, department and line, the Crew line and the ship's description; 384 px, 2 steps, kept whole). Measured on 21 portraits, the same people and seeds both times: three crew written by hand for each of the six starting ships (so only the painter's asking is measured), and three harder (a repair robot, a cat, a swarm of fireflies). `run_tests.py --llm test_live_portraits`; the sheets and what each was asked are `reports/portraits/portraits-1.png`/`.md` and `portraits-2`.
+
+| | The person first, the ship's words last (kept) | The ship's words first, "this picture is not of the ship" |
+|---|---|---|
+| Painted | 21 of 21 | 21 of 21 |
+| A face, head and shoulders, dark ground, no text | 21 | 20 (one with lettering on a collar) |
+| The ship in the picture | 6 (Halo Wanderer's ring round all three heads, Old Mother's whale under two, the cat in its saucer) | 12 (the Hive's cube behind three, Pearl's sphere round three, the ring round three, the whale on three) |
+| The harder three | a half-machine man, a cat (in a saucer), a person among fireflies | a robot, a cat in a collar, a plain man (no swarm) |
+| A portrait, loaded | 5.5 s (median; 34 s the first, with Klein's load) | 9.7 s (median: ComfyUI started afresh, not the wording) |
+
+What's learned: whatever comes first in the ask is what Klein paints, and saying a thing isn't in the picture names it. The first frame is kept and the round stops here. Left for the plan's tuning round: the ship in about a quarter of the portraits; crews that look one age and kind ("three old whalers": one old; most faces a brown-haired adult in their thirties); a crew that isn't people painted as a person. First thing to try then: the ask without the ship's description (the Crew line and the person's own line only), which is the only place the ring and the whale come from.
+
 ## 2026-12-26: A Crew line for a random ship (one round)
 
 Russell: the Crew line was the one part of the sheet left blank on the ready-written ships and on a random one. The six ready-written ships have one written now, and the random ship's ask has a `crew` part. Measured on the same ten seeds, words only (`STRINGS_WORDS_ONLY=1 run_tests.py --llm test_live_random_ship`; `reports/random_ship/crew-before.md`, `crew-after.md`, `crew-after-2.md`):
@@ -413,6 +427,45 @@ The same five seeds; Klein paints every place but a rocky world (29 pictures: 5 
 - **Changed:** a star is "a sun, a huge sphere of glowing plasma"; the frame says "seen whole in space, alone and centred, nothing in the foreground", and no signature.
 - **After:** every star a glowing sphere in its class's colour, giants banded (a ringed one with its ring), the wreck, the station and the solar sail each as their words say. A system's wormholes look alike (one prompt from code's facts; the game gives each its own seed).
 - **What it means:** the round stops here. Giants' pictures don't always show the bands their words picked (cream and grey mostly); fine unless it shows in play.
+
+## 2026-12-26: How a ship bobs along: four dials from its words (measured once, kept)
+
+The Movement stage's one ask (`ShipMoves.bob_question`, "ship bob"): the ship's name, description and manner, and four dials to set, 0 to 10 each (Hover, Quickness, Lean, Sway), each with what its ends mean. `run_tests.py --llm test_live_ship_bob`, twelve ships (the six ready-written, six more). Record: `reports/ship_bob/bob-1.md`.
+
+| | Usable answers | Different settings | Hover | Quickness | Lean | Sway | An ask |
+|---|---|---|---|---|---|---|---|
+| bob-1 | 12 of 12 | 12 of 12 | 0 to 8 | 1 to 10 | 2 to 9 | 0 to 9 | 0.5 s |
+
+- **Reads well:** Anvil 0, 1, 2, 0; Shriek 2, 10, 9, 4; Old Mother 6, 2, 8, 9; The Eel 2, 7, 8, 9; Number Nine 2, 4, 3, 1.
+- **Left for the tuning round:** Sway given to ships that aren't alive (The Hive 7, The Patient Whaler 6, Halo Wanderer 5, Mossback 5); Lean is 8 on seven of the twelve.
+- **What it means:** kept as it is. The player drags from there, so a start that's roughly right is enough.
+
+## 2026-12-26: The crew's portraits without the ship's description (changed; its measure owed)
+
+Russell's first look at real portraits: "all the portraits have the ship behind them: just need their plain portrait". The frame's last sentence, the ship's description, is taken out (the entry below named it as the first thing to try: the only place the ring and the whale come from), and so is "no spaceship in the picture" (saying a thing isn't there names it). What's left: the person, their department and line, the Crew line, and "on a plain dark background, nothing behind them". **Not yet measured:** the same 21 portraits and seeds as portraits-2 are to be painted as portraits-3 when the card's free (Russell's game had it).
+
+## 2026-12-26: The engines' colour and style, chosen first (measured once, kept)
+
+The Engines stage's ask (`ShipMoves.engines_question`, "ship engines"): the ship's name, description and manner; a colour from code's ten (nine and "none") and a style from code's seven, by schema. Twelve ships. Record: `reports/ship_bob/engines-1-engines.md`.
+
+- **12 of 12 usable, 0.5 s an ask.** Colours: amber 5, green 2, violet 2, gold, blue, red. Styles: plume 4, halo 4, beam 2, rings 2.
+- **Reads well:** The Long Quiet ("one blue engine") blue, beam; The Hive ("glowing green") green, rings; Pearl gold, halo; Anvil red, plume.
+- **Left for the tuning round:** amber is the fallback (5 of 12); "none" never chosen, even for Old Mother, who swims; twin, triple and sparks never chosen.
+
+## 2026-12-26: The look, chosen first (one round on the asking, four wordings, stopped)
+
+The Look stage's ask (`ShipLooks.question`, "ship look"): the ship's name and description; dials 0 to 10, what the wear is, the glow's colour by name, and three lights true or false. The same twelve ships each time. Records: `reports/ship_bob/look-1-look.md` to `look-4-look.md`.
+
+| | What was asked | What it gave |
+|---|---|---|
+| look-1 | All seven dials; "5 is as painted" on brightness, colour and tint | 11 of 12 moved those three off the middle: Colour 0 on The Hive, Number Nine and Anvil (greyed), Brightness 2 on Old Mother and Upfall. Pearl's enamel Metal 10. Shine 3 on 11 of 12. Running lights on 9 of 12. |
+| look-2 | Brightness, colour and tint not asked (left as painted for the player); each dial's ends spelled out; lights false unless the words speak of them | Pearl Shine 7, Metal 0. But Wear 5 on 8 of 12 (the "5 old and used" in the ask), Number Nine Wear 10. Running lights on 6. |
+| look-3 | Wear and Metal as "0 unless the words say… then…" | Wear 0 on the clean ships. But Metal 6 on 7 of 12 (the "then 6 to 10"), Old Mother among them. Running lights on 10. |
+| look-4 (kept) | Wear from look-3, Metal from look-2 | Pearl 7, 0, 0, 0. The Hive Glow 10, green. Old Mother Wear 10 moss, Glow 8. Clean ships Wear 0 to 3. Lights: none on 6, running on 5. |
+
+- **All four: 12 of 12 usable, about 1.1 s an ask.**
+- **What it means:** the smaller question is the fix that held: the ship's colours are the painter's, so the model isn't asked about them. A number named in the ask ("5 old and used", "6 to 10") becomes the answer for most ships.
+- **Left for the tuning round** (it stops here): Wear overdone on some (Shriek 10 with soot, The Eel 7, Old Mother 10); bare metal missed (Anvil's iron 3, the Whaler's copper 3); a stray Glow 1; lights guessed, not read (Old Mother running lights and a searchlight); the glow's colour chosen even where nothing glows (harmless: unseen at Glow 0).
 
 <!-- Template for an entry:
 
