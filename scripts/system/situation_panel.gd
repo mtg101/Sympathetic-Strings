@@ -6,6 +6,12 @@ extends Control
 ## words model judges it, code rolls the outcome and any cost (trouble.gd), the words model tells it; kept and
 ## saved as it comes. The ship's thinking shows while it's asked, never a blank (rule 2). Over the system like
 ## the maps; Back or Esc closes it, and a try under way carries on and is kept.
+##
+## The crew help (Russell, 25 Dec 2026; ideas.gd): above the box, each head of department's face with one idea of
+## their own; pressing one tries it, a try like any other, marked as theirs. They're asked for once the screen's
+## open and come in when they're worded: the screen never waits for them (rule 2), and the talk gives up some
+## of its height while they're there. After a try of the captain's own is told, one of the crew says a word on
+## it under the telling, asked for once the try's kept and shown, so the next try never waits to be typed.
 
 signal closed  ## Back pressed
 signal part_changed(part: Dictionary)  ## a try's kept: the part's state may have changed (lost, back, sour)
@@ -16,11 +22,17 @@ const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const Trouble = preload("res://scripts/galaxy/trouble.gd")
 const Situation = preload("res://scripts/galaxy/situation.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
+const Ideas = preload("res://scripts/crew/ideas.gd")
+const Crew = preload("res://scripts/crew/crew.gd")
+const Portrait = preload("res://scripts/crew/portrait.gd")
+const Face = preload("res://scripts/crew/face.gd")
 
 const WIDTH := 620.0
 const SIDE := 250.0  # each side panel's width
 const TALK := 400.0  # the talk's height
 const BUBBLE := 500.0  # the widest a speech bubble's words get
+const IDEA_HEIGHT := 112.0  # a crew member's idea card; the talk is that much shorter while there are any
+const IDEA_FACE := 32.0
 ## How each mark's shown, and what code's roll is called.
 const FIT_COLOURS := {"good": Color(0.55, 0.85, 0.55), "fair": Color(0.85, 0.8, 0.5), "poor": Color(0.85, 0.5, 0.45)}
 const OUTCOME_COLOURS := {"works": Color(0.5, 0.88, 0.55), "works at a cost": Color(0.95, 0.78, 0.4), "goes wrong": Color(0.95, 0.5, 0.45)}
@@ -44,8 +56,14 @@ var tries: VBoxContainer
 var thinking: Label
 var box: LineEdit
 var try_button: Button
+## The crew's ideas for this place: a heading, and a card each (a button: pressed, it's tried).
+var ideas_box: VBoxContainer
+var ideas_head: Label
+var ideas_row: HBoxContainer
 var _scroll: ScrollContainer
 var _busy := false
+## The places whose ideas are being asked for now ("<system>/<place>").
+var _thinking_of := {}
 
 
 func _ready() -> void:
@@ -126,6 +144,17 @@ func _ready() -> void:
 	# (the talk's length is only known once its wrapped words are laid out, a frame or two after they're added:
 	# whenever it changes, the newest is brought into view)
 	_scroll.get_v_scroll_bar().changed.connect(_to_the_end)
+	ideas_box = VBoxContainer.new()
+	ideas_box.name = "Ideas"
+	ideas_box.add_theme_constant_override("separation", 6)
+	ideas_box.visible = false
+	column.add_child(ideas_box)
+	ideas_head = _head("")
+	ideas_box.add_child(ideas_head)
+	ideas_row = HBoxContainer.new()
+	ideas_row.name = "IdeaCards"
+	ideas_row.add_theme_constant_override("separation", 8)
+	ideas_box.add_child(ideas_row)
 	thinking = Style.label("", 16, Style.MUTED)
 	thinking.name = "Thinking"
 	column.add_child(thinking)
@@ -171,6 +200,7 @@ func show_situation(in_game: Dictionary, sys: Dictionary, id: String) -> void:
 	goal.visible = aim != ""
 	_show_ship(in_game.get("ship", {}))
 	_refresh()
+	_ask_ideas()
 	if visible and not _busy:
 		box.grab_focus.call_deferred()
 
@@ -251,18 +281,131 @@ func _side(text: String, font_size: int, colour: Color) -> Label:
 	return made
 
 
-## Tries what the captain typed: judged, rolled, told, kept. Does nothing while one's under way or nothing's typed.
-func try_it(attempt: String) -> void:
+## The crew's ideas for this place asked for, if they're wanted and not being asked for already: kept with the
+## place and shown when they come. The screen's whole and usable meanwhile.
+func _ask_ideas() -> void:
+	var sys := system
+	var id := place_id
+	var ship: Dictionary = game.get("ship", {})
+	var key := "%s/%s" % [sys.get("id", ""), id]
+	if _thinking_of.has(key) or not Ideas.wanted(ship, sys, id):
+		return
+	_thinking_of[key] = true
+	_show_ideas()
+	var part := Trouble.part_at(sys, id)
+	var q := Ideas.question(ship, sys, id, int(game["galaxy"]["seed"]))
+	var reply: Dictionary = await Game.makers.ask("crew ideas", q["messages"], q["schema"])
+	_thinking_of.erase(key)
+	var stopped := str(reply.get("error", "")) in [Game.makers.FULL, Game.makers.Words.STOPPED]
+	if Ideas.apply(part, q["crew"], reply, stopped):
+		Game.save()
+	RunLog.write("crew_ideas", {"system": sys.get("id", ""), "at": id, "ok": reply["ok"], "ideas": part.get("ideas", []), "asks": part.get("ideas_asks", 0)})
+	if sys == system and id == place_id:
+		_show_ideas()
+
+
+## The crew's ideas still open here, a card each: their face, who they are, the idea; pressed, it's tried. A line
+## saying they're thinking while they're asked; nothing at all when there are none.
+func _show_ideas() -> void:
+	for child in ideas_row.get_children():
+		ideas_row.remove_child(child)
+		child.queue_free()
+	var part := Trouble.part_at(system, place_id)
+	var open := Ideas.open(part)
+	var asking := _thinking_of.has("%s/%s" % [system.get("id", ""), place_id]) and str(part.get("state", "")) == "lost"
+	ideas_box.visible = asking or not open.is_empty()
+	ideas_row.visible = not open.is_empty()
+	ideas_head.text = "YOUR CREW'S IDEAS: PRESS ONE TO TRY IT" if not open.is_empty() else "YOUR CREW ARE THINKING IT OVER…"
+	_scroll.custom_minimum_size.y = TALK - (IDEA_HEIGHT if not open.is_empty() else 0.0)
+	for each: Dictionary in open:
+		ideas_row.add_child(_idea_card(each))
+
+
+## One idea as a card: a button the whole of it, the person's face and name over their idea (whole on hover).
+func _idea_card(idea: Dictionary) -> Button:
+	var who := str(idea["who"])
+	var card := Button.new()
+	card.name = "Idea_%s" % who
+	card.custom_minimum_size = Vector2(0, IDEA_HEIGHT)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	card.disabled = _busy
+	card.pressed.connect(take_idea.bind(who))
+	var inside := MarginContainer.new()
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "right", "top", "bottom"]:
+		inside.add_theme_constant_override("margin_" + side, 8)
+	card.add_child(inside)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 4)
+	inside.add_child(rows)
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 8)
+	rows.add_child(top)
+	top.add_child(_face_of(who, IDEA_FACE))
+	var person := _crew_card(who)
+	var called := Style.label("%s\n%s" % [Crew.called(game, who), str(person.get("dept", "")).capitalize()], 12, Style.COOL)
+	called.name = "Who"
+	called.autowrap_mode = TextServer.AUTOWRAP_OFF
+	called.clip_text = true
+	called.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	called.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(called)
+	var says := Style.label(str(idea["idea"]), 13, Style.WORDS)
+	says.name = "Says"
+	says.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	says.max_lines_visible = 3
+	says.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	says.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(says)
+	Style.tip(card, "%s\n\nPress to try it: judged and rolled like any try of your own." % str(idea["idea"]), "%s's idea" % Crew.called(game, who))
+	return card
+
+
+## One of the crew by id ({} nobody known).
+func _crew_card(who: String) -> Dictionary:
+	for each: Dictionary in game.get("ship", {}).get("crew", []):
+		if str(each["id"]) == who:
+			return each
+	return {}
+
+
+## Someone's face at this size: their portrait, or the stand-in till it's painted.
+func _face_of(who: String, side: float) -> Face:
+	var face := Face.new(side)
+	var person := _crew_card(who)
+	face.show_face(Portrait.path(person), Portrait.initial(person) if not person.is_empty() else "", str(person.get("portrait_of", "")))
+	return face
+
+
+## One of the crew's ideas taken: tried, as theirs. Nothing while a try's under way.
+func take_idea(who: String) -> void:
+	var part := Trouble.part_at(system, place_id)
+	if _busy or str(part.get("state", "")) != "lost":
+		return
+	var idea := Ideas.take(part, who)
+	if idea != "":
+		try_it(idea, who)
+
+
+## Tries what the captain typed, or (by: whose) an idea of the crew's: judged, rolled, told, kept. Does nothing
+## while one's under way or nothing's typed.
+func try_it(attempt: String, by := "") -> void:
 	attempt = attempt.strip_edges().left(Situation.TRY_LIMIT)
 	var part := Trouble.part_at(system, place_id)
 	if attempt == "" or _busy or str(part.get("state", "")) != "lost":
 		return
 	_busy = true
-	box.text = ""
+	if by == "":
+		box.text = ""
 	var sys := system
 	var id := place_id
 	var ship: Dictionary = game.get("ship", {})
-	_refresh(attempt)
+	var whose := Crew.called(game, by) if by != "" else ""
+	_refresh(attempt, whose)
 	thinking.text = "The ship weighs it up…"
 	var q := Situation.judge(ship, sys, id, attempt)
 	var judged: Dictionary = await Game.makers.ask("situation judge", q["messages"], q["schema"])
@@ -283,7 +426,11 @@ func try_it(attempt: String) -> void:
 	if telling == "":
 		telling = Situation.said_plainly(rolled, paid, put_right)
 	var state := Trouble.keep(part, attempt, str(fit[0]), kept, paid, telling, str(fit[1]))
-	RunLog.write("situation_try", {"system": sys["id"], "at": id, "attempt": attempt, "fit": fit[0], "why": fit[1], "outcome": rolled,
+	var latest: Dictionary = part["tries"][-1]
+	if by != "":
+		latest["by"] = by  # (whose idea it was: said in the talk, on the channel and in the log)
+		latest["by_name"] = whose
+	RunLog.write("situation_try", {"system": sys["id"], "at": id, "attempt": attempt, "by": by, "fit": fit[0], "why": fit[1], "outcome": rolled,
 		"cost": paid, "state": state})
 	Game.save()
 	_busy = false
@@ -293,6 +440,27 @@ func try_it(attempt: String) -> void:
 		_refresh()
 		if visible and state == "lost":
 			box.grab_focus.call_deferred()
+	if by == "" and told["ok"]:
+		_ask_word(sys, id, part, latest)  # (not waited for: the captain can be typing the next try)
+
+
+## One of the crew's word on a try of the captain's own, asked for once the try's kept and shown; kept on the
+## try and shown under its telling when it comes. Who speaks is code's dice.
+func _ask_word(sys: Dictionary, id: String, part: Dictionary, t: Dictionary) -> void:
+	var ship: Dictionary = game.get("ship", {})
+	var person := Ideas.speaker(int(game["galaxy"]["seed"]), sys, part, ship.get("crew", []))
+	if person.is_empty():
+		return
+	var q := Ideas.word_question(ship, sys, id, person, t)
+	var reply: Dictionary = await Game.makers.ask("crew word", q["messages"], q["schema"])
+	var says := Ideas.word_of(reply.get("data", null)) if reply["ok"] else ""
+	RunLog.write("crew_word", {"system": sys.get("id", ""), "at": id, "who": person["id"], "says": says})
+	if says == "":
+		return
+	t["word"] = {"who": str(person["id"]), "says": says}
+	Game.save()
+	if sys == system and id == place_id and not _busy:
+		_refresh()
 
 
 ## Whether a try's being judged or told now.
@@ -305,8 +473,9 @@ func _to_the_end() -> void:
 	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
 
-func _refresh(pending := "") -> void:
+func _refresh(pending := "", pending_by := "") -> void:
 	_show_dash()
+	_show_ideas()
 	for child in tries.get_children():
 		tries.remove_child(child)  # (out at once: left in till freed, the old talk's height was measured with the new)
 		child.queue_free()
@@ -314,7 +483,7 @@ func _refresh(pending := "") -> void:
 	for t in part.get("tries", []):
 		_add_try(t)
 	if pending != "":
-		_add_try({"attempt": pending})
+		_add_try({"attempt": pending, "by_name": pending_by})
 	elif part.get("tries", []).is_empty():
 		tries.add_child(Style.label("Nothing tried yet. Say what you do: your ship's own nature counts for a lot.", 16, Style.MUTED))
 	var state := str(part.get("state", ""))
@@ -335,7 +504,12 @@ func _refresh(pending := "") -> void:
 ## One try, as two bubbles: the captain's words on the right; on the left how it went, in its outcome's colour (its
 ## heading, the telling, the judge's mark and why under it, any cost), the mark's odds on hover.
 func _add_try(t: Dictionary) -> void:
-	tries.add_child(_bubble([Style.label(str(t["attempt"]), 17, Style.ACCENT)], Style.ACCENT, true))
+	var mine: Array = [Style.label(str(t["attempt"]), 17, Style.ACCENT)]
+	if str(t.get("by_name", "")) != "":
+		var whose := Style.label(("%s's idea" % t["by_name"]).to_upper(), 12, Style.COOL)
+		whose.name = "Whose"
+		mine.push_front(whose)
+	tries.add_child(_bubble(mine, Style.ACCENT, true))
 	if str(t.get("told", "")) == "":
 		return
 	var outcome := str(t.get("outcome", ""))
@@ -359,6 +533,32 @@ func _add_try(t: Dictionary) -> void:
 	odds_said += " The ship judges how well a try fits it and this place; the dice do the rest. Three tries that help put a place right."
 	Style.tip(bubble, odds_said, "How it went")
 	tries.add_child(bubble)
+	var word: Dictionary = t.get("word", {})
+	if str(word.get("says", "")) != "":
+		tries.add_child(_word(word))
+
+
+## One of the crew's word on a try, under its telling: their face, their name, what they say.
+func _word(word: Dictionary) -> Control:
+	var who := str(word.get("who", ""))
+	var row := HBoxContainer.new()
+	row.name = "Word"
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(_face_of(who, IDEA_FACE))
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	row.add_child(lines)
+	var called := Style.label(Crew.called(game, who), 12, Style.MUTED)
+	called.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lines.add_child(called)
+	var says := Style.label(str(word["says"]), 15, Style.WORDS)
+	says.name = "Says"
+	says.custom_minimum_size = Vector2(BUBBLE, 0)
+	lines.add_child(says)
+	var about := Crew.hover(game, who)
+	if not about.is_empty():
+		Style.tip(says, str(about["text"]), str(about["heading"]))
+	return row
 
 
 ## A speech bubble holding lines, edged in colour: the captain's (mine) to the right, the reply to the left.

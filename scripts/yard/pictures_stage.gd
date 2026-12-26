@@ -139,6 +139,12 @@ func busy() -> bool:
 	return _states.has("painting") or _states.has("")
 
 
+## No picture could be painted, and none's picked: the ship flies as the yard's own, so the stage counts as
+## done (launch never waits on a maker that can't answer); crafting again tries once more.
+func gave_up() -> bool:
+	return chosen < 0 and not busy() and _states.has("failed")
+
+
 func _paint_all(this_set: int) -> void:
 	for i in PICTURES:
 		if this_set != _set:

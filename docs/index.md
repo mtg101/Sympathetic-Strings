@@ -16,6 +16,14 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-26: The crew have ideas
+
+The Deal with it screen, where the captain types what to try at a place in trouble, now has the crew on it. Each head of department offers one idea of their own, on a card with their portrait; press a card and it's tried as theirs. The local model words the ideas from the ship as the player wrote it, the place, what's been tried and who each person is; code gives each of the three a different approach by its dice ("sly", "by the book", "asking it nicely"), so they don't all say the same thing. An idea taken is a try like any other: the same judge, the same dice, no better odds. The talk, the ship's channel and the captain's log all say whose idea it was.
+
+When the try is the captain's own, one of the crew says a line about it under the telling. The screen never waits for any of this: it opens as before, the cards arrive a second or two later, and the next try can be typed while the crew member's line is still being written.
+
+One live look on six ships before anyone's played it: eighteen ideas, none useless, about two seconds for the three. The Patient Whaler's grumpy navigator: "Sing that lost whale-song back through our pipes; maybe the old sadness will calm whatever is scared in the frame." The judge marked seven of the eighteen good and ten fair, against fair every time for a plain "go closer and scan it", so the crew's ideas are a little better than not thinking, and not a way to win without thinking. Whether they stop the captain having ideas of their own is for the first play to say.
+
 ## 2026-12-26: The crew have faces
 
 Each of a ship's three heads of department now has a portrait. The painter (the same local model that paints the ship) makes one from the person's name, department and line, the captain's Crew line and the ship's own words, each as written, about five seconds apiece. They're painted in the yard's Crew stage, one at a time, with the person's initial on a dark square until each arrives; type over someone or ask for someone else and that face is painted again. In flight every line on the ship's channel has its speaker's face beside it (the ship's own lines carry the ship's picture), and the Ship panel shows the three. A ship launched without faces, or a journey from before today, gets them in flight when the graphics card is free.
@@ -58,7 +66,9 @@ Russell tried all of it the same day (the Look sliders and lights, the Engines a
 
 The README's list of everything built had grown into one paragraph of thirty sentences; it's three short lists now.
 
-Next: every stage done, in order, before launch.
+**Every stage before launch.** The third job. Launch used to work at any moment, with a question ("Finish it for me and launch") and the rest made as you flew. Now each stage's Next stays grey till the stage has its choice, the stage names tick as they're done, and Launch lights only after the last, its tip listing what's left till then. Shape is the one real wait: the stages after it are fitted to the finished shape, so they wait for it, and the stage counts down from about a minute (Russell: rule 2 is about the game once it starts). In Hum, Movement and Wormhole the first take is picked for you, as the first picture always was. A stage whose model can't answer still counts, with what the ship flies with instead said on the stage (the yard's own ship, the plain hum), so a missing model never blocks launch for good. New pictures from new words send every later stage round again; a changed Hum line re-makes only the hum.
+
+Next: what was made in flight for a ship that left early comes out, then larger previews for the wormhole and the way of travelling.
 
 ## 2026-12-26: Every ship comes with a crew line
 

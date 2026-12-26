@@ -214,6 +214,22 @@ The galleon and submarine stay a galleon and a submarine in every frame, floatin
 
 **What it means:** told a clause "follows the word but", the 9B writes the word; shown how the two are printed, and given two costs to copy the shape of, it doesn't. Every offer used both its ingredients and none repeated the whaler's keynote, though nearly all lean on its brass pipes and its sad songs (its own words: rule 4 kept, perhaps too eagerly). One round, and it stops. Left for the plan's round on the asking, if they read badly in play: gifts that say what the ship does without saying what use it is ("it hums V's silence against the rock"); costs still heavier than a nuisance ("it eats all hope from crew dreams"); a gift beginning with a small letter or "They" for one thing.
 
+## 2026-12-26: The crew's help with a trouble (first look, nothing changed)
+
+`tests/live/test_live_crew_ideas.gd` (`run_tests.py --llm test_live_crew_ideas`): the six starting ships, each in a system of its own (seeds 11 to 16) worded as the game words it and with a crew made as the game asks; at the first place the trouble sends it, the crew's three ideas (`ideas.gd`), each judged as a try would be; then a plain try of the captain's ("Go in closer, carefully, and scan it") judged, rolled and told, and one of the crew's word on it. `reports/crew_ideas_live/ideas-1.md`. A first look to see the asks work on the 9B before Russell plays; no round on the asking (that's the plan's tuning round).
+
+| Measured on the six ships (18 ideas, 6 words) | `ideas-1` |
+|---|---|
+| Ideas answers of no use; ideas missing | 0; 0 |
+| Ideas over the 18 words asked | 5 (3 of them past 130 letters and cut mid-sentence: the cut's now 170, the ask unchanged) |
+| Ideas or words beginning with the speaker's name | 0 |
+| Ideas giving the ship something it hasn't (rule 4) | 0 (nearest: "my secret spice mix" in Pearl's core) |
+| The judge on the crew's ideas | 7 good, 10 fair, 1 poor |
+| The judge on the plain try | 0 good, 6 fair, 0 poor |
+| An ideas ask; a word | 1.8 s; 0.6 s (the 9B loaded) |
+
+**What it means:** both asks work first time and are quick. The three ideas at a place are told apart, mostly by code's approach ("asking it nicely" got a prayer, judged poor; "bold, all at once" got "seize the fractured resonance"), and the ones that use the ship's own nature are the ones judged good (the Whaler's navigator: "Sing that lost whale-song back through our pipes"). So the ideas do run better than a plain try, but not all good: the risk that the captain stops thinking is there to watch in play, not settled. Faults for the tuning round: a head's idea often comes from their rolled thing, or someone else's, more than their department (Pearl's head of science with a "secret spice mix", The Long Quiet's cook with "a stew of forgotten omens"); the word tends to retell the try, and once told the captain what they should have done ("Your scan missed the pipes; they could have sung back the lost part"), which is the teller's own fault leaking through (the telling it was given said the same). The teller's known faults show again here: "{The Long Quiet}" in braces, "this fair yet incomplete effort", "as the ship would say to you".
+
 ## 2026-12-25: The ship's crew and channel (first look, one round)
 
 `tests/live/test_live_chatter.gd` (`run_tests.py --llm test_live_chatter`): the six starting ships each given a crew as the game asks (`crew.gd`), the last three with a Crew line written ("Six old whalers who never learned to whisper"; "My sister Odile flies her; the cook is a retired opera singer"; "A doctor who hates space and two cadets"), then two bursts each as the game asks (`chatter.gd`): one about a fact, one everyday. `reports/chatter_live/live-1.md` (before) and `live-2.md` (after).

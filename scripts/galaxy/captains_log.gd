@@ -48,7 +48,8 @@ static func facts(game: Dictionary, sys: Dictionary) -> Dictionary:
 			var went := str(WENT.get(str(tries[i]["outcome"]), "it went wrong"))
 			if not cost.is_empty():
 				went += " (%s, %s)" % [cost["what"], cost["lasts"]]
-			lines.append("At %s%s, the captain tried: \"%s\": %s." % [where, " (%s)" % title if title != "" else "", _cut(str(tries[i]["attempt"]), TRY_LIMIT), went])
+			var whose := " %s's idea" % tries[i]["by_name"] if str(tries[i].get("by_name", "")) != "" else ""
+			lines.append("At %s%s, the captain tried%s: \"%s\": %s." % [where, " (%s)" % title if title != "" else "", whose, _cut(str(tries[i]["attempt"]), TRY_LIMIT), went])
 		if str(part["state"]) != str(before.get("states", {}).get(key, "lost")):
 			var sour := str(part["state"]) == "sour"
 			var called := str(Trouble.PART_NAMES[key])

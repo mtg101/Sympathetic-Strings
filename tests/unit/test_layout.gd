@@ -131,20 +131,6 @@ func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
 		assert_float(yard.strip.get_global_rect().position.y).is_greater(SCREEN.size.y * 0.45)  # (under the ship, not over it)
 
 
-func test_the_question_on_launching_early_fits() -> void:
-	FakeTime.scale = 0.0  # (its opening ship written at once)
-	var yard: Node = await _scene("res://scenes/yard.tscn")
-	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
-		if not yard.writing:
-			break
-		await get_tree().process_frame
-	yard.ask_launch()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	assert_object(yard.launch_check).is_not_null()
-	assert_array(problems(yard)).is_empty()
-
-
 func test_the_system_screen_fits() -> void:
 	Game.new_game({"name": "Moth"}, 5)
 	var view: Node = await _scene("res://scenes/system.tscn")

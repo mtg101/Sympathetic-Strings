@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
-## Launching early (yard.gd's ask_launch, builder_strip.gd's unfinished and finish_for_player), on the fakes:
-## with nothing painted, asked whether to fly the yard's own ship; with a picture picked, told what will be
-## done for them (its shape made in flight, its look and how it moves as they stand), and finishing starts
-## its shape; nothing left, and no question, once every step's been seen.
+## Every stage done, in order, before launch (builder_strip.gd's done, left_to_do and _gate; yard.gd's
+## ask_launch and _check_launch), on the fakes: Launch is off and says what's left till the last stage is
+## done; each stage's Next waits for its stage; the first take is picked for the player in Hum, Movement and
+## Wormhole; a stage whose maker can't answer still counts, so launch is never blocked for good; and new
+## pictures from new words send every later stage round again.
 
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
@@ -38,68 +39,90 @@ func after_test() -> void:
 	DirAccess.remove_absolute(FOLDER)
 
 
-func test_launching_with_nothing_painted_asks_first_and_keep_building_stays() -> void:
+func test_launch_is_off_and_says_what_is_left_till_every_stage_is_done() -> void:
+	await get_tree().process_frame
+	assert_bool(yard.launch.disabled).is_true()
+	assert_array(yard.strip.left_to_do()).contains_exactly(["Pictures", "Shape", "Look", "Engines", "Hum", "Movement", "Wormhole", "Crew"])
+	yard._check_launch()
+	assert_str(yard.launch.tooltip_text).contains("Still to do before it can fly: Pictures, Shape")
 	yard.ask_launch()
-	assert_object(yard.launch_check).is_not_null()
-	var words: Label = yard.launch_check.find_child("LaunchCheckWords", true, false)
-	assert_str(words.text).contains("yard's own plain ship")
-	assert_str((yard.launch_check.find_child("GoOn", true, false) as Button).text).is_equal("Launch in the yard's ship")
-	yard.launch_check.find_child("Stay", true, false).pressed.emit()
-	assert_object(yard.launch_check).is_null()
-	assert_dict(Game.current).is_empty()  # (nothing launched)
+	assert_dict(Game.current).is_empty()  # (nothing launched, and nothing asked: there's no launching early)
+	assert_object(yard.find_child("LaunchCheck", true, false)).is_null()
 
 
-func test_launching_at_the_pictures_says_what_will_be_done_and_finishing_starts_the_shape() -> void:
+func test_each_next_waits_for_its_stage_and_launch_for_the_last() -> void:
 	yard.strip.go_to_pictures()
+	assert_bool(_next("ToShape").disabled).is_true()  # (no picture yet)
 	await _until(func() -> bool: return not yard.strip.pictures.busy())
-	var undone: Dictionary = yard.strip.unfinished()
-	assert_bool(undone["painted"]).is_true()
-	var left: Array = undone["left"]
-	assert_int(left.size()).is_equal(8)
-	assert_str(left[0]).contains("made into its 3D shape while you fly")
-	assert_str(left[1]).is_equal("Its look: as painted, clean, with no lights.")
-	assert_str(left[2]).is_equal("Its engines: blue, where the game finds its back.")
-	assert_str(left[3]).contains("Its hum: made for it from your words as you fly")
-	assert_str(left[4]).is_equal("How it moves: steady.")
-	assert_str(left[5]).contains("How it travels: as every ship does")
-	assert_str(left[6]).contains("Its wormholes: read from what you wrote")
-	assert_str(left[7]).contains("Its crew: found for it from your words as you fly")
-	yard.ask_launch()
-	assert_str((yard.launch_check.find_child("GoOn", true, false) as Button).text).is_equal("Finish it for me and launch")
-	assert_int(yard.launch_check.find_children("*", "Label", true, false).size()).is_equal(10)  # (its title, its words, the eight things left)
-	yard.strip.finish_for_player()
-	assert_bool(Game.ship_works.busy()).is_true()  # (its shape being made, to carry on in flight)
-	assert_str(yard.ship_from_fields()["model"]["picture"]).is_not_empty()
-
-
-func test_nothing_is_left_once_every_step_has_been_seen() -> void:
-	await _to_shape()
-	yard.find_child("ToLook", true, false).pressed.emit()
-	yard.strip.looks.sliders["glow"].value = 0.5
-	assert_str(yard.strip.unfinished()["left"][0]).is_equal("Its engines: blue, where the game finds its back.")
-	yard.find_child("ToEngines", true, false).pressed.emit()  # (the order: Pictures, Shape, Look, Engines, Hum, Movement, Wormhole, Crew)
-	assert_str(yard.strip.unfinished()["left"][0]).contains("Its hum")
-	yard.find_child("ToHum", true, false).pressed.emit()
+	await get_tree().process_frame
+	assert_bool(_next("ToShape").disabled).is_false()  # (the first painted is picked for you)
+	_next("ToShape").pressed.emit()
+	await get_tree().process_frame
+	assert_bool(_next("ToLook").disabled).is_true()  # (its look waits for the finished shape)
+	assert_str(yard.strip.shape.left.text).contains("left")  # (and the stage says about how long that is)
+	await _until(func() -> bool: return yard.strip.model_path != "")
+	await get_tree().process_frame
+	assert_bool(_next("ToLook").disabled).is_false()
+	assert_array(yard.strip.left_to_do()).contains_exactly(["Look", "Engines", "Hum", "Movement", "Wormhole", "Crew"])
+	_next("ToLook").pressed.emit()
+	await get_tree().process_frame
+	assert_bool(_next("ToEngines").disabled).is_false()  # (seen: the storyteller's first choice stands unless changed)
+	_next("ToEngines").pressed.emit()
+	_next("ToHum").pressed.emit()
 	await _until(func() -> bool: return yard.strip.humming.chosen == 0)  # (five made from its words, the first picked)
-	assert_str(yard.strip.unfinished()["left"][0]).is_equal("How it moves: steady.")
-	yard.find_child("ToMoves", true, false).pressed.emit()
-	assert_bool(yard.strip.moving.busy()).is_true()
-	assert_bool((yard.strip.moving.bob_sliders["hover"] as HSlider).editable).is_false()  # (greyed out till the words model has set them)
-	await _until(func() -> bool: return not yard.strip.moving.busy())
-	assert_bool((yard.strip.moving.bob_sliders["hover"] as HSlider).editable).is_true()  # (then the player's to drag)
-	assert_str(yard.strip.moving.bob_note.text).contains("Set from your ship's words")
-	assert_float(yard.strip.moving.bob_sliders["hover"].value).is_equal_approx(0.7, 0.001)
-	assert_str(yard.strip.unfinished()["left"][0]).contains("How it travels")
+	await get_tree().process_frame
+	assert_bool(_next("ToMoves").disabled).is_false()
+	_next("ToMoves").pressed.emit()
+	await get_tree().process_frame
+	assert_bool(_next("ToWormhole").disabled).is_true()  # (its five ways of travelling are still being made)
 	await _until(func() -> bool: return not yard.strip.travelling.busy())
-	yard.strip.travelling.pick(0)
-	assert_str(yard.strip.unfinished()["left"][0]).contains("Its wormholes")
-	yard.find_child("ToWormhole", true, false).pressed.emit()
+	assert_int(yard.strip.travelling.chosen).is_equal(0)  # (the first picked for you)
+	assert_bool(yard.strip.travelling.made()).is_true()
+	await get_tree().process_frame
+	_next("ToWormhole").pressed.emit()
 	await _until(func() -> bool: return not yard.strip.tunnelling.busy())
-	yard.strip.tunnelling.pick(0)
-	assert_str(yard.strip.unfinished()["left"][0]).contains("Its crew")
-	yard.find_child("ToCrew", true, false).pressed.emit()
-	await _until(func() -> bool: return yard.strip.crewing.made())
-	assert_array(yard.strip.unfinished()["left"]).is_empty()  # (Launch goes straight off)
+	assert_int(yard.strip.tunnelling.chosen).is_equal(0)
+	await get_tree().process_frame
+	assert_array(yard.strip.left_to_do()).contains_exactly(["Crew"])
+	yard._check_launch()
+	assert_bool(yard.launch.disabled).is_true()  # (one stage to go)
+	_next("ToCrew").pressed.emit()
+	await _until(func() -> bool: return yard.strip.left_to_do().is_empty())
+	assert_array(yard.strip.left_to_do()).is_empty()
+	yard._check_launch()
+	assert_bool(yard.launch.disabled).is_false()
+	assert_bool(yard.strip.made_so_far().all(func(row: Dictionary) -> bool: return row["done"])).is_true()
+	assert_str(yard.ship_from_fields()["model"]["whole"]).is_not_empty()  # (whole when it flies)
+
+
+func test_a_stage_whose_maker_cannot_answer_still_counts() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return yard.strip.model_path != "")
+	yard.strip.go_to_hum()
+	await _until(func() -> bool: return yard.strip.humming.chosen == 0)
+	assert_bool(yard.strip.done("hum")).is_true()
+	yard.strip.humming.chosen = -1
+	assert_bool(yard.strip.done("hum")).is_false()
+	yard.strip.humming.gave_up = true  # (as when no hum could be made: the plain hum goes with the ship)
+	assert_bool(yard.strip.done("hum")).is_true()
+	yard.strip.model_path = ""
+	assert_bool(yard.strip.done("shape")).is_false()
+	yard.strip.shape.failed = true  # (as when the shape couldn't be made: it flies as the yard's own ship)
+	assert_bool(yard.strip.done("shape")).is_true()
+	assert_dict(yard.strip.model()).is_empty()
+
+
+func test_new_pictures_from_new_words_send_the_later_stages_round_again() -> void:
+	await _to_shape()
+	await _until(func() -> bool: return yard.strip.model_path != "")
+	yard.strip.go_to_look()
+	yard.strip.go_to_engines()
+	assert_bool(yard.strip.done("look")).is_true()
+	yard.description.text = "A different ship altogether, all glass."
+	yard.strip.resume()
+	assert_str(yard.strip.stage).is_equal("pictures")
+	assert_bool(yard.strip.done("look")).is_false()
+	assert_bool(yard.strip.done("engines")).is_false()
 
 
 func _to_shape() -> void:
@@ -113,3 +136,7 @@ func _until(done: Callable) -> void:
 	await get_tree().process_frame
 	while not done.call() and Time.get_ticks_msec() - since < 5000:
 		await get_tree().process_frame
+
+
+func _next(called: String) -> Button:
+	return yard.find_child(called, true, false)

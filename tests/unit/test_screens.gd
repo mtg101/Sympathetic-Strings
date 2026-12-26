@@ -85,13 +85,14 @@ func test_the_yard_makes_a_ship_from_its_fields() -> void:
 		if not yard.writing:
 			break
 		await get_tree().process_frame
-	assert_bool(yard.launch.disabled).is_false()  # it starts as a random ship, ready to launch
+	assert_bool(yard.craft_button.disabled).is_false()  # it starts as a random ship, ready to craft
+	assert_bool(yard.launch.disabled).is_true()  # (Launch waits for every stage of the crafting)
 	assert_str(yard.ship_from_fields()["name"]).is_not_empty()
 	yard.fill({})
-	assert_bool(yard.launch.disabled).is_true()  # no name now
+	assert_bool(yard.craft_button.disabled).is_true()  # no name now
 	yard.name_field.text = "  The Patient Whaler "
 	yard.name_field.text_changed.emit(yard.name_field.text)
-	assert_bool(yard.launch.disabled).is_false()
+	assert_bool(yard.craft_button.disabled).is_false()
 	yard.description.text = "An old whaler, refitted."
 	yard.fields["hum"].text = "Low, with a groan"
 	yard.keynote.text = "A greenhouse"

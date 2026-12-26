@@ -144,7 +144,7 @@ func test_the_picked_picture_shows_large_while_its_shape_is_made_then_the_ship()
 	var shown := (yard.preview.texture as ImageTexture).get_image()
 	var picked := Image.load_from_file(yard.strip.pictures.paths[yard.strip.pictures.chosen])
 	assert_bool(shown.get_data() == picked.get_data()).is_true()
-	assert_bool((yard.find_child("ToLook", true, false) as Button).disabled).is_false()  # (its look picked meanwhile)
+	assert_bool((yard.find_child("ToLook", true, false) as Button).disabled).is_true()  # (its look waits for the finished shape)
 	await _until(func() -> bool: return Game.ship_works.whole != "")
 	await get_tree().process_frame
 	assert_bool(yard.preview.visible).is_false()

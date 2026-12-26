@@ -36,7 +36,7 @@ const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const WorkingBar = preload("res://scripts/yard/working_bar.gd")
 
 const STAGES := ["Pictures", "Shape", "Look", "Engines", "Hum", "Movement", "Wormhole", "Crew"]  # (the order: Russell, 26 Dec)
-const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look, its engines, its hum, how it moves, its wormholes and its crew. Write about it on the left, then craft it. Or launch as it is, in the yard's own ship."
+const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look, its engines, its hum, how it moves, its wormholes and its crew. Write about it on the left, then craft it: every stage is gone through, in order, before it can launch."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
@@ -64,7 +64,8 @@ var model_path := ""
 var status: Label
 ## Whether a model's at work now, on what, for how long.
 var working: WorkingBar
-## The stages the player has been to (what's left is done for them if they launch early).
+## The stages the player has been to (Look and Engines are done by being seen: the storyteller's first choice
+## stands unless changed); emptied when the pictures are painted afresh.
 var visited := {}
 var _stage_labels: Array[Label] = []
 var _start_box: VBoxContainer
@@ -145,7 +146,7 @@ func _init() -> void:
 		model_path = path
 		model_changed.emit(path, looks.look, moving.moves)
 		if stage == "look":
-			status.text = "Your ship, whole, in its look. Try others, then launch."
+			status.text = "Your ship, whole, in its look. Change what you like, then on to its engines."
 		if stage in ["shape", "look", "engines", "movement"]:
 			preview.emit(""))  # (the picture gives way to the ship it made)
 	_shape_box.add_child(shape)
@@ -191,7 +192,7 @@ func _init() -> void:
 	Style.tip(look_back, "Back to its shape.")
 	look_back.pressed.connect(func() -> void:
 		stage = "shape"
-		status.text = "Your ship, whole. On to its look, or launch." if model_path != "" else ShapeStage.MAKING
+		status.text = "Your ship, whole. On to its look." if model_path != "" else ShapeStage.MAKING
 		_show_stage())
 	to_engines = _next("Next: its engines ›", "ToEngines", "Its engines' glow and style, where they sit, and which way the ship faces.", go_to_engines)
 	_nav(_look_box, look_back, to_engines)
@@ -273,6 +274,7 @@ func go_to_pictures() -> void:
 	var words: Dictionary = words_for.call()
 	var fresh: bool = pictures.paint_set(str(words["description"]), str(words["looks"]))
 	if fresh:
+		visited = {"pictures": true}  # (a new ship from new words: every stage after is gone through again)
 		to_shape.disabled = true  # (till a picture of the new set is picked)
 	if fresh and model_path != "":
 		model_path = ""
@@ -282,6 +284,8 @@ func go_to_pictures() -> void:
 ## On to the shape: the picked picture made whole (shown large till it is).
 func go_to_shape() -> void:
 	if pictures.chosen < 0:
+		if pictures.gave_up():
+			go_to_look()  # (nothing painted to shape: the yard's own ship, and on)
 		return
 	stage = "shape"
 	_show_stage()
@@ -296,7 +300,7 @@ func go_to_shape() -> void:
 ## On to its look: picked meanwhile if the shape's still being made (the picture shown till it comes).
 func go_to_look() -> void:
 	stage = "look"
-	status.text = "Your ship, whole. Pick its look, then launch." if model_path != "" else "Pick its look while its shape is made: it's worn the moment the shape comes. Or launch now."
+	status.text = "Your ship, whole. Set its look, then on to its engines." if model_path != "" else "It flies as the yard's own ship (no shape was made): its look is kept for when one is."
 	_show_stage()
 	looks.open()
 
@@ -304,7 +308,7 @@ func go_to_look() -> void:
 ## On to its wormholes: five takes on the captain's words, asked for now, each shown moving.
 func go_to_wormhole() -> void:
 	stage = "wormhole"
-	status.text = "How wormholes open and run for your ship, every jump of the journey. Pick one, then on, or launch."
+	status.text = "How wormholes open and run for your ship, every jump of the journey. The first is picked for you: pick another to change it, then on to its crew."
 	_show_stage()
 	tunnelling.open()
 
@@ -312,7 +316,7 @@ func go_to_wormhole() -> void:
 ## On to its engines: their glow, their place and the ship's facing, picked meanwhile if the shape's still being made.
 func go_to_engines() -> void:
 	stage = "engines"
-	status.text = "Its engines' glow and style. Facing the wrong way, or its engines in the wrong place? Turn it and move them here: it flies nose first, the glow at its back." if model_path != "" else "Pick its engines' glow while its shape is made, or launch now."
+	status.text = "Its engines' glow and style. Facing the wrong way, or its engines in the wrong place? Turn it and move them here: it flies nose first, the glow at its back." if model_path != "" else "It flies as the yard's own ship (no shape was made): its engines' glow is kept for when one is."
 	_show_stage()
 	moving.open_engines()
 
@@ -320,7 +324,7 @@ func go_to_engines() -> void:
 ## On to how it moves: how it bobs along, the sliders set from the ship's words to start with.
 func go_to_moves() -> void:
 	stage = "movement"
-	status.text = "How it holds itself as it flies (the yard's ship leans back and forth to show it), and how it travels between places: pick one of five." if model_path != "" else "Set how it moves while its shape is made, or launch now."
+	status.text = "How it holds itself as it flies (the yard's ship leans back and forth to show it), and how it travels between places: the first of five is picked for you." if model_path != "" else "It flies as the yard's own ship (no shape was made): how it moves is kept for when one is."
 	_show_stage()
 	moving.open_bob()
 	travelling.open()
@@ -329,7 +333,7 @@ func go_to_moves() -> void:
 ## On to its hum: variants made from the captain's words, asked for now, each heard on the spot.
 func go_to_hum() -> void:
 	stage = "hum"
-	status.text = "The sound of its engines, all the journey long. Pick one to hear it, then on, or launch."
+	status.text = "The sound of its engines, all the journey long. The first made is picked for you: pick another to hear it."
 	_show_stage()
 	humming.folder = pictures.folder
 	humming.open()
@@ -338,43 +342,17 @@ func go_to_hum() -> void:
 ## On to its crew: three heads of department, named from the captain's words, asked for now.
 func go_to_crew() -> void:
 	stage = "crew"
-	status.text = "Who's aboard with you: they talk on the ship's channel as you fly. Then launch."
+	status.text = "Who's aboard with you: they talk on the ship's channel as you fly. The last stage: then launch."
 	_show_stage()
 	crewing.open()
 
 
 ## The model for the ship: {picture, whole ("" while it's made), look}, or {} if no picture's been shaped
-## (or the shape being made is for a different picture than the one shown). Launched before it's whole,
-## the journey flies an outline till it is.
+## (or the shape being made is for a different picture than the one shown, or it couldn't be made).
 func model() -> Dictionary:
-	if Game.ship_works.key == "" or Game.ship_works.key != shape.watching():
+	if Game.ship_works.key == "" or Game.ship_works.key != shape.watching() or shape.failed:
 		return {}
 	return {"picture": Game.ship_works.picture, "whole": Game.ship_works.whole, "look": looks.look, "moves": moving.moves}
-
-
-## What launching now leaves undone, in the player's words: {painted: whether there's a picture picked,
-## left: what would be done for them}. Nothing left once they've been to the last stage.
-func unfinished() -> Dictionary:
-	var left: Array[String] = []
-	var painted: bool = pictures.chosen >= 0 and str(pictures.paths[pictures.chosen]) != ""
-	if painted and model().is_empty():
-		left.append("The picture you've picked made into its 3D shape while you fly (about a minute: an outline till then).")
-	var how := ShipMoves.read(moving.moves)
-	if painted and not visited.has("look"):
-		left.append("Its look: %s, with %s." % [ShipLooks.words(looks.look), ShipMoves.lamps_words(str(how["lights"]))])
-	if painted and not visited.has("engines"):
-		left.append("Its engines: %s, where the game finds its back." % ShipMoves.engine_words(str(how["engines"])))
-	if painted and humming.file() == "":
-		left.append("Its hum: made for it from your words as you fly (the plain hum till then).")
-	if painted and not visited.has("movement"):
-		left.append("How it moves: %s." % ShipMoves.bob_words(str(how["flies"])))
-	if painted and not travelling.made() and TravelTake.words(travelling.ship_for.call()) != "":
-		left.append("How it travels: as every ship does, its engines and nothing more (pick one of the five in Movement to change that).")
-	if painted and not tunnelling.made() and TunnelTake.words(tunnelling.ship_for.call()) != "":
-		left.append("Its wormholes: read from what you wrote, as you fly.")
-	if painted and not crewing.made():
-		left.append("Its crew: found for it from your words as you fly.")
-	return {"painted": painted, "left": left}
 
 
 ## Back from the words to the crafting: the pictures painted again if the words they were painted from have
@@ -385,6 +363,15 @@ func resume() -> void:
 	if stage == "" or not pictures.painted_from(str(words["description"]), str(words["looks"])):
 		go_to_pictures()
 		return
+	if visited.has("hum") and stage != "hum" and humming.stale():
+		humming.folder = pictures.folder
+		humming.open()
+	if visited.has("movement") and stage != "movement" and travelling.stale():
+		travelling.open()
+	if visited.has("wormhole") and stage != "wormhole" and tunnelling.stale():
+		tunnelling.open()
+	if visited.has("crew") and stage != "crew" and not crewing.made():
+		crewing.open()
 	match stage:
 		"look":
 			go_to_look()
@@ -402,42 +389,82 @@ func resume() -> void:
 			_show_stage()
 
 
+## Whether a stage has what it's there for (its name as in STAGES, any case): what Next and Launch wait on.
+## A stage whose maker can't answer still counts, with what the ship flies with instead said on the stage
+## (launch never waits on a model that isn't there).
+func done(what: String) -> bool:
+	var picked: bool = pictures.chosen >= 0 and str(pictures.paths[pictures.chosen]) != ""
+	var is_done := false
+	match what.to_lower():
+		"pictures":
+			is_done = picked or pictures.gave_up()
+		"shape":
+			is_done = model_path != "" or (picked and shape.failed) or pictures.gave_up()
+		"look", "engines":
+			is_done = visited.has(what.to_lower())
+		"hum":
+			is_done = visited.has("hum") and (humming.file() != "" or (humming.gave_up and not humming.stale()))
+		"movement":
+			is_done = visited.has("movement") and travelling.made()
+		"wormhole":
+			is_done = tunnelling.made()
+		"crew":
+			is_done = crewing.made() and not crewing.painting()  # (their faces painted too, or found they can't be)
+	return is_done
+
+
+## The stages still to do, in order (none: ready to launch).
+func left_to_do() -> Array[String]:
+	var left: Array[String] = []
+	for each: String in STAGES:
+		if not done(each):
+			left.append(each)
+	return left
+
+
+func _process(_delta: float) -> void:
+	_gate()
+
+
+## Each stage's Next waits for its stage (every stage done, in order, before launch: Russell, 26 Dec), and
+## the stages' names show which are done.
+func _gate() -> void:
+	var nexts := [to_shape, to_look, to_engines, to_hum, to_moves, to_wormhole, to_crew]
+	for i in nexts.size():
+		(nexts[i] as Button).disabled = not done(STAGES[i])
+	for i in _stage_labels.size():
+		_stage_labels[i].text = "%s %s" % ["✓" if done(STAGES[i]) else str(i + 1), STAGES[i]]
+
+
 ## What's been made at each stage so far, for the ship's page (craft_page.gd), in the strip's order:
 ## {name, made ("" nothing yet), done, at: the stage open now}.
 func made_so_far() -> Array:
 	var how := ShipMoves.read(moving.moves)
 	var picked: bool = pictures.chosen >= 0 and str(pictures.paths[pictures.chosen]) != ""
 	var told := {}
-	told["Pictures"] = ["Picture %d of five, picked" % (pictures.chosen + 1) if picked else ("Five being painted from your words…" if pictures.busy() else ""), picked]
+	told["Pictures"] = ["Picture %d of five, picked" % (pictures.chosen + 1) if picked else ("Five being painted from your words…" if pictures.busy() else ""), done("pictures")]
 	var shaping := picked and model_path == "" and Game.ship_works.busy()
-	told["Shape"] = ["Whole, from every side" if model_path != "" else ("Being made from your picture: about a minute…" if shaping else ""), model_path != ""]
-	told["Look"] = ["%s, with %s" % [ShipLooks.words(looks.look), ShipMoves.lamps_words(str(how["lights"]))] if visited.has("look") else "", visited.has("look")]
-	told["Engines"] = [ShipMoves.engine_words(str(how["engines"])) if visited.has("engines") else "", visited.has("engines")]
-	told["Hum"] = ["Hum %d of five" % (humming.chosen + 1) if humming.file() != "" else ("Being made from your words…" if humming.busy() else ""), humming.file() != ""]
+	told["Shape"] = ["Whole, from every side" if model_path != "" else ("Being made from your picture: about a minute…" if shaping else ""), done("shape")]
+	told["Look"] = ["%s, with %s" % [ShipLooks.words(looks.look), ShipMoves.lamps_words(str(how["lights"]))] if visited.has("look") else "", done("look")]
+	told["Engines"] = [ShipMoves.engine_words(str(how["engines"])) if visited.has("engines") else "", done("engines")]
+	told["Hum"] = ["Hum %d of five" % (humming.chosen + 1) if humming.file() != "" else ("Being made from your words…" if humming.busy() else ""), done("hum")]
 	var way := ""
 	if travelling.made():
 		var take := travelling.take()
 		way = str(take.get("reading", "")) if str(take.get("reading", "")) != "" else TravelTake.told({"travel_take": take})
 	var moves := ShipMoves.bob_words(str(how["flies"])) if visited.has("movement") else ""
-	told["Movement"] = ["%s%s" % [moves, ". Between places: " + way if way != "" else ""] if moves != "" else "", visited.has("movement") and travelling.made()]
+	told["Movement"] = ["%s%s" % [moves, ". Between places: " + way if way != "" else ""] if moves != "" else "", done("movement")]
 	var hole := ""
 	if tunnelling.made():
 		var its := tunnelling.take()
 		hole = str(its.get("reading", "")) if str(its.get("reading", "")) != "" else TunnelTake.told({"tunnel_take": its})
-	told["Wormhole"] = [hole, tunnelling.made()]
+	told["Wormhole"] = [hole, done("wormhole")]
 	var aboard := ", ".join(crewing.crew().map(func(person: Dictionary) -> String: return str(person["name"]))) if crewing.made() else ""
-	told["Crew"] = [aboard if aboard != "" else ("Nobody but the ship itself" if crewing.made() else ("Being found from your words…" if crewing.busy() else "")), crewing.made()]
+	told["Crew"] = [aboard if aboard != "" else ("Nobody but the ship itself" if crewing.made() else ("Being found from your words…" if crewing.busy() else "")), done("crew")]
 	var rows := []
 	for each: String in STAGES:
 		rows.append({"name": each, "made": told[each][0], "done": told[each][1], "at": stage == each.to_lower()})
 	return rows
-
-
-## Done for the player as they launch early: the picked picture's shape started (made in flight), the
-## look and how it moves left as they stand.
-func finish_for_player() -> void:
-	if pictures.chosen >= 0 and model().is_empty():
-		go_to_shape()
 
 
 func _show_stage() -> void:
@@ -461,3 +488,4 @@ func _show_stage() -> void:
 	for i in _stage_labels.size():
 		var at: bool = stage == str(STAGES[i]).to_lower()
 		_stage_labels[i].add_theme_color_override("font_color", Style.ACCENT if at else Style.MUTED)
+	_gate()

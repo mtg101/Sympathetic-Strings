@@ -358,7 +358,8 @@ func _fact_of(part: Dictionary) -> String:
 		return ""
 	var last: Dictionary = tries[-1]
 	var place := str(Galaxy.place(system, str(part.get("at", ""))).get("name", "a place here"))
-	var fact := "At %s the captain tried: \"%s\". How it went: %s." % [place, str(last.get("attempt", "")).left(160), str(last.get("outcome", ""))]
+	var whose := " %s's idea" % last["by_name"] if str(last.get("by_name", "")) != "" else ""  # (so a crew member crediting themselves is right)
+	var fact := "At %s the captain tried%s: \"%s\". How it went: %s." % [place, whose, str(last.get("attempt", "")).left(160), str(last.get("outcome", ""))]
 	if str(part.get("state", "")) == "back":
 		fact += " That part of %s's music is back." % system["name"]
 	elif str(part.get("state", "")) == "sour":

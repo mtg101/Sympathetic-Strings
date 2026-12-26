@@ -56,8 +56,6 @@ var fields := {}
 var keynote: WordsField  # the one thing that makes this ship (concept: Resonances)
 var keynote_cost: WordsField
 var launch: Button
-## Asks before launching early (ask_launch): what's done for the player, or that they'd fly the yard's ship.
-var launch_check: Node
 ## Asks for a different random ship.
 var another: Button
 ## "words": the ship's words being written, nothing else on screen but the ship. "crafting": the words folded
@@ -115,10 +113,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		random_check.queue_free()  # (Esc keeps the player's words)
 		random_check = null
-	elif event.is_action_pressed("ui_cancel") and launch_check != null:
-		get_viewport().set_input_as_handled()
-		launch_check.queue_free()  # (Esc keeps building)
-		launch_check = null
 	elif event.is_action_pressed("ui_cancel") and not menu.is_open():
 		get_viewport().set_input_as_handled()
 		menu.open()
@@ -172,6 +166,8 @@ func _process(delta: float) -> void:
 	if _page_due <= 0.0:
 		_page_due = 0.3
 		_show_page()
+		if not writing:
+			_check_launch()  # (Launch comes on when the last stage is done)
 
 
 ## The yard opens on a random ship, written by the words model from code's roll: the fields greyed out and
@@ -366,24 +362,12 @@ func launch_ship() -> void:
 	Game.to_system()
 
 
-## Launch pressed: straight off if the ship's finished (the last stage seen), else asked first (Russell,
-## 24 Dec): what will be done for them (the picked picture shaped in flight, its look and how it moves as
-## they stand), or with nothing painted, that they'd fly the yard's own ship. Finish it for me, or keep building.
+## Launch pressed: off only once every stage of the crafting is done (Russell, 26 Dec: a ship that's whole
+## when it flies); till then Launch is off and says what's left (_check_launch).
 func ask_launch() -> void:
-	if name_field.text.strip_edges() == "":
+	if name_field.text.strip_edges() == "" or writing or not strip.left_to_do().is_empty():
 		return
-	var undone := strip.unfinished()
-	if undone["painted"] and (undone["left"] as Array).is_empty():
-		launch_ship()
-		return
-	if launch_check != null:
-		launch_check.queue_free()
-	var painted: bool = undone["painted"]
-	launch_check = _question("LaunchCheck", "Launch before it's finished?" if painted else "Launch in the yard's own ship?",
-		"Your ship isn't finished yet. Launch now and the rest is done for you:" if painted else "You haven't crafted your ship yet, so you'd set off in the yard's own plain ship, not one made from your words.",
-		undone["left"], "Keep building", "Finish it for me and launch" if painted else "Launch in the yard's ship", func() -> void:
-			strip.finish_for_player()
-			launch_ship())
+	launch_ship()
 
 
 ## A question over the yard, which waits behind it: a heading, what's said, any lines under it, and two
@@ -425,8 +409,6 @@ func _question(called: String, heading: String, said: String, lines: Array, stay
 	column.add_child(row)
 	var close := func() -> void:
 		layer.queue_free()
-		if launch_check == layer:
-			launch_check = null
 		if random_check == layer:
 			random_check = null
 	var keep := Style.button(stay, 18)
@@ -445,9 +427,15 @@ func _question(called: String, heading: String, said: String, lines: Array, stay
 
 func _check_launch() -> void:
 	var named := name_field.text.strip_edges() != ""
-	launch.disabled = not named
+	var left: Array[String] = strip.left_to_do() if strip != null else (["Pictures"] as Array[String])
+	launch.disabled = not named or writing or not left.is_empty()
 	craft_button.disabled = not named or writing
-	Style.tip(launch, "Set off in a new galaxy." if named else "Give your ship a name first.")
+	if not named:
+		Style.tip(launch, "Give your ship a name first.")
+	elif left.is_empty():
+		Style.tip(launch, "Set off in a new galaxy.")
+	else:
+		Style.tip(launch, "Still to do before it can fly: %s." % ", ".join(left))
 
 
 func _build_ui() -> void:

@@ -213,7 +213,8 @@ func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothi
 	assert_str(stage.saids[0].text).is_equal("Your words, as take 1.")  # (the storyteller's line on it; its settings on hover)
 	for take: Dictionary in stage.takes:
 		assert_str(str(take["opening"])).is_equal("fold")
-	assert_bool(stage.made()).is_false()
+	assert_bool(stage.made()).is_true()  # (the first is picked for the player)
+	assert_int(stage.chosen).is_equal(0)
 	stage.pick(2)
 	assert_bool(stage.buttons[2].button_pressed).is_true()
 	var ship: Dictionary = yard.ship_from_fields()
@@ -227,7 +228,7 @@ func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothi
 		if not stage.busy():
 			break
 		await get_tree().process_frame
-	assert_int(stage.chosen).is_equal(-1)  # (five others: the pick's let go with the tiles it was on)
+	assert_int(stage.chosen).is_equal(0)  # (five others: the first of them picked for the player)
 	assert_str(str(stage.note.text)).contains(WORDS)
 	assert_str(JSON.stringify(stage.takes)).is_not_equal(first)
 	stage.pick(0)

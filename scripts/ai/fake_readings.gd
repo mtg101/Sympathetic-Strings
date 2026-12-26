@@ -55,6 +55,15 @@ static func answer(title: String, messages: Array) -> Variant:
 				if line.length() > 3 and line[0].is_valid_int():
 					lines.append({"from": line.get_slice(". ", 1), "says": "%s here, on %s." % [line.get_slice(". ", 1), topic]})
 			said = {"messages": lines}
+		"crew ideas":  # (plain: an idea for each numbered head of the question, from their department)
+			var ideas := []
+			for row in asked.split("\n"):
+				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". " and row.contains(", head of "):
+					var dept := row.get_slice(", head of ", 1).get_slice(":", 0)
+					ideas.append({"from": row.substr(3).get_slice(", head of ", 0), "idea": "Let %s have a go at it, captain." % dept})
+			said = {"ideas": ideas}
+		"crew word":  # (plain: whoever speaks, saying so)
+			said = {"says": "%s here: noted, captain." % asked.get_slice("Who speaks: ", 1).get_slice(",", 0)}
 		"random ship":  # (plain, straight from code's rolls: random_ship.gd)
 			said = RandomShip.plain(asked)
 		"system theme":  # (plain: code's own stand-in instruments)

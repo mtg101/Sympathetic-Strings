@@ -20,6 +20,9 @@ var folder := "user://yard"
 ## Each hum's file ("" not made yet), and which is picked (-1 none): file() is the picked one's.
 var files: Array[String] = []
 var chosen := -1
+## No hum could be made, and none's picked: the plain hum goes with the ship, so the stage counts as done
+## (launch never waits on a maker that can't answer); opening the stage again tries once more.
+var gave_up := false
 ## The hums' buttons, in order (disabled till each is made).
 var buttons: Array[Button] = []
 var note: Label
@@ -72,6 +75,11 @@ func busy() -> bool:
 	return _making >= 0
 
 
+## Whether the ship's Hum words have changed since the hums were made (made again when the stage is next opened).
+func stale() -> bool:
+	return _made_of != HumMaker.words(ship_for.call())
+
+
 ## The stage opened: the hums not yet made are made, one at a time; all afresh if the ship's Hum words have
 ## changed since they were.
 func open() -> void:
@@ -87,6 +95,7 @@ func open() -> void:
 	elif busy():
 		return
 	var this_set := _set
+	gave_up = false
 	for i in HumMaker.TAKES:
 		if files[i] != "":
 			continue
@@ -97,7 +106,9 @@ func open() -> void:
 			return
 		_making = -1
 		if not made["ok"]:
-			_show("Hum %d couldn't be made (%s). Come back to this stage to try again." % [i + 1, made["error"]])
+			gave_up = chosen < 0
+			var plain := " Your ship keeps the plain hum unless you do." if gave_up else ""
+			_show("Hum %d couldn't be made (%s). Come back to this stage to try again.%s" % [i + 1, made["error"], plain])
 			return
 		files[i] = str(made["files"]["hum"])
 		_show()

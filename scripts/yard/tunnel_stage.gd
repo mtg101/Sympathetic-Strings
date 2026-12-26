@@ -106,6 +106,11 @@ func busy() -> bool:
 	return _asking
 
 
+## Whether the ship's words have changed since the takes were made (made again when the stage is next opened).
+func stale() -> bool:
+	return _made_of != "-" and _made_of != TunnelTake.words(ship_for.call())
+
+
 ## The stage opened: five takes on the ship's words, the first time and whenever those words have changed since.
 func open() -> void:
 	var of := TunnelTake.words(ship_for.call())
@@ -152,6 +157,7 @@ func _ask() -> void:
 	if TunnelTake.words(ship) == "":  # (nothing to read: the yard's own five, at once)
 		takes = TunnelTake.variants(ship, {}, _sets)
 		_asking = false  # (an ask for words since emptied is dropped: nothing's being made)
+		chosen = 0  # (the first is picked for the player, as the first picture and hum are: Russell, 26 Dec)
 		_dress()
 		_show()
 		return
@@ -181,6 +187,7 @@ func _ask() -> void:
 			TunnelTake.apply_readings(five, reply["data"])
 	takes = five
 	_asking = false
+	chosen = 0  # (the first is picked for the player, unheard: theirs to change)
 	_dress()
 	_show(trouble)
 
@@ -255,7 +262,8 @@ func _show(trouble := "") -> void:
 		note.text = "Five takes on what you wrote about its wormholes are made here."
 	elif chosen >= 0:
 		var its := TunnelTake.told({"tunnel_take": takes[chosen]})
-		note.text = "Take %d is your ship's, from \"%s\": %s. Every wormhole opens and runs this way for it, over its own colours." % [chosen + 1, of, its]
+		var whose := "from \"%s\"" % of if of != "" else "one of the yard's own five, as you wrote nothing about its wormholes"
+		note.text = "Take %d is your ship's, %s: %s. Every wormhole opens and runs this way for it, over its own colours. Pick another to change it." % [chosen + 1, whose, its]
 	elif of == "":
 		note.text = "You wrote nothing about its wormholes, so these five are the yard's own. Pick one, or write a Wormhole effect and come back."
 	else:
