@@ -61,7 +61,7 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
 - The other places in a system, for later (Russell, 25 Dec: moons and comets folded in with stations and the rest, all in the plan's Later). Moons and comets: code rolls them (how many, whose moon, a comet's path), the 9B words them, moons painted as small planets, comets drawn by shader with their tails pointing away from the star. The extras: a 3D shape made by TRELLIS.2 in flight, from their Here pictures (cut out). The belt's rocks and dwarf planets from their words. The place view for them all. Done when every one on five seeds looks like its words.
 - Later, after stations and the rest (Russell, 25 Dec, half joking): alien ships of the game's own, met in a system. Not until places are done.
 - What's made is kept: the same place, the same tune, on a return.
-- The map: loops back to somewhere known, and crossroads (Later). Now a system rolls its way back and none to two on, the home system one or two, and one more is found when it's put right (25 Dec); a system from an older save keeps what it had.
+- The map: loops back to somewhere known (Later; crossroads dropped, Russell, 26 Dec). Now a system rolls its way back and none to two on, the home system one or two, and one more is found when it's put right (25 Dec); a system from an older save keeps what it had.
 
 ## Music and sound
 
@@ -78,7 +78,6 @@ Each part's own to-dos and risks: context for when a step or a playtest points a
   - **Does it loop:** each part's ends are faded (0.3 s in, 2 s out), so the loop breathes; not yet heard by Russell.
   - **A sour part:** bent a third of a semitone flat by code; whether that reads as sour is Russell's ear.
   - **The asking:** one round done (25 Dec, `llm-tuning.md`); what's left from it goes to the plan's one round on the asking only if it's heard in play.
-- The ship's own theme inside each system's music: now the whole loop's played (Russell, 25 Dec), if ACE-Step can be asked for it; dropped if not (wanted, not essential).
 - **In time and in key together:** lego is meant to follow its context, and Russell heard one theme play well together; checked again on every theme he listens to, and in the game.
 
 ## Situations
