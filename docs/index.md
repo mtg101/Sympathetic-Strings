@@ -16,6 +16,16 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-26: Grey means grey
+
+Russell crafted a ship start to finish and found the flow good but for four things, all one idea: you should see what's being made from what, and not be able to touch it first.
+
+The storyteller makes the first choice at Look, Engines and Movement, and the controls are greyed out till it has. They used to come free after three seconds whatever happened, from the days when a stage could be open while the shape was still made. But straight after the shape the storyteller takes longer than that to load, so the sliders came free unset, and at Movement the ask sat behind five hums being made. The let-go is gone: grey lasts till the answer. And all three asks now go out as Look opens, so Engines and Movement are already set when they're reached (Engines had looked as if nothing was chosen at all, because its answer came in under half a second).
+
+The page on the left now shows the line you wrote for Hum, Movement, Wormhole and Crew ("From your words:") until that stage has its choice, since the words a hum was being made from were a screen away.
+
+Tried and passed in the same play, so out of the plan: words first then crafting, every stage before launch, the larger previews and the engines' sliders.
+
 ## 2026-12-26: A tuning round, and what it didn't fix
 
 Everything built this week was built first and tuned little, on purpose. Today was the tuning: one round, seven jobs, each of the local model's asks changed once at most, measured before and after on the same seeds, then left, whatever the numbers said. Of the thirteen asks changed, seven changes were kept and six were worse or no better and put back word for word.

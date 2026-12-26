@@ -303,6 +303,8 @@ func go_to_look() -> void:
 	status.text = "Your ship, whole. Set its look, then on to its engines." if model_path != "" else "It flies as the yard's own ship (no shape was made): its look is kept for when one is."
 	_show_stage()
 	looks.open()
+	moving.open_engines()  # (the engines and the bob chosen now too, while the storyteller's loaded and before the
+	moving.open_bob()  # hums take the card: each stage's controls are set by the time it's reached, Russell, 26 Dec)
 
 
 ## On to its wormholes: five takes on the captain's words, asked for now, each shown moving.

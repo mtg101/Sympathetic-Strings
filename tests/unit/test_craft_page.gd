@@ -80,6 +80,9 @@ func test_the_page_fills_in_as_each_stage_is_done() -> void:
 	assert_str(said.text).contains("Between places")
 	var still: Label = yard.page.find_child("Page_Crew", true, false).find_child("Made", true, false)
 	assert_str(still.text).is_equal(CraftPage.TO_DO)
+	var from: Label = yard.page.find_child("Page_Crew", true, false).find_child("From", true, false)
+	assert_str(from.text).contains(str(yard.ship_from_fields()["sheet"]["crew"]))  # (what it'll be made from, as written: Russell, 26 Dec)
+	assert_object(yard.page.find_child("Page_Movement", true, false).find_child("From", true, false)).is_null()  # (made: the thing itself now)
 	assert_object(yard.page.find_child("PagePicture", true, false)).is_not_null()  # (the picked picture on the page)
 
 

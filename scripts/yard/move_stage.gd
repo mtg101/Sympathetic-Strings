@@ -271,7 +271,8 @@ func _dragged() -> void:
 	_pick()
 
 
-## The Movement stage opened: the sliders set from the ship's words by the words model, the first time and
+## The Movement stage opened (or the Look, which asks for this early: builder_strip.gd):
+## the sliders set from the ship's words by the words model, the first time and
 ## whenever those words have changed since, unless the player's dragged one (theirs: rule 4). One ask at a time.
 func open_bob() -> void:
 	var ship: Dictionary = ship_for.call()
@@ -284,7 +285,7 @@ func open_bob() -> void:
 		return true)
 
 
-## The Engines stage opened: their colour and style chosen from the ship's words, the same way.
+## The Engines stage opened (or the Look, which asks for this early): their colour and style chosen from the ship's words, the same way.
 func open_engines() -> void:
 	var ship: Dictionary = ship_for.call()
 	engines_first.open(self, "ship engines", _of(ship), ShipMoves.engines_question(ship), func(data: Variant) -> bool:
@@ -457,9 +458,8 @@ func _light() -> void:
 	if own_colour != null:
 		own_colour.disabled = engines_first.holding()
 	if engines_pick_note != null:
-		engines_pick_note.text = "Choosing its engines from your ship's words… %s" % (
-			"Then they're yours to change." if engines_first.holding() else "Change anything meanwhile and it's yours.") if engines_first.asking else (
-			"Chosen from your ship's words. Change anything you like." if engines_first.chosen() else "")
+		engines_pick_note.text = "Choosing its engines from your ship's words… Then they're yours to change." if engines_first.asking else (
+			"Its glow and style were chosen from your ship's words. Change anything you like." if engines_first.chosen() else "")
 	for id in light_buttons:
 		(light_buttons[id] as Button).disabled = _lights_held
 		(light_buttons[id] as Button).set_pressed_no_signal(_lamps["on"].has(id))
@@ -472,8 +472,7 @@ func _light() -> void:
 	if own_colour != null and ShipMoves.own_colour(str(_picked["engines"])):
 		own_colour.color = ShipMoves.engine_colour(str(_picked["engines"]))
 	if bob_first.asking:
-		var then := "Then they're yours to drag." if bob_first.holding() else "Drag any meanwhile and they're yours."
-		bob_note.text = "Setting these from your ship's words… %s" % then
+		bob_note.text = "Setting these from your ship's words… Then they're yours to drag."
 	elif bob_first.by_hand:
 		bob_note.text = "Yours: %s." % ShipMoves.bob_words(str(_picked["flies"]))
 	elif bob_first.chosen():

@@ -5,8 +5,7 @@ extends VBoxContainer
 ## the glow's colour, all drawn by code from the model's own colours. The storyteller chooses first
 ## (first_pick.gd): as the stage opens the words model sets them from the ship's words, and which lights it
 ## carries (the lights' own controls are move_stage.gd's, shown under these), everything greyed out till it
-## has, three seconds at most; then they're the player's. Open while the shape's still being made, and worn the moment it comes
-## (rule 2: something to do meanwhile).
+## has; then they're the player's.
 
 ## The look picked, as kept in the save (ship_looks.gd).
 signal look_picked(look: String)
@@ -167,8 +166,7 @@ func _light() -> void:
 		(kind_buttons[id] as Button).disabled = first.holding()
 	glow_colour.disabled = first.holding()
 	if first.asking:
-		var then := "Then it's yours to change." if first.holding() else "Change anything meanwhile and it's yours."
-		note.text = "Choosing its look from your ship's words… %s" % then
+		note.text = "Choosing its look from your ship's words… Then it's yours to change."
 	elif first.chosen():
 		note.text = "Chosen from your ship's words: %s. Change anything you like." % ShipLooks.words(look)
 	else:

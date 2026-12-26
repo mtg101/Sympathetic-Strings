@@ -10,34 +10,13 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 Built and waiting for a play; each comes out of here once tried.
 
-The first four are the ship-crafting flow, reviewed in one round (26 Dec). It passes as a whole when you've built a ship without asking what to do next; if you can't, what stopped you is the next round's list, agreed before it starts.
+**The crafting fixes from your play** (built 26 Dec, from the four things you found). Passes when no control can be moved before the storyteller's set it, and you can always see what a stage is being made from.
 
-**Words first, then crafting** (built 26 Dec). Passes when, at any stage, the page shows you what's been made and what's left.
-
-- Start a new game: only the words and the ship are on screen, with Craft my ship where Launch was.
-- Press Craft my ship: the words fold into a narrower page on the left, and the stages appear.
-- Go through a few stages: each one's line on the page ticks and says what was made (the crew's faces on the Crew line).
-- Press ‹ Its words, change the Hum line, craft again: you're back on the stage you left.
-- Change the description, craft again: the pictures are painted afresh.
-- Look at: where the ship sits, whether the page's lines are big enough to read, and how each stage uses the wider strip.
-
-**Every stage before launch** (built 26 Dec). Passes when you can't launch a ship that isn't whole, and never wonder why.
-
-- Craft a ship: each Next stays grey till its stage has its choice, and the stage names along the top tick as they're done.
-- At Shape: Next waits for the finished shape, and the stage says about how long is left.
-- At Hum, Movement and Wormhole: the first take is already picked; pick another to change it.
-- Hover Launch before the end: it lists the stages still to do. It lights up after Crew, once the faces are painted.
-- Go back to the words, change the Hum line, craft again: the Hum line on the page goes back to being made, and Launch waits for it.
-- Change the description: the pictures are painted afresh and every stage after is gone through again.
-- Look at: whether the Shape wait is bearable, and whether the time left is about right.
-
-**Larger previews, and the engines' sliders** (built 26 Dec). Passes when you can tell five takes apart, and can face your ship and place its engines without guessing.
-
-- At Wormhole: the picked take plays large where the ship is; point at another tile to see that one large instead.
-- At Movement: the picked way of travelling shows on your own ship, setting off and arriving in time with the tiles; point at another tile to see it.
-- At Engines: the view swings behind the ship and a brass arrow marked Nose shows which way it flies; drag Faces till the ship's nose points along it.
-- Drag the three Engines sliders: Left/Right, Down/Up, and Nose/Tail (new: the glow anywhere along its length).
-- Look at: the wormhole's size and whether it hides too much, whether the effect reads on your ship, and whether turning stutters as you drag.
+- At Look, straight after the shape: the sliders and lights stay grey till the storyteller's chosen (some seconds while it loads), then they're yours.
+- At Engines: the colour and style are already chosen (asked while you were at Look); the note under them says so.
+- At Movement: the four sliders are already set, not waiting behind the hums.
+- On the page at the left, before Hum, Movement, Wormhole or Crew has its choice: "From your words:" and the line you wrote for it; it gives way to the thing made.
+- Look at: whether the grey wait at Look is bearable, and whether the words line on the page is big enough to read.
 
 **Nothing made after launch** (built 26 Dec). Passes when a launched ship has everything it left the yard with, and the game never stops to make more.
 
@@ -82,13 +61,25 @@ None open: the crafting review's answered 26 Dec, the answers in the [concept](c
 
 Make things first, tune later.
 
-### 1. Now: Russell's play
+### 1. Now: the second tuning round
 
-Nothing's being built. Russell plays what's under For Russell to try (seven things built 26 Dec, and the tuning round's changes); whether a wait is too long is his to judge in play. What comes after is his to say: something from Later, or a second tuning round on what stopped him (agreed as a list, with its stopping point, before it starts).
+Russell's picks from what the first round left (26 Dec), each with its remedy agreed. One round: each change made once, measured before and after on the same seeds as the first round, kept only if better, the numbers into `llm-tuning.md`, then it stops whatever the numbers say; a job that's worse again is put back and not tried a third time without something seen in play. The code job passes by a test instead. Russell can play at any point (not while a live measure runs). One at a time (the card does one job); a job comes out of this list when it's measured.
+
+- **The judge and a vague try:** one sentence added to the judge's ask: a try that doesn't say what's actually done is poor.
+- **The ship's AI on the channel:** the ask says it's one of the voices aboard, speaking to the captain and crew in its own personality, never describing the scene.
+- **How each of the crew looks:** the crew's ask also gives a few words on each person's looks (age, build, what they are), shown with their details and given to the painter (measured on `reports/portraits/`).
+- **The yard's first choices see How it travels:** the Look, Engines and bob asks are given that line too.
+- **The random ship:** code's dice pick the way it moves and its main colour from lists; the storyteller words them.
+- **The wormhole's reading:** each part asked as its own small question, the way that worked for the way of travelling.
+- **A found place's name in its words** (code, no model asked): when the captain names a star or a place, the old name is swapped for the new one in that system's written words (the name's a fact, code's to keep: rule 3; the storyteller wrote it rightly at the time).
+
+### 2. Russell's play
+
+What's under For Russell to try. What comes after is his to say: something from Later, or another round on what stopped him (agreed as a list, with its stopping point, before it starts).
 
 ## Tuning: what's left
 
-The tuning round is done (26 Dec: seven jobs, each ask changed once at most and measured before and after on the same seeds; in the [devlog](docs/index.md), the numbers in `llm-tuning.md`). Each line below is what a job left, and is left alone unless Russell's seen it in play.
+The tuning round is done (26 Dec: seven jobs, each ask changed once at most and measured before and after on the same seeds; in the [devlog](docs/index.md), the numbers in `llm-tuning.md`). Each line below is what a job left, and is left alone unless Russell's seen it in play, except the seven he picked for the second round (Now, above).
 
 - **Dealing with a trouble** (its one change each made and measured, 26 Dec: left as it is unless play shows it; `llm-tuning.md`, `reports/situation_live/`): the judge marking a vague try fair, a keynote try only fair, or reading the keynote's drawback as a strength; the teller bringing up an earlier try's cost on a try that cost nothing, saying the ask's own words ("one more good push would do it"), opening by retelling the try, or not ending on what's undone; a trouble's title and goal (the system's words, not looked at).
 - **The crew and the channel** (its one change made and measured, 26 Dec: the written Crew line is kept; left as it is unless play shows it): names made from the captain's own words where the Crew line names nobody ("Hate Space", "Rust Cadet"); a burst repeating the one before; "captain" said where the ship's meant; the ship's AI narrating. The crew's help with a trouble, not in this round (`llm-tuning.md`, 26 Dec; `reports/crew_ideas_live/ideas-1.md`): ideas that leave the person's department for someone else's thing, or run past 18 words; a word that retells the try or says what should have been done.
@@ -117,4 +108,4 @@ None known.
 - **Resonances that grow or sour** (concept, 24 Dec): retold as the journey goes on, only ever as a line added beside the words they were earned with.
 - **More for found systems,** after the first pass (Russell, 26 Dec): a found system as an echo of the one that opened it (its music a variation, its trouble a twist), a way into larger troubles that run across systems; and another ship met there, one of your own earlier journeys' with its crew on the channel.
 - **The other places in a system:** moons, comets, the belt and dwarf planets added, and the extras in 3D from their pictures, each looking like its words.
-- **The ship's AI true to its personality** (Russell, 26 Dec, in place of a spoken voice): on the channel and when a trouble's dealt with, the ship's AI behaves as the personality written for it in the yard says, not only talks in its manner. Its words are the 9B's; what it does and how a try goes stay code's (rule 3).
+- **The ship's AI true to its personality** (Russell, 26 Dec, in place of a spoken voice): when a trouble's dealt with (the channel's half is in the second tuning round), the ship's AI behaves as the personality written for it in the yard says, not only talks in its manner. Its words are the 9B's; what it does and how a try goes stay code's (rule 3).

@@ -5,7 +5,9 @@ extends VBoxContainer
 ## line for each stage of the builder strip, in the strip's order, saying what's been made of it so far, or
 ## that it's still to do. Filled from the ship as the fields and the strip have it (yard.gd's ship_from_fields)
 ## and what the strip says of each stage (builder_strip.gd's made_so_far); the yard shows it again whenever
-## either changes. Code only reports here: nothing's decided on this page.
+## either changes. Till a stage that's made from a line of the sheet has its choice, its row shows that line as
+## the captain wrote it, marked as their words (Russell, 26 Dec: what a hum or a take is being made from was
+## out of sight while it was made). Code only reports here: nothing's decided on this page.
 
 const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
@@ -17,6 +19,8 @@ const PICTURE := 120.0
 const FACE := 44.0
 ## What a stage says before anything's made of it.
 const TO_DO := "Still to do"
+## The line of the sheet each stage is made from (ship_sheet.gd's FIELDS' keys); the others are made from the description, shown above.
+const MADE_FROM := {"Hum": "hum", "Movement": "travel", "Wormhole": "wormhole_effect", "Crew": "crew"}
 
 ## What's shown now, as one string: nothing's rebuilt while it's the same.
 var shown := ""
@@ -84,8 +88,18 @@ func show_ship(ship: Dictionary, stages: Array) -> void:
 		var said := Style.label(made if made != "" else TO_DO, 14, Style.WORDS if made != "" else Color(Style.MUTED, 0.6))
 		said.name = "Made"
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(said)
+		var told := VBoxContainer.new()
+		told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		told.add_theme_constant_override("separation", 0)
+		row.add_child(told)
+		told.add_child(said)
+		var wrote_for := str(ship.get("sheet", {}).get(MADE_FROM.get(str(stage["name"]), ""), "")).strip_edges()
+		if not done and wrote_for != "":
+			var from := Style.label("From your words: \"%s\"" % wrote_for, 13, Style.MUTED)
+			from.name = "From"
+			from.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			Style.tip(from, "What you wrote on the words page. This stage's choices are made from it; go back to Its words to change it.", "Your words")
+			told.add_child(from)
 		if str(stage["name"]) == "Crew":
 			for person: Dictionary in ship.get("crew", []):
 				var face := Face.new(FACE)

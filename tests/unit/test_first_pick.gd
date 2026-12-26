@@ -49,9 +49,9 @@ func test_the_engines_are_chosen_from_the_ships_words_greyed_out_meanwhile_then_
 	assert_dict(ShipMoves.read(moving.moves)).contains_key_value("engines", "amber").contains_key_value("style", "rings")
 	assert_bool((moving.engine_buttons["red"] as Button).disabled).is_false()
 	assert_bool((moving.engine_buttons["amber"] as Button).button_pressed).is_true()
-	assert_str(moving.engines_pick_note.text).contains("Chosen from your ship's words")
-	yard.strip.go_to_look()
-	yard.strip.go_to_engines()  # (the same words: not asked again)
+	assert_str(moving.engines_pick_note.text).contains("chosen from your ship's words")
+	yard.strip.go_to_look()  # (the look asks for the engines too, and the bob: the same words, not asked again)
+	yard.strip.go_to_engines()
 	await _until(func() -> bool: return not moving.busy())
 	assert_int(asked.size()).is_equal(1)
 	moving.engine_buttons["red"].pressed.emit()  # (the player's own: never chosen over, even with new words)
@@ -112,6 +112,9 @@ func test_the_look_and_its_lights_are_chosen_from_the_ships_words_then_the_playe
 	assert_bool((moving.light_buttons["beacon"] as Button).button_pressed).is_true()
 	assert_bool((moving.light_buttons["running"] as Button).disabled).is_false()
 	assert_str(looks.note.text).contains("Chosen from your ship's words")
+	await _until(func() -> bool: return not moving.busy())
+	# (the engines and the bob asked with the look, before the hums take the card: Russell, 26 Dec)
+	assert_bool(moving.engines_first.set_of != "-" and moving.bob_first.set_of != "-").is_true()
 	moving.light_buttons["search"].pressed.emit()  # (the player's own: a searchlight too, brighter)
 	moving.light_sliders["bright"].value = 0.9
 	assert_str(ShipMoves.read(moving.moves)["lights"]).is_equal("lamps:-:+:+:0.9:0.5")
@@ -120,17 +123,12 @@ func test_the_look_and_its_lights_are_chosen_from_the_ships_words_then_the_playe
 	assert_str(looks.note.text).starts_with("Its look:")
 
 
-func test_an_ask_kept_waiting_frees_the_controls_and_a_failed_one_claims_nothing() -> void:
+func test_the_controls_are_held_as_long_as_its_asked_and_a_failed_ask_claims_nothing() -> void:
 	var first := FirstPick.new()
-	assert_float(FirstPick.HOLD).is_less_equal(5.0)  # (never dead controls for long: rule 2)
 	first.asking = true
-	first._held = true
-	first._runs = 4
-	first._let_go(3)  # (an older ask's timer: nothing)
-	assert_bool(first.holding()).is_true()
-	first._let_go(4)
-	assert_bool(first.holding()).is_false()  # (still asked, but the controls are free)
-	assert_bool(first.asking).is_true()
+	assert_bool(first.holding()).is_true()  # (greyed out for as long as it's asked: Russell, 26 Dec)
+	first.asking = false
+	assert_bool(first.holding()).is_false()
 	await _until(func() -> bool: return not yard.writing)  # (the yard's own opening ship's written first)
 	FakeWords.scripted = ["not json at all"]
 	var moving: Node = yard.strip.moving
