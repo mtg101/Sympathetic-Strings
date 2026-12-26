@@ -110,17 +110,24 @@ func open_game(id: String) -> void:
 		fill()
 
 
+## A Delete button not pressed again in time goes back to plain "Delete" (if it's still there: a deleted
+## game's button, or a title that's been left, is gone, and a lambda holding the button itself made Godot
+## complain "Lambda capture at index 0 was freed").
+func _disarm(button_id: int) -> void:
+	var button := instance_from_id(button_id) as Button
+	if is_instance_valid(button):
+		button.set_meta("armed", false)
+		button.text = "Delete"
+		button.remove_theme_color_override("font_color")
+
+
 ## Delete pressed once arms it ("Delete for good?"); again within DELETE_SECONDS deletes the game.
 func press_delete(button: Button, id: String) -> void:
 	if not button.get_meta("armed", false):
 		button.set_meta("armed", true)
 		button.text = "Delete for good?"
 		button.add_theme_color_override("font_color", Style.WARN)
-		get_tree().create_timer(DELETE_SECONDS).timeout.connect(func() -> void:
-			if is_instance_valid(button):
-				button.set_meta("armed", false)
-				button.text = "Delete"
-				button.remove_theme_color_override("font_color"))
+		get_tree().create_timer(DELETE_SECONDS).timeout.connect(_disarm.bind(button.get_instance_id()))  # (by its id: the button may be gone by then)
 		return
 	Game.delete_game(id)
 	fill()

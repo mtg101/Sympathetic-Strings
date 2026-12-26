@@ -14,6 +14,7 @@ const SHIPS := [
 		"personality": "Gloomy, fond of you, hums when nervous",
 		"wormhole_effect": "Tears space like wet paper",
 		"hum": "Low, with a groan in it",
+		"crew": "Three old whalers who never learned to whisper",
 		"keynote": ["Whale-song pipes that can sing a lost part back", "they only know sad songs"],  # (Russell: tied to the music)
 	},
 	{
@@ -22,6 +23,7 @@ const SHIPS := [
 		"personality": "Many voices as one, unsettlingly polite",
 		"wormhole_effect": "Folds space into a box and steps through it",
 		"hum": "A choir of machines holding one chord",
+		"crew": "Three caretakers who finish each other's sentences",
 		"keynote": ["Any part of it can be rebuilt from the rest", "each time, it forgets a little of who it was"],
 	},
 	{
@@ -30,6 +32,7 @@ const SHIPS := [
 		"personality": "Serene and curious, answers in questions",
 		"wormhole_effect": "Opens like the iris of an eye, full of light",
 		"hum": "A pure high note, like a finger round a wet glass",
+		"crew": "A stargazer, a gardener and a child who stowed away",
 		"keynote": ["Sees out of every window at once", "it can never look away"],
 	},
 	{
@@ -38,6 +41,7 @@ const SHIPS := [
 		"personality": "Shy and exact, says little",
 		"wormhole_effect": "Pierces space like a needle through cloth",
 		"hum": "A thin whistle, almost too high to hear",
+		"crew": "A pilot, a mapmaker and a cook, all at home in silence",
 		"keynote": ["Nothing is faster in a straight line", "it turns like a barge"],
 	},
 	{
@@ -46,6 +50,7 @@ const SHIPS := [
 		"personality": "Cheerful and restless, loves company",
 		"wormhole_effect": "Spins up a hoop of light and rolls through",
 		"hum": "Rises and falls, like a spinning top",
+		"crew": "Travelling players picked up along the way, always rehearsing",
 		"keynote": ["Its turning ring has room for anyone in need", "it can never stop turning"],
 	},
 	{
@@ -54,6 +59,7 @@ const SHIPS := [
 		"personality": "Ancient and kind, a little forgetful",
 		"wormhole_effect": "Swallows the dark and sings it open",
 		"hum": "Deep, slow whale-song",
+		"crew": "Three sisters who grew up inside her and know her moods",
 		"keynote": ["Knows the old songs of every star", "she sings when she should be quiet"],
 	},
 ]

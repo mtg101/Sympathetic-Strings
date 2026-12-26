@@ -10,6 +10,7 @@ signal closed  ## Back pressed
 const Crew = preload("res://scripts/crew/crew.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
+const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 
 const WIDTH := 860.0
 ## The picture's side (the page grows by it when there's a picture).
@@ -89,6 +90,10 @@ func show_ship(ship: Dictionary) -> void:
 	for field in ShipSheet.FIELDS:
 		var said := str(sheet.get(field[0], "")).strip_edges()
 		_pair(field[1], said if said != "" else "-")
+		if field[0] == "wormhole_effect" and TunnelTake.told(ship) != "":
+			var take := TunnelTake.told(ship)  # (what the game made of those words, theirs kept above)
+			var reading := str(ship.get("tunnel_take", {}).get("reading", ""))
+			_pair("In the tunnel", (reading + " (" + take + ")") if reading != "" else take.left(1).to_upper() + take.substr(1))
 	var old := ShipSheet.OLD_FIELDS.filter(func(field: Array) -> bool: return str(sheet.get(field[0], "")).strip_edges() != "")
 	if not old.is_empty():
 		_heading("From your earlier sheet")  # (kept as written: the game no longer takes anything from it)

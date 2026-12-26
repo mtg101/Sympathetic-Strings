@@ -68,12 +68,40 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"offers": offers}
 		"log entry":  # (plain: the ship counting the facts it was given)
 			said = {"entry": "I have logged %d things from that system. The captain did what the captain does." % asked.count("\n- ")}
+		"tunnel take":  # (plain: the words read for the lists' own words; nothing guessed)
+			said = _take(asked)
+		"tunnel readings":  # (plain: a line for each numbered take of the question)
+			var readings := []
+			for row in asked.split("\n"):
+				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". ":
+					readings.append("Your words, as take %d." % (readings.size() + 1))
+			said = {"readings": readings}
 		"jump lines":
 			said = {"lines": ["Hold on.", "Through we go."]}
 		"system extra":
 			var one: Dictionary = _places(asked, "x", "made long ago, its lights still on")[0]
 			said = {"name": one["name"], "look": one["look"]}
 	return said
+
+
+## A take on the tunnel read plainly from the captain's words in the question: only what the words themselves name.
+static func _take(asked: String) -> Dictionary:
+	var wrote := asked.get_slice("in the captain's words: ", 1).get_slice("\n", 0).to_lower()
+	var take := {"opening": "fade", "effects": []}
+	for way: String in ["iris", "tear", "fold", "pierce", "spin", "swallow"]:
+		if wrote.contains(way.trim_suffix("e")):
+			take["opening"] = way
+	for colour: String in ["red", "orange", "gold", "green", "teal", "blue", "violet", "pink", "white"]:
+		if wrote.contains(colour):
+			take["colour"] = colour
+	if wrote.contains("hoop") or wrote.contains("ring"):
+		take["effects"].append("rings")
+	if wrote.contains("box"):
+		take["effects"].append("flat sides")
+		take["sides"] = 4
+	if wrote.contains("sing"):
+		take["sound"] = "rising"
+	return take
 
 
 ## One item per "- <id>: a <what>" line of the question, its look said plainly from the line.

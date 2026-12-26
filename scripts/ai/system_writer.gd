@@ -17,6 +17,8 @@ signal painted(system_id: String, place_id: String)
 signal composed(system_id: String)
 ## The journey's ship was given its own hum (hum_maker.gd).
 signal hummed
+## The journey's ship was given its own take on the wormhole tunnel (tunnel_take.gd).
+signal taken
 ## A captain's log entry was worded (the jump it's for).
 signal logged(jump: int)
 
@@ -28,6 +30,7 @@ const SystemTheme = preload("res://scripts/galaxy/theme.gd")
 const Resonance = preload("res://scripts/galaxy/resonance.gd")
 const CaptainsLog = preload("res://scripts/galaxy/captains_log.gd")
 const HumMaker = preload("res://scripts/ship/hum_maker.gd")
+const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 ## A planet's map: twice as wide as it's high, as the globe unwrapped.
 const MAP_SIZE := Vector2i(768, 384)
 ## A place's Here picture: square.
@@ -81,7 +84,7 @@ static func _offered(sys: Dictionary) -> bool:
 ## The same system already being written is left as it is.
 func write(game: Dictionary, sys: Dictionary) -> void:
 	var made := SystemWords.written(sys) and _offered(sys) and not uncomposed(game, sys) and CaptainsLog.unworded(game).is_empty()
-	made = made and not HumMaker.wanted(game.get("ship", {}))
+	made = made and not HumMaker.wanted(game.get("ship", {})) and TunnelTake.settled(game.get("ship", {}))
 	made = made and unpainted(sys).is_empty() and unpictured(sys).is_empty() and sys.has("jump_lines")
 	if made or (str(game.get("id", "")) == game_id and str(sys["id"]) == system_id):
 		return
@@ -122,6 +125,8 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 		if str(Game.current.get("id", "")) == str(game.get("id", "")):
 			Game.save()
 		worded.emit(str(sys["id"]), layer)
+	if run == _run and SystemWords.written(sys) and not TunnelTake.settled(game.get("ship", {})):
+		await _take(run, game)  # (the ship's own take on the tunnel: a quick ask, first, so the first jump has it)
 	if run == _run and SystemWords.written(sys):
 		await _log(run, game)  # (the system just left, in the ship's words: behind this one's, so the jump never waits on it)
 	if run == _run and SystemWords.written(sys) and not _offered(sys):
@@ -148,6 +153,34 @@ func _write(run: int, game: Dictionary, sys: Dictionary) -> void:
 	if run == _run:
 		game_id = ""
 		system_id = ""
+
+
+## The ship's own take on the wormhole tunnel (tunnel_take.gd), chosen by the words model from code's lists,
+## from the captain's Wormhole effect: asked once a ship, TunnelTake.ASKS tries at most; a stop for another job
+## isn't counted. No words written, or no words model: every wormhole as it comes, with no asking.
+func _take(run: int, game: Dictionary) -> void:
+	var ship: Dictionary = game.get("ship", {})
+	if TunnelTake.words(ship) == "":
+		TunnelTake.leave_plain(ship)
+	else:
+		var q := TunnelTake.question(ship)
+		_asking = "words"
+		var reply: Dictionary = await Game.makers.ask("tunnel take", q["messages"], q["schema"])
+		if run != _run:
+			return
+		_asking = ""
+		if reply["ok"]:
+			TunnelTake.apply(ship, reply["data"])
+		elif str(reply.get("error", "")) in [Game.makers.FULL, Game.makers.Words.STOPPED]:
+			return  # (tried again when a system's next written)
+		else:
+			TunnelTake.apply(ship, null)  # (an error counts as a try: plain after the last)
+		var made := {"game": game.get("id", ""), "words": TunnelTake.words(ship), "take": ship.get("tunnel_take", {}), "asks": ship.get("tunnel_asks", 0)}
+		RunLog.write("tunnel_take", made)
+	if str(Game.current.get("id", "")) == str(game.get("id", "")):
+		Game.save()
+	if TunnelTake.settled(ship):
+		taken.emit()
 
 
 ## The ship's own hum when none was picked in the yard (hum_maker.gd): one made by the music model from the

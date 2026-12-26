@@ -43,16 +43,18 @@ func test_ten_random_ships(do_skip := OS.get_environment("STRINGS_LLM") != "1", 
 		names[str(ship["name"]).to_lower()] = true
 		flags += found.size()
 		ships.append(ship)
-		out.append("## Seed %d: %s\n\nCode's rolls: %s; its name on %s. Written in %.1f s.\n\n- **Description:** %s\n- **Personality:** %s\n- **Wormhole effect:** %s\n- **Hum:** %s\n- **Keynote:** %s\n%s" % [
-			roll_seed, ship["name"], RandomShip.said(rolled), rolled["letter"], reply["ms"] / 1000.0, ship["description"], ship["personality"], ship["wormhole_effect"], ship["hum"],
+		out.append("## Seed %d: %s\n\nCode's rolls: %s; its name on %s. Written in %.1f s.\n\n- **Description:** %s\n- **Personality:** %s\n- **Wormhole effect:** %s\n- **Hum:** %s\n- **Crew:** %s\n- **Keynote:** %s\n%s" % [
+			roll_seed, ship["name"], RandomShip.said(rolled), rolled["letter"], reply["ms"] / 1000.0, ship["description"], ship["personality"], ship["wormhole_effect"], ship["hum"], ship.get("crew", ""),
 			ShipSheet.double_edged(ship["keynote"][0], ship["keynote"][1]), "".join(found.map(func(f: String) -> String: return "- FLAG: %s\n" % f))])
 	var later: Array = times.slice(1)
 	out.insert(2, "**%d flags.** The first written in %.1f s (with the model's load, if it wasn't loaded), the rest %.1f s each on average.\n" % [
 		flags, float(times[0]) if not times.is_empty() else 0.0, 0.0 if later.is_empty() else float(later.reduce(func(a: float, b: float) -> float: return a + b, 0.0)) / later.size()])
-	await words.call("_post", "/api/generate", {"model": words.model, "keep_alive": 0}, 10.0)  # (the card for Klein)
-	var folder := "res://reports/random_ship/%s" % label
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	out.append(await _paint(ships, folder))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://reports/random_ship"))
+	if OS.get_environment("STRINGS_WORDS_ONLY") != "1":  # (the words alone, for a change to the asking that the pictures can't show)
+		await words.call("_post", "/api/generate", {"model": words.model, "keep_alive": 0}, 10.0)  # (the card for Klein)
+		var folder := "res://reports/random_ship/%s" % label
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+		out.append(await _paint(ships, folder))
 	var file := FileAccess.open("res://reports/random_ship/%s.md" % label, FileAccess.WRITE)
 	file.store_string("\n".join(out))
 	file.close()

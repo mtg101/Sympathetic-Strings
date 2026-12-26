@@ -3,7 +3,7 @@ extends RefCounted
 ## A random ship to start from in the yard (Russell, 25 Dec 2026): one more choice beside the ready-written
 ## ships (starting_ships.gd), filling the same fields, all the player's to change, and theirs once kept
 ## (golden rule 4). Code rolls what it's made of (rule 3: the AI never invents a ship from nothing): a shape, what
-## it's built of in two colours, a temperament, an oddity, and the letter its name begins with (small models give
+## it's built of in two colours, a temperament, an oddity, who's aboard, and the letter its name begins with (small models give
 ## the same few names: llm-tuning.md). The words model makes one ship of them, in one ask (rule 1: one ship a
 ## press). None of the shapes is a ready-written ship's own (a whale, a cube, a sphere, a needle, a ring).
 ##
@@ -37,10 +37,17 @@ const ODDITIES := ["bells hung all along its hull", "a garden growing wild insid
 	"a tall chimney that puffs coloured smoke", "hundreds of tiny mirrors on its skin", "a weathervane that points at trouble",
 	"organ pipes along its back", "a nest of singing birds in its rigging", "a drum that beats when danger is near",
 	"wind chimes trailing behind it"]
+## Who's aboard: the sheet's Crew line grows from this (the 9B alone gave "three musicians" or "three gardeners"
+## to seven ships in ten: llm-tuning.md, 26 Dec).
+const CREWS := ["retired opera singers", "a family of clockmakers", "runaway apprentices", "old lighthouse keepers", "a travelling circus act",
+	"three generations of one family", "monks who have taken a vow of quiet", "former pirates gone honest", "beekeepers", "schoolteachers on a long holiday",
+	"a grandmother and her two grandchildren", "shipwreck survivors who stayed together", "bakers who rise before the stars", "map-makers who never agree",
+	"twins and their patient friend", "night-shift dock workers", "storytellers who each tell it differently", "a doctor, a poet and a mechanic",
+	"cousins who inherited the ship", "mountain shepherds new to space"]
 const LETTERS := "ABCDEFGHJKLMNOPRSTVW"
 const SYSTEM := "You write spaceships for a gentle game about exploring a galaxy and putting its lost music right. Plain, concrete words a child could picture; no jargon, no numbers, nothing grim."
 ## What's asked for, each part's limit said (the fields' own limits are kept by code: read).
-const ASK := """Make one ship out of these four things, rolled by dice. Use all four, and add nothing that goes against them:
+const ASK := """Make one ship out of these five things, rolled by dice. Use all five, and add nothing that goes against them:
 %s
 
 Write:
@@ -49,12 +56,13 @@ Write:
 - personality: a few words on how it talks to its captain.
 - wormhole_effect: one short phrase on what it looks like when it opens a wormhole, fitting its shape.
 - hum: one short phrase on the sound of its engines.
+- crew: one short phrase on who's aboard, grown from the "Aboard" roll and what they're like on this ship, under 80 letters. No names.
 - keynote: the one thing it can do that no other ship can, grown from its oddity, under 80 letters.
 - keynote_cost: what that costs it or where it lets its captain down, under 60 letters, written to follow the word "but"."""
-const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "keynote", "keynote_cost"]
+const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "crew", "keynote", "keynote_cost"]
 
 
-## What code rolls for one ship: {shape, material, temperament, oddity, letter}. The same seed, the same rolls.
+## What code rolls for one ship: {shape, material, temperament, oddity, letter, crew}. The same seed, the same rolls.
 static func ingredients(roll_seed: int) -> Dictionary:
 	var rng := SeededRng.make(roll_seed, "random ship")
 	return {
@@ -63,6 +71,7 @@ static func ingredients(roll_seed: int) -> Dictionary:
 		"temperament": TEMPERAMENTS[rng.randi_range(0, TEMPERAMENTS.size() - 1)],
 		"oddity": ODDITIES[rng.randi_range(0, ODDITIES.size() - 1)],
 		"letter": LETTERS[rng.randi_range(0, LETTERS.length() - 1)],
+		"crew": CREWS[rng.randi_range(0, CREWS.size() - 1)],  # (rolled last, so a seed's other rolls are as they were)
 	}
 
 
@@ -73,7 +82,7 @@ static func said(rolled: Dictionary) -> String:
 
 ## The question for the words model: code's rolls, and what to write of them.
 static func question(rolled: Dictionary) -> Dictionary:
-	var dice := "- Shaped like: %s\n- Made of: %s\n- Temperament: %s\n- Oddity: %s" % [rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"]]
+	var dice := "- Shaped like: %s\n- Made of: %s\n- Temperament: %s\n- Oddity: %s\n- Aboard: %s" % [rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"], rolled["crew"]]
 	var properties := {}
 	for part: String in PARTS:
 		properties[part] = {"type": "string"}
@@ -112,6 +121,7 @@ static func plain(asked: String) -> Dictionary:
 		"personality": str(rolled.get("Temperament", "quiet")).capitalize(),
 		"wormhole_effect": "Opens a plain round door in space",
 		"hum": "A steady, even hum",
+		"crew": str(rolled.get("Aboard", "three steady hands")).capitalize(),
 		"keynote": "Makes use of %s" % rolled.get("Oddity", "its oddity"),
 		"keynote_cost": "it can't be hurried",
 	}

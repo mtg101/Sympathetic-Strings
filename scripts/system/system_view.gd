@@ -39,6 +39,7 @@ const SystemWords = preload("res://scripts/galaxy/system_words.gd")
 const PlanetLook = preload("res://scripts/space/planet_look.gd")
 const ExtraLook = preload("res://scripts/space/extra_look.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
+const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 const SystemWriter = preload("res://scripts/ai/system_writer.gd")
 const ChannelPanel = preload("res://scripts/system/channel_panel.gd")
 const STAR := preload("res://shaders/star.gdshader")
@@ -84,6 +85,8 @@ var title: Label  # the system's name, on the status panel
 var labels := {}  # each place's name over it in space, by id
 var jump_button: Button  # shown while the ship's at a wormhole
 var jumping := false
+var _channel_under: Control  # the status box the channel sits under, and the view buttons it sits over
+var _channel_over: Control
 var _bob := 0.0
 var _orbit_angle := 0.0  # how far round the place it's at the ship has circled (parking_orbit.gd)
 var _toast_left := 0.0
@@ -525,7 +528,8 @@ func jump() -> void:
 	var from := str(system["id"])
 	var to := Jump.through(game["galaxy"], system, str(hole["id"]))
 	var next: Dictionary = game["galaxy"]["systems"][to]
-	Game.tunnel.start(Jump.lines(system), Jump.tunnel_look(game["galaxy"], system, next))
+	var its := Jump.tunnel_look(game["galaxy"], system, next)
+	Game.tunnel.start(Jump.lines(system), TunnelTake.applied(its, game.get("ship", {})))  # (this wormhole's own roll, as this ship takes it)
 	Game.chatter.fill()  # (everyday talk made ahead, for the trip: the card's busy with the next system)
 	Game.theme_player.stop()  # (this system's music left behind)
 	game["where"] = {"system": to, "at": Jump.way_back(next, from)}
@@ -538,6 +542,14 @@ func jump() -> void:
 	var seconds: float = await Game.tunnel.through(func() -> bool: return SystemWords.written(next))
 	RunLog.write("jumped", {"to": to, "seconds": snappedf(seconds, 0.1), "written": SystemWords.written(next), "left": SystemWords.left(next)})
 	Game.to_system()
+
+
+## The ship's channel fitted between the status box and the view buttons, whatever size they and the window are.
+func _fit_channel() -> void:
+	if not is_instance_valid(_channel_under) or not is_instance_valid(_channel_over):
+		return
+	channel.position = Vector2(_channel_under.position.x, _channel_under.position.y + _channel_under.size.y + CHANNEL_GAP)
+	channel.size = Vector2(maxf(_channel_under.size.x, ChannelPanel.WIDTH), maxf(_channel_over.position.y - CHANNEL_GAP - channel.position.y, 0.0))
 
 
 ## Whether a map or a page is open over the system.
@@ -886,13 +898,13 @@ func _build_ui() -> void:
 	channel = ChannelPanel.new()  # (always there, a fixed height: from under the status box to the view buttons)
 	layer.add_child(channel)
 	hud.append(channel)
-	var between := func() -> void:
-		channel.position = Vector2(top.position.x, top.position.y + top.size.y + CHANNEL_GAP)
-		channel.size = Vector2(maxf(top.size.x, ChannelPanel.WIDTH), maxf(views.position.y - CHANNEL_GAP - channel.position.y, 0.0))
-	top.resized.connect(between)
-	views.resized.connect(between)
-	get_viewport().size_changed.connect(between, CONNECT_DEFERRED)
-	between.call_deferred()
+	_channel_under = top
+	_channel_over = views
+	top.resized.connect(_fit_channel)
+	views.resized.connect(_fit_channel)
+	# (A method, not a lambda: the window outlives this view, and the connection must go with it.)
+	get_viewport().size_changed.connect(_fit_channel, CONNECT_DEFERRED)
+	_fit_channel.call_deferred()
 
 	var foot := MarginContainer.new()  # (the whole screen, its foot kept clear of the buttons; clicks go through)
 	foot.name = "ToastArea"

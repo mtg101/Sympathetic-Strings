@@ -1,10 +1,11 @@
 extends PanelContainer
 # gdlint: disable=max-line-length
 ## The yard's ship builder (concept: "The yard"), the strip under the ship: its stages in a row
-## (Pictures, Shape, Look, Moves, Hum, Crew) and the one at hand below. The player's name and words come first, in the panel on
+## (Pictures, Shape, Look, Wormhole, Moves, Hum, Crew) and the one at hand below. The player's name and words come first, in the panel on
 ## the left, and the ship is made from those words alone: "Craft my ship" has five pictures painted
 ## from them (pictures_stage.gd), Next: shape makes the picked one a 3D model (shape_stage.gd), and
-## Next: its look dresses it, picked while the shape's still made (look_stage.gd), and Next: how it
+## Next: its look dresses it, picked while the shape's still made (look_stage.gd), and Next: its wormholes
+## has five takes on the Wormhole effect to choose between (tunnel_stage.gd), and Next: how it
 ## moves picks its flying, engines and lights (move_stage.gd), and Next: its hum has five made from the Hum
 ## words to choose between (hum_stage.gd), and Next: its crew finds its three heads of department (crew_stage.gd).
 ## Until a model's made the yard shows the default ship, as an outline once painting's begun (rule 2:
@@ -22,6 +23,8 @@ const PicturesStage = preload("res://scripts/yard/pictures_stage.gd")
 const ShapeStage = preload("res://scripts/yard/shape_stage.gd")
 const LookStage = preload("res://scripts/yard/look_stage.gd")
 const MoveStage = preload("res://scripts/yard/move_stage.gd")
+const TunnelStage = preload("res://scripts/yard/tunnel_stage.gd")
+const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 const HumStage = preload("res://scripts/yard/hum_stage.gd")
 const CrewStage = preload("res://scripts/yard/crew_stage.gd")
 const Crew = preload("res://scripts/crew/crew.gd")
@@ -29,12 +32,12 @@ const ShipLooks = preload("res://scripts/ship/ship_looks.gd")
 const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const WorkingBar = preload("res://scripts/yard/working_bar.gd")
 
-const STAGES := ["Pictures", "Shape", "Look", "Moves", "Hum", "Crew"]
-const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look, how it moves, its hum and its crew. Write about it on the left, then craft it. Or launch as it is, in the yard's own ship."
+const STAGES := ["Pictures", "Shape", "Look", "Wormhole", "Moves", "Hum", "Crew"]
+const START_NOTE := "Your ship is made from your own words: five pictures painted from them, then the one you pick made into its 3D shape, its look, its wormholes, how it moves, its hum and its crew. Write about it on the left, then craft it. Or launch as it is, in the yard's own ship."
 
 ## Gives the player's words when they're read: {"description", "looks"}.
 var words_for: Callable = func() -> Dictionary: return {"description": "", "looks": ""}
-## The stage at hand: "" (not started), "pictures", "shape", "look", "moves" or "hum".
+## The stage at hand: "" (not started), "pictures", "shape", "look", "wormhole", "moves", "hum" or "crew".
 var stage := ""
 var paint_button: Button
 var paint_again: Button
@@ -43,6 +46,8 @@ var to_shape: Button
 var shape: ShapeStage
 var to_look: Button
 var looks: LookStage
+var to_wormhole: Button
+var tunnelling: TunnelStage
 var to_moves: Button
 var moving: MoveStage
 var to_hum: Button
@@ -61,6 +66,7 @@ var _start_box: VBoxContainer
 var _pictures_box: VBoxContainer
 var _shape_box: VBoxContainer
 var _look_box: VBoxContainer
+var _wormhole_box: VBoxContainer
 var _moves_box: VBoxContainer
 var _hum_box: VBoxContainer
 var _crew_box: VBoxContainer
@@ -175,14 +181,36 @@ func _init() -> void:
 		status.text = "Your ship, whole. On to its look, or launch." if model_path != "" else ShapeStage.MAKING
 		_show_stage())
 	look_row.add_child(look_back)
+	var push_wormhole := Control.new()
+	push_wormhole.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	look_row.add_child(push_wormhole)
+	to_wormhole = Style.button("Next: its wormholes ›", 16)
+	to_wormhole.name = "ToWormhole"
+	Style.tip(to_wormhole, "How wormholes open and run for this ship: five takes on what you wrote, each shown moving.")
+	to_wormhole.pressed.connect(go_to_wormhole)
+	look_row.add_child(to_wormhole)
+
+	_wormhole_box = VBoxContainer.new()
+	_wormhole_box.add_theme_constant_override("separation", 6)
+	_wormhole_box.visible = false
+	column.add_child(_wormhole_box)
+	tunnelling = TunnelStage.new()
+	_wormhole_box.add_child(tunnelling)
+	var wormhole_row := HBoxContainer.new()
+	_wormhole_box.add_child(wormhole_row)
+	var wormhole_back := Style.button("‹ Look", 15)
+	wormhole_back.name = "ToLookBackFromWormhole"
+	Style.tip(wormhole_back, "Back to its look.")
+	wormhole_back.pressed.connect(go_to_look)
+	wormhole_row.add_child(wormhole_back)
 	var push_moves := Control.new()
 	push_moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	look_row.add_child(push_moves)
+	wormhole_row.add_child(push_moves)
 	to_moves = Style.button("Next: how it moves ›", 16)
 	to_moves.name = "ToMoves"
 	Style.tip(to_moves, "Pick how it flies, its engines' glow and its lights.")
 	to_moves.pressed.connect(go_to_moves)
-	look_row.add_child(to_moves)
+	wormhole_row.add_child(to_moves)
 
 	_moves_box = VBoxContainer.new()
 	_moves_box.add_theme_constant_override("separation", 6)
@@ -195,10 +223,10 @@ func _init() -> void:
 	_moves_box.add_child(moving)
 	var moves_row := HBoxContainer.new()
 	_moves_box.add_child(moves_row)
-	var moves_back := Style.button("‹ Look", 15)
-	moves_back.name = "ToLookBack"
-	Style.tip(moves_back, "Back to its look.")
-	moves_back.pressed.connect(go_to_look)
+	var moves_back := Style.button("‹ Its wormholes", 15)
+	moves_back.name = "ToWormholeBack"
+	Style.tip(moves_back, "Back to its wormholes.")
+	moves_back.pressed.connect(go_to_wormhole)
 	moves_row.add_child(moves_back)
 	var push_hum := Control.new()
 	push_hum.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -282,6 +310,14 @@ func go_to_look() -> void:
 	_show_stage()
 
 
+## On to its wormholes: five takes on the captain's words, asked for now, each shown moving.
+func go_to_wormhole() -> void:
+	stage = "wormhole"
+	status.text = "How wormholes open and run for your ship, every jump of the journey. Pick one, then on, or launch."
+	_show_stage()
+	tunnelling.open()
+
+
 ## On to how it moves: picked meanwhile if the shape's still being made.
 func go_to_moves() -> void:
 	stage = "moves"
@@ -331,6 +367,8 @@ func unfinished() -> Dictionary:
 		var engines := "no engine glow" if how["engines"] == "none" else "%s engines" % str(ShipMoves.ENGINES[how["engines"]]["words"]).to_lower()
 		var lights := "no lights" if how["lights"] == "none" else str(ShipMoves.LIGHTS[how["lights"]]["words"]).to_lower()
 		left.append("How it moves: %s, with %s and %s." % [str(ShipMoves.FLIES[how["flies"]]["words"]).to_lower(), engines, lights])
+	if painted and not tunnelling.made() and TunnelTake.words(tunnelling.ship_for.call()) != "":
+		left.append("Its wormholes: read from what you wrote, as you fly.")
 	if painted and humming.file() == "":
 		left.append("Its hum: made for it from your words as you fly (the plain hum till then).")
 	if painted and not crewing.made():
@@ -352,13 +390,14 @@ func _show_stage() -> void:
 	_pictures_box.visible = stage == "pictures"
 	_shape_box.visible = stage == "shape"
 	_look_box.visible = stage == "look"
+	_wormhole_box.visible = stage == "wormhole"
 	_moves_box.visible = stage == "moves"
 	_hum_box.visible = stage == "hum"
 	_crew_box.visible = stage == "crew"
 	var large := ""
 	if stage == "pictures":
 		large = pictures.looked_at()
-	elif stage in ["shape", "look", "moves", "hum", "crew"] and model_path == "" and pictures.chosen >= 0:
+	elif stage in ["shape", "look", "wormhole", "moves", "hum", "crew"] and model_path == "" and pictures.chosen >= 0:
 		large = pictures.paths[pictures.chosen]
 	preview.emit(large)
 	for i in _stage_labels.size():

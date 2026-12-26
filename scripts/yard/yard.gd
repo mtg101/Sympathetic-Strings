@@ -206,6 +206,8 @@ func ship_from_fields() -> Dictionary:
 		ship_now["model"] = made
 	if strip.crewing.made():  # (the crew found in the yard, as typed over; none made, they're found in flight)
 		ship_now["crew"] = strip.crewing.crew()
+	if strip.tunnelling.made():  # (its take on the tunnel picked in the yard; none picked, it's read from the words in flight)
+		ship_now["tunnel_take"] = strip.tunnelling.take()
 	if strip.humming.file() != "":  # (the hum picked in the yard; none picked, one's made from the words in flight)
 		ship_now["hum_file"] = strip.humming.file()
 	var chosen := strip.pictures.chosen
@@ -464,6 +466,9 @@ func _build_ui() -> void:
 	strip.words_for = func() -> Dictionary: return {"description": description.text, "looks": ""}
 	strip.humming.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"hum": (fields["hum"] as WordsField).text.strip_edges()}}
+	strip.tunnelling.ship_for = func() -> Dictionary:
+		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(),
+			"sheet": {"wormhole_effect": (fields["wormhole_effect"] as WordsField).text.strip_edges()}}
 	strip.crewing.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"crew": (fields["crew"] as WordsField).text.strip_edges()}}
 	strip.started.connect(func() -> void:

@@ -4,6 +4,45 @@ What's been learned about asking the local models: what each is asked, how answe
 
 What WAISAD learned about the same model is in its own `llm-tuning.md`; the parts worth knowing go here when they're first used.
 
+## 2026-12-26: A Crew line for a random ship (one round)
+
+Russell: the Crew line was the one part of the sheet left blank on the ready-written ships and on a random one. The six ready-written ships have one written now, and the random ship's ask has a `crew` part. Measured on the same ten seeds, words only (`STRINGS_WORDS_ONLY=1 run_tests.py --llm test_live_random_ship`; `reports/random_ship/crew-before.md`, `crew-after.md`, `crew-after-2.md`):
+
+| | Before (no crew part) | A crew part, with the whaler's as its example | Who's aboard rolled by code (kept) |
+|---|---|---|---|
+| Flags on the rest of the ship | 8 | 7 | 8 |
+| Crew lines | none | 10, every one "Three [adjective] [people] who...": musicians 4, gardeners 3 | 10: clockmakers 4, bakers 2, cousins 2, a circus act, three generations of a family |
+| A ship, once loaded | 2.5 s | 2.2 s | 4.2 s |
+
+Left to itself the model copied the example's shape and fell back on the game's own subject (musicians) and gardens. So who's aboard is a fifth roll of code's (`RandomShip.CREWS`, twenty kinds, rolled last so a seed's other rolls stay as they were), and the model only says what they're like on this ship. The four clockmakers in ten are the dice's own repeat on these seeds, not the model's. The round stops here. The flags are the standing one (the description not beginning with the ship's name), as before. The time's rise is unexplained (the model was loaded afresh in that run): to watch.
+
+## 2026-12-26: Each ship's take on the tunnel (one round on the asking)
+
+The 9B chooses, from code's lists, how a ship's wormholes open, look and sound, from the sheet's Wormhole effect (`tunnel_take.gd`). Measured on twelve ships' words (the six starting ships and six written to be harder), `run_tests.py --llm test_live_tunnel_take`, reports in `reports/tunnel_take/`.
+
+| | take-1 (first wording) | take-2 (kept) |
+|---|---|---|
+| Different takes of 12 | 12 | 12 |
+| Answers of no use | 0 | 0 |
+| An ask, on average | 0.9 s | 1.1 s |
+| Openings | tear 4, fade 3, the other five once each | tear 4, fold 2, iris 2, pierce, spin, swallow, fade once each |
+| The six starting ships' openings right | 6 of 6 | 6 of 6 |
+| The Hive's box given flat sides | no (coils) | yes, 4 |
+| A colour the words don't name | 4 (Whaler and Hive green, the needle red, the hoop gold) | 2 (Hive green, Pearl gold) |
+| The hum rising, unasked | 7 of 12 | 7 of 12 |
+
+The change between them: flat sides said to be for a box, a square, a corridor; and a last line that most words speak of only two or three of the choices. It got the Hive its box and halved the guessed colours, but flat sides then turned up where nothing called for them (the needle, the plain tug), and "fast" was guessed more. Kept as take-2; the round stops there. Left for the tuning round: gaps filled with guesses (a pace, fine streaks and a rising hum nearly every time, where "as it comes" was asked for), and "tears open" as the stand-by for words about no opening at all (a scream of sparks, moss, unzipping the sky: fair for the last).
+
+**Five takes to choose between, for the yard's Wormhole stage** (Russell, 26 Dec). Three ways of asking were measured on the same ships (`reports/tunnel_take/take-3-five.md` to `take-8-five.md`):
+
+| | One ask for five takes, told to keep what the words say (take-3) | The plain reading first, then one ask for five with its opening and colour held by the schema (take-4) | The same, with a line on each take (take-6) | The plain reading, then five small asks, each told what's been offered (take-7) | The plain reading, code's dice vary it into five, one ask for five lines (take-8, kept) |
+|---|---|---|---|---|---|
+| Takes of use and different | 20 of 20 | 20 of 20 | 5 of 25 | 10 of 25 | 25 of 25 |
+| Takes keeping the opening the words call for | 3 of 15 | 15 of 15 | none usable | all that came | all, by the way they're made |
+| Time a ship | 4.8 s | 5.5 s | 6.3 s | 6.7 s | 2.0 s |
+
+What each taught: asked only in words to keep what the captain wrote, the model treats the opening as one more thing to vary (the whaler that "tears space" got one tear in five). Holding it in the schema fixed that, but five takes with a line each ran past the 512-token reply limit, and every answer was cut off. Five small asks fit, but the model gives the same take again however it's told what's been offered. So the model does what it's good at twice (reading the words into one take; writing five short lines) and code's dice do the varying (rule 3). The lines are what show the captain how a take answers their words (Russell, 26 Dec: "I can't see how what's typed relates"): for "A swirling pile of falling autumn leaves", "Autumn leaves whirl down in fast, tight spirals of burnt orange". The golden-rule review found the dice rolling over things the words do settle (a ship that "drifts slowly" given fast takes). So the plain reading now also says which of pace, twist, path, streaks and sound the words themselves speak of (`spoken_of`), and the dice leave those alone. On the twelve ships (`take-9.md`): pace for "a slow green burn" and "screams through", sound for "sings it open" and "humming lower and lower", none for seven of the twelve; nothing plainly wrong. Left: a line sometimes only lists the settings; the dice add an effect nothing asked for to about half the takes; a guess in the plain reading is in all five.
+
 ## 2026-12-24: The jump, timed against 60 seconds
 
 `tools/jump_try.py` did one jump's making back to back on this PC's RTX 3080 Ti (12 GB): the system's text layers on `qwen3.5:9b` (sky, planets, extras, situation, parts of the theme, each told the ones before, then one picture prompt a thing), each planet's surface and each station or ship painted on FLUX.2 Klein 4B (ComfyUI, 384 px, 2 steps), and each station or ship made a rough shape on TripoSR. The prompts stand in for the game's, with answers of the size it will want: the time was measured, not the words. Records in `reports/jump_try/`.

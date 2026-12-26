@@ -51,6 +51,7 @@ func test_code_rolls_the_makings_the_same_seed_the_same() -> void:
 		assert_bool(RandomShip.TEMPERAMENTS.has(rolled["temperament"])).is_true()
 		assert_bool(RandomShip.ODDITIES.has(rolled["oddity"])).is_true()
 		assert_int(str(rolled["letter"]).length()).is_equal(1)
+		assert_bool(RandomShip.CREWS.has(rolled["crew"])).is_true()  # (who's aboard is code's roll too)
 		seen[RandomShip.said(rolled)] = true
 	assert_int(seen.size()).is_greater(36)  # (forty rolls, nearly all different ships)
 
@@ -69,7 +70,7 @@ func test_the_question_gives_the_rolls_and_asks_for_every_field() -> void:
 		assert_str(said).contains(str(rolled[key]))
 	assert_str(said).contains("begins with the letter %s." % rolled["letter"])
 	assert_str(str(asked["schema"]["title"])).is_equal("random ship")
-	assert_array(asked["schema"]["required"]).contains_exactly(["name", "description", "personality", "wormhole_effect", "hum", "keynote", "keynote_cost"])
+	assert_array(asked["schema"]["required"]).contains_exactly(["name", "description", "personality", "wormhole_effect", "hum", "crew", "keynote", "keynote_cost"])
 
 
 func test_the_answer_is_tidied_and_kept_inside_the_fields_limits() -> void:
@@ -149,3 +150,11 @@ func test_an_answer_thats_no_ship_leaves_the_fields_and_says_so() -> void:
 	assert_str(yard.name_field.text).is_equal("The Patient Whaler")
 	assert_str(yard.random_note.text).contains("couldn't be written")
 	assert_bool(yard.writing).is_false()
+
+
+func test_every_ship_to_start_from_has_every_part_of_its_sheet_written_crew_and_all() -> void:
+	var starting: Array = StartingShips.SHIPS
+	var random_one := RandomShip.read(RandomShip.plain(str(RandomShip.question(RandomShip.ingredients(3))["messages"][1]["content"])))
+	for ship: Dictionary in starting + [random_one]:
+		for field: Array in ShipSheet.FIELDS:
+			assert_str(str(ship.get(field[0], ""))).override_failure_message("%s has no %s" % [ship["name"], field[1]]).is_not_empty()

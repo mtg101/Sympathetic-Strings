@@ -16,6 +16,20 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-26: Every ship comes with a crew line
+
+The Crew line was the one part of the ship sheet left blank on the six ready-written ships and on a random one. The six have theirs now ("Three old whalers who never learned to whisper"; "Travelling players picked up along the way, always rehearsing"), and a random ship gets one too. Asked to invent a crew, the local model gave "three musicians" or "three gardeners" to seven ships in ten, so who's aboard is one more roll of the dice (clockmakers, former pirates gone honest, a grandmother and her two grandchildren) and the model says what they're like on this ship.
+
+## 2026-12-26: Each ship's own take on the tunnel
+
+Every ship sheet has a line for its Wormhole effect ("Tears space like wet paper", "Folds space into a box and steps through it"), and until now nothing read it. Now the storyteller does, once a ship: from the captain's words it chooses, from lists the game owns, how a wormhole opens for this ship (an iris, a tear, a square door unfolding, a slit stabbed open, a spinning hoop, or the dark closing in first), a colour its tunnels lean to, how they rush, twist and wind, up to two effects that are always there, and what the hum does on the way through. Each wormhole still has its own roll underneath, so one ship's wormholes differ from each other, and one wormhole differs for two ships. The words stay as written; the Ship panel shows what was made of them beside them.
+
+Russell, the same day: choosing it belongs in crafting the ship. So the yard has a seventh stage, Wormhole, after Look: five takes on your words, each a small tunnel moving on its tile, to pick from as the pictures and hums are. Picking one plays its opening again and lets the hum do its part. The tiles are blank for the second or two the five take to make, then fill in.
+
+Getting five good ones took four tries at the asking, each measured. Asked for five takes that "keep what the words say", the model varied the very thing the words say: the whaler that tears space got one tear in five. Holding the opening fixed in the answer's form worked until each take also had to carry a line explaining itself, which ran past the reply limit. Five small asks fitted, but came back as the same take five times. What works is each doing its own job: the model reads the words once, code's dice vary what the reading leaves open, and the model writes a line for each ("Autumn leaves whirl down in fast, tight spirals of burnt orange"). Two seconds, and all five keep the words.
+
+Russell's first look: the tunnels draw, but the tiles ran off the strip and nothing showed how a take answered the words. The tiles now share the strip's width, and each one's caption is that line, its settings on hover. The tiles start blank and fill in when the five are made. Russell, later that day: done.
+
 ## 2026-12-25: A livelier wormhole tunnel
 
 Built while the hum waits for its listen; all code, no AI. The tunnel was one shader with six settings a wormhole. Now every tunnel bends: the deeper into it you look, the further its middle has wandered along a path of its own, so the throat swings up, down, left and right ahead of you. Its colour shifts to a second colour and back along its length. Three more effects are rolled, each on its own, on about four wormholes in ten: sparks flying past, coils of light winding down it, and flat sides (a tube of three to eight walls with lit corners). With rings that's sixteen mixes before colour, speed and twist. You can turn the view (drag, the arrow keys, the pad's right stick) and roll it (Q and E, the triggers): the view only, nothing's steered. Options has a calmer wormhole for anyone the bending makes queasy.

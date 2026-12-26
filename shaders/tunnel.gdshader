@@ -27,6 +27,10 @@ uniform float sides = 0.0;
 uniform vec2 look = vec2(0.0);
 uniform float roll = 0.0;
 uniform float fade = 0.0;
+// How the wormhole opens for this ship (tunnel_take.gd's OPENINGS: 0 it fades in, 1 iris, 2 tear, 3 fold,
+// 4 pierce, 5 spin, 6 swallow), and how far open it is (0 shut to 1 wide open).
+uniform int opening = 0;
+uniform float open = 1.0;
 uniform float speed = 1.6;
 uniform vec2 aspect = vec2(1.78, 1.0);
 
@@ -39,8 +43,41 @@ float spark_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// How far inside the opening's edge a point of the screen is (in screen heights; under 0 still shut), for
+// each way of opening. Every one's wide open, past the screen's corners, by the time open is 1.
+float inside(vec2 s) {
+	float o = open * open * (3.0 - 2.0 * open);
+	float reach = length(aspect) * 0.5 + 0.1;
+	float a = atan(s.y, s.x);
+	if (opening == 1) {  // (iris: a round hole widening from the middle, its rim scalloped like blades)
+		return o * reach - length(s) * (1.0 + 0.04 * (1.0 - o) * cos(a * 8.0 + o * 6.0));
+	}
+	if (opening == 2) {  // (tear: a ragged rip from corner to corner, pulled apart)
+		vec2 across = normalize(vec2(0.45, 1.0));
+		float along_it = dot(s, vec2(across.y, -across.x));
+		float ragged = (n3_noise(vec3(along_it * 7.0, 3.0, 1.0)) - 0.5) * 0.3 + (n3_noise(vec3(along_it * 23.0, 9.0, 4.0)) - 0.5) * 0.08;
+		float tips = 1.0 - smoothstep(0.0, 1.0, abs(along_it) / (o * reach * 2.5 + 0.001));  // (it starts short and runs out to the corners)
+		return o * reach * 1.25 * max(tips, o) - abs(dot(s, across) + ragged * (1.0 - o));
+	}
+	if (opening == 3) {  // (fold: a square doorway, turning a quarter as it unfolds)
+		float turn = (1.0 - o) * 1.5708;
+		vec2 t = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * s;
+		return o * reach - max(abs(t.x), abs(t.y));
+	}
+	if (opening == 4) {  // (pierce: a thin slit stabbed top to bottom, then widening)
+		float tall = smoothstep(0.0, 0.3, open) * 0.75;
+		float wide = 0.006 + smoothstep(0.3, 1.0, open) * reach;
+		return min(wide - abs(s.x), tall + wide - abs(s.y));
+	}
+	if (opening == 5) {  // (spin: a hoop that grows, its rim thrown out in arms as it spins)
+		return o * reach * (1.0 + 0.22 * (1.0 - o) * sin(a * 3.0 - TIME * 9.0)) - length(s);
+	}
+	return 1.0;
+}
+
 void fragment() {
 	vec2 p = (UV - 0.5) * aspect;
+	vec2 on_screen = p;
 	float cr = cos(roll);
 	float sr = sin(roll);
 	p = mat2(vec2(cr, sr), vec2(-sr, cr)) * p + look;
@@ -83,5 +120,20 @@ void fragment() {
 		float mote = smoothstep(0.16, 0.0, length(fract(cell) - at));
 		col += mix(vec3(1.0), throat_colour, 0.3) * mote * lit * sparks * 2.0 * walls;
 	}
-	COLOR = vec4(col * fade, fade);
+	float show = 1.0;
+	float dark = 0.0;
+	if (opening == 6) {  // (swallow: the dark closes in from the edges, then the tunnel lights inside it)
+		dark = smoothstep(0.0, 0.12, length(on_screen) - (1.0 - smoothstep(0.0, 0.55, open)) * (length(aspect) * 0.5 + 0.15));
+		show = smoothstep(0.45, 1.0, open);
+	} else if (opening > 0 && open < 1.0) {
+		float within = inside(on_screen);
+		show = smoothstep(0.0, 0.03, within);
+		float rim = exp(-abs(within) * 26.0) * (1.0 - open) * step(0.001, open);  // (the edge of the opening, lit)
+		col = col * show + mix(throat_colour, vec3(1.0), 0.5) * rim * 1.6;
+		show = max(show, min(rim, 1.0));
+		COLOR = vec4(col * fade, show * fade);
+	}
+	if (opening == 6 || opening == 0 || open >= 1.0) {
+		COLOR = vec4(col * show * fade, max(show, dark) * fade);
+	}
 }
