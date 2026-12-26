@@ -46,6 +46,7 @@ var _run := 0
 var _asking := false
 var _loop := 0.0
 var _heard := 0.0
+var _looked := -1  # the tile the pointer's on (-1 none: the picked one is shown)
 
 
 func _init() -> void:
@@ -68,6 +69,10 @@ func _init() -> void:
 		button.custom_minimum_size = TILE
 		button.clip_contents = true
 		button.pressed.connect(pick.bind(i))
+		button.mouse_entered.connect(func() -> void: _looked = i)
+		button.mouse_exited.connect(func() -> void:
+			if _looked == i:
+				_looked = -1)
 		column.add_child(button)
 		var view := SubViewport.new()
 		view.name = "View"
@@ -134,6 +139,20 @@ static func _stand_in() -> Node3D:
 	hull.material_override = metal
 	stand.add_child(hull)
 	return stand
+
+
+## The take to show on the player's own ship in the yard (Russell, 26 Dec: five small tiles are hard to tell
+## apart): the one pointed at, else the one picked; {} with none, or while the stage isn't seen.
+func shown() -> Dictionary:
+	if not is_visible_in_tree():
+		return {}
+	var i := _looked if _looked >= 0 else chosen
+	return takes[i] if i >= 0 and i < takes.size() else {}
+
+
+## Where the tiles' loop is: 1 while they fly, 0 while they wait (the yard's ship keeps time with them).
+func going() -> float:
+	return 1.0 if _loop < FLY_SECONDS else 0.0
 
 
 ## Whether a take picked here is this ship's: picked, from the words as they stand now.
@@ -255,6 +274,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		_hush()
+		_looked = -1
 		return
 	var before := _loop
 	_loop = fmod(_loop + delta, LOOP_SECONDS)
@@ -291,7 +311,7 @@ func _show(trouble := "") -> void:
 			if not has:
 				part.tooltip_text = ""
 				continue
-			Style.tip(part, "%s.\nShown on a stand-in: your own ship flies this way between a system's places." % settings, "Take %d" % (i + 1))
+			Style.tip(part, "%s.\nPoint at it or pick it to see it on your own ship: it flies this way between a system's places." % settings, "Take %d" % (i + 1))
 	others.disabled = _asking or _made_of == "-"
 	if trouble != "":
 		note.text = trouble

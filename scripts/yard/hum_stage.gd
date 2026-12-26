@@ -59,7 +59,7 @@ func _init() -> void:
 
 
 ## The picked hum's file: "" with none picked, or once the ship's Hum words are no longer the ones it was made
-## from (rule 4: a hum made for other words isn't this ship's; the generic hum again, and one made in flight).
+## from (rule 4: a hum made for other words isn't this ship's; the generic hum again till the stage is opened and one's made).
 func file() -> String:
 	if chosen < 0:
 		return ""

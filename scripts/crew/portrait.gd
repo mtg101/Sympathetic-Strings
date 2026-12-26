@@ -4,8 +4,8 @@ extends RefCounted
 ## painter from their name, department and line and the captain's Crew line, as written
 ## (golden rule 4), in code's frame (ask), one painting at a time and one a person (rule 1). Kept on their card:
 ## "portrait" its file, "portrait_of" the words it was painted from, so a person typed over or asked again is
-## due a new one (due). Painted in the yard's Crew step (crew_stage.gd), and in flight for a ship launched
-## without (chatterer.gd); a plain stand-in is shown till it comes (face.gd: rule 2).
+## due a new one (due). Painted in the yard's Crew step (crew_stage.gd) and never after launch; a plain stand-in
+## is shown till it comes, and for good for someone who has none (face.gd: rule 2).
 
 const Crew = preload("res://scripts/crew/crew.gd")
 
@@ -59,14 +59,6 @@ static func due(card: Dictionary) -> bool:
 	return path(card) == "" or str(card.get("portrait_of", "")) != words(card)
 
 
-## The first of a crew still due a portrait (-1 none).
-static func next(crew: Array) -> int:
-	for i in crew.size():
-		if due(crew[i]):
-			return i
-	return -1
-
-
 ## A portrait painted for a person from these words (portrait_words, as they were when it was asked for).
 static func kept(card: Dictionary, at: String, of: String) -> void:
 	card["portrait"] = at
@@ -79,8 +71,8 @@ static func missed(card: Dictionary) -> void:
 	card["portrait_asks"] = int(card.get("portrait_asks", 0)) + 1
 
 
-## A person as they go with a ship: a portrait painted from other words than theirs now left behind (a new
-## one's painted in flight), and the count of tries with it.
+## A person as they go with a ship: a portrait painted from other words than theirs now left behind (they fly
+## with the stand-in), and the count of tries with it.
 static func settled(card: Dictionary) -> Dictionary:
 	var going: Dictionary = card.duplicate()
 	if path(going) == "" or str(going.get("portrait_of", "")) != words(going):

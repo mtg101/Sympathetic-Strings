@@ -33,6 +33,9 @@ var screens: Array[ColorRect] = []
 var saids: Array[Label] = []
 var others: Button
 var note: Label
+## The take pointed at or picked, shown large (Russell, 26 Dec: five small tiles are hard to tell apart): a
+## screen of its own, put where the ship is by the yard, seen only while this stage is.
+var large: ColorRect
 var _made_of := "-"  # the words the takes were made from ("-" none asked for)
 var _sets := 0  # how many sets have been asked for from these words
 var _plain := {}  # the one plain reading of these words: its opening and colour are in every take ({} not read yet)
@@ -40,6 +43,9 @@ var _read := false
 var _run := 0
 var _asking := false
 var _opens: Array[float] = []
+var _looked := -1  # the tile the pointer's on (-1 none: the picked one is shown)
+var _large_of := -2  # which take the large screen shows now
+var _large_open := 1.0
 var _heard := 0.0  # seconds of the picked take's hum still to hear
 
 
@@ -60,6 +66,10 @@ func _init() -> void:
 		button.custom_minimum_size = TILE
 		button.clip_contents = true
 		button.pressed.connect(pick.bind(i))
+		button.mouse_entered.connect(func() -> void: _looked = i)
+		button.mouse_exited.connect(func() -> void:
+			if _looked == i:
+				_looked = -1)
 		column.add_child(button)
 		var screen := ColorRect.new()
 		screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
@@ -89,7 +99,20 @@ func _init() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	under.add_child(note)
+	large = ColorRect.new()
+	large.name = "TunnelLarge"
+	large.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	large.visible = false
+	var large_look := ShaderMaterial.new()
+	large_look.shader = TUNNEL
+	large.material = large_look
 	_show()
+
+
+## Which take is shown large: the one pointed at, else the one picked (-1 none).
+func shown() -> int:
+	var i := _looked if _looked >= 0 else chosen
+	return i if i >= 0 and i < takes.size() else -1
 
 
 ## Whether a take picked here is this ship's: picked, from the words as they stand now.
@@ -141,6 +164,7 @@ func pick(i: int) -> void:
 		return
 	chosen = i
 	_opens[i] = 0.0
+	_large_of = -2  # (and large)
 	_heard = HEARD_SECONDS
 	_show()
 	take_picked.emit(takes[i])
@@ -192,8 +216,22 @@ func _ask() -> void:
 	_show(trouble)
 
 
+## A screen's tunnel set to a take, on a plain wormhole.
+static func _wear(look: ShaderMaterial, its_take: Dictionary) -> void:
+	var its := TunnelTake.applied(TunnelTake.sample(), {"tunnel_take": its_take} if not its_take.is_empty() else {})
+	look.set_shader_parameter("colour", its["colour"])
+	look.set_shader_parameter("throat_colour", its["throat"])
+	look.set_shader_parameter("shift_colour", its["shift_colour"])
+	look.set_shader_parameter("twist_rate", float(its["twist"]))
+	for part: String in ["speed", "fineness", "rings", "bend", "bend_rate", "bend_seed", "shift", "sparks", "coils", "sides"]:
+		look.set_shader_parameter(part, float(its[part]))
+	look.set_shader_parameter("opening", int(its["opening"]))
+	look.set_shader_parameter("fade", 1.0)
+
+
 ## Each tile's tunnel (or only tile one's) set to its take, on a plain wormhole, opening as it opens.
 func _dress(one := -1) -> void:
+	_large_of = -2  # (the large screen dressed afresh too)
 	for i in screens.size():
 		if one >= 0 and i != one:
 			continue
@@ -223,7 +261,19 @@ func _process(delta: float) -> void:
 		if _heard > 0.0:
 			_heard = 0.0
 			Game.hum.strain = 0.0
+		large.visible = false
+		_looked = -1
 		return
+	var now := shown()
+	large.visible = now >= 0
+	if now != _large_of:
+		_large_of = now
+		_large_open = 0.0  # (it opens again, large, as it's pointed at or picked)
+		if now >= 0:
+			_wear(large.material as ShaderMaterial, takes[now])
+	_large_open = move_toward(_large_open, 1.0, delta / Tunnel.OPEN_SECONDS)
+	(large.material as ShaderMaterial).set_shader_parameter("open", _large_open)
+	(large.material as ShaderMaterial).set_shader_parameter("aspect", Vector2(large.size.x / maxf(large.size.y, 1.0), 1.0))
 	for i in screens.size():
 		_opens[i] = move_toward(_opens[i], 1.0, delta / Tunnel.OPEN_SECONDS)
 		(screens[i].material as ShaderMaterial).set_shader_parameter("open", _opens[i])

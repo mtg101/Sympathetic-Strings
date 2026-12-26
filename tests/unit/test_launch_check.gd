@@ -51,7 +51,7 @@ func test_launch_is_off_and_says_what_is_left_till_every_stage_is_done() -> void
 
 
 func test_each_next_waits_for_its_stage_and_launch_for_the_last() -> void:
-	yard.strip.go_to_pictures()
+	yard.craft()  # (the crafting screen: the stages are seen)
 	assert_bool(_next("ToShape").disabled).is_true()  # (no picture yet)
 	await _until(func() -> bool: return not yard.strip.pictures.busy())
 	await get_tree().process_frame
@@ -68,6 +68,9 @@ func test_each_next_waits_for_its_stage_and_launch_for_the_last() -> void:
 	await get_tree().process_frame
 	assert_bool(_next("ToEngines").disabled).is_false()  # (seen: the storyteller's first choice stands unless changed)
 	_next("ToEngines").pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(yard.nose.visible).is_true()  # (an arrow says which way it flies, while it's faced and its engines placed)
 	_next("ToHum").pressed.emit()
 	await _until(func() -> bool: return yard.strip.humming.chosen == 0)  # (five made from its words, the first picked)
 	await get_tree().process_frame
@@ -79,10 +82,16 @@ func test_each_next_waits_for_its_stage_and_launch_for_the_last() -> void:
 	assert_int(yard.strip.travelling.chosen).is_equal(0)  # (the first picked for you)
 	assert_bool(yard.strip.travelling.made()).is_true()
 	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_object(yard.ship.get_node_or_null("TravelEffect")).is_not_null()  # (the picked way of travelling, shown on the yard's own ship)
 	_next("ToWormhole").pressed.emit()
 	await _until(func() -> bool: return not yard.strip.tunnelling.busy())
 	assert_int(yard.strip.tunnelling.chosen).is_equal(0)
 	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_object(yard.ship.get_node_or_null("TravelEffect")).is_null()  # (only while Movement's open)
+	assert_bool(yard.strip.tunnelling.large.visible).is_true()  # (the picked take, large, where the ship is)
+	assert_float(yard.strip.tunnelling.large.size.x).is_greater(400.0)
 	assert_array(yard.strip.left_to_do()).contains_exactly(["Crew"])
 	yard._check_launch()
 	assert_bool(yard.launch.disabled).is_true()  # (one stage to go)

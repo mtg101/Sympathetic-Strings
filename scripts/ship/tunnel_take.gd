@@ -5,18 +5,15 @@ extends RefCounted
 ## (rule 4). Code owns what a tunnel can do (rule 3): the lists below, every one a setting the tunnel already
 ## has (tunnel.gdshader, jump.gd's tunnel_look) or a way of opening and sounding that code draws and plays. The
 ## words model only chooses from them. In the yard's Wormhole stage (tunnel_stage.gd) it gives VARIANTS takes on
-## the words and the captain picks one; a ship launched without one picked is asked for in flight, once (ASKS
-## tries at most: rule 1), while the first system's written (system_writer.gd), so the first jump has it. A take tints and shapes each wormhole's
-## own roll, never replaces it: two wormholes still differ for one ship, and one wormhole for two ships. With no
-## words, no words model or no useful answer the take's empty and every wormhole is as code rolled it.
+## the words and the captain picks one, before launch: nothing's asked in flight. A take tints and shapes each wormhole's
+## own roll, never replaces it: two wormholes still differ for one ship, and one wormhole for two ships. A ship
+## with no take kept flies every wormhole as code rolled it.
 ##
 ##   ship["tunnel_take"] = {"from": the words it was made from, "colour", "pace", "twist", "path", "streaks",
 ##       "effects": [...], "sides", "opening", "sound", "reading": the model's line on how it shows the words}     ({} but for "from": nothing changed)
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 
-## How often a ship's take is asked for in flight (an answer of no use or an error counts; a stop for another job doesn't).
-const ASKS := 2
 ## What a choice says when the words say nothing about it.
 const PLAIN := "as it comes"
 ## The colours a ship can lean every wormhole towards.
@@ -53,14 +50,8 @@ static func words(ship: Dictionary) -> String:
 	return str(ship.get("sheet", {}).get("wormhole_effect", "")).strip_edges()
 
 
-## Whether a ship's take needs no asking: made from the words it has now, or asked as often as it may be.
-static func settled(ship: Dictionary) -> bool:
-	var take: Variant = ship.get("tunnel_take", null)
-	return take is Dictionary and str((take as Dictionary).get("from", "")) == words(ship)
-
-
-## The question for the words model, for one take (asked in flight, for a ship launched without one picked):
-## {messages, schema}.
+## The question for the words model, for one take: the plain reading of the words the yard's five are varied
+## from (tunnel_stage.gd). {messages, schema}
 static func question(ship: Dictionary) -> Dictionary:
 	var lines := [_ship_lines(ship), "Choose, for every trip this ship makes:\n" + _choices()]
 	lines.append("Most captains' words speak of only two or three of these. A colour, a pace, a twist, a path, streaks or a sound the words don't name or plainly call for is \"%s\"." % PLAIN)
@@ -233,23 +224,6 @@ static func read(ship: Dictionary, answer: Variant) -> Dictionary:
 	if reading != "":
 		take["reading"] = reading
 	return take
-
-
-## An answer kept with the ship, counted either way; at the last try with nothing of use, an empty take (every
-## wormhole as it comes). Whether the ship's take is settled now.
-static func apply(ship: Dictionary, answer: Variant) -> bool:
-	ship["tunnel_asks"] = int(ship.get("tunnel_asks", 0)) + 1
-	var take := read(ship, answer)
-	if take.is_empty() and int(ship["tunnel_asks"]) >= ASKS:
-		take = {"from": words(ship)}
-	if not take.is_empty():
-		ship["tunnel_take"] = take
-	return settled(ship)
-
-
-## A ship with nothing to ask (no words written, or no words model to ask): every wormhole as it comes.
-static func leave_plain(ship: Dictionary) -> void:
-	ship["tunnel_take"] = {"from": words(ship)}
 
 
 ## A wormhole's own look (jump.gd's tunnel_look) as this ship takes it: leaned to its colour, shaped by its

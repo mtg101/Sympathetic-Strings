@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
 # gdlint: disable=max-line-length
-## The crew's portraits (crew/portrait.gd, crew/face.gd, yard/crew_stage.gd, crew/chatterer.gd), on the fake painter:
+## The crew's portraits (crew/portrait.gd, crew/face.gd, yard/crew_stage.gd), on the fake painter:
 ## what one's painted from (the person's name, department and line, the captain's Crew line and the ship's own
 ## words, as written, in code's frame); one due again when its person's typed over, tried only so often; the
 ## yard's Crew step paints the three one at a time behind a stand-in, and they go with the ship beside its save;
-## a ship launched without them gets them in flight, shown on the channel and the Ship panel.
+## in flight the faces kept are shown on the channel and the Ship panel, and none is ever painted there.
 
 const Crew = preload("res://scripts/crew/crew.gd")
 const Portrait = preload("res://scripts/crew/portrait.gd")
@@ -54,7 +54,6 @@ func test_a_portrait_is_asked_for_from_the_persons_card_and_the_captains_words_a
 	assert_str(Portrait.initial(card)).is_equal("O")
 	assert_str(Portrait.file(card)).is_equal("portrait_c2.png")
 	assert_bool(Portrait.due(card)).is_true()
-	assert_int(Portrait.next([card])).is_equal(0)
 	var file := FOLDER.path_join("a_face.png")
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	Image.create(8, 8, false, Image.FORMAT_RGB8).save_png(file)
@@ -68,7 +67,7 @@ func test_a_portrait_is_asked_for_from_the_persons_card_and_the_captains_words_a
 	for i in Crew.ASKS:
 		Portrait.missed(card)
 	assert_bool(Portrait.due(card)).is_false()  # (tried as often as it may be: rule 1)
-	assert_bool(Portrait.settled(card).has("portrait_asks")).is_false()  # (in flight its tries start again)
+	assert_bool(Portrait.settled(card).has("portrait_asks")).is_false()  # (the count of tries stays in the yard)
 	DirAccess.remove_absolute(file)
 	var face: Face = auto_free(Face.new(40.0))
 	face.show_face("", "O")
@@ -101,7 +100,7 @@ func test_the_yards_crew_step_paints_each_face_one_at_a_time_and_they_go_with_th
 	stage.cards[1]["name"].text = "Old Marrow"
 	stage.cards[1]["name"].text_changed.emit("Old Marrow")  # (typed over: a new portrait once the typing's done)
 	assert_bool(Portrait.due(stage.people[1])).is_true()
-	assert_bool(stage.crew()[1].has("portrait")).is_false()  # (launched now, the old face stays behind)
+	assert_bool(stage.crew()[1].has("portrait")).is_false()  # (the old face never goes with the ship)
 	stage.cards[1]["name"].text_submitted.emit("Old Marrow")
 	await _until(func() -> bool: return not stage.painting())
 	assert_int(Game.makers.painter.asked.size()).is_equal(painted + 1)
@@ -119,36 +118,39 @@ func test_the_yards_crew_step_paints_each_face_one_at_a_time_and_they_go_with_th
 		assert_bool(Portrait.due(person)).is_false()
 
 
-func test_a_ship_launched_without_them_gets_its_portraits_in_flight_on_the_channel_and_ship_panel() -> void:
-	var game := Game.new_game(SHIP, 22)
+func test_in_flight_the_faces_kept_are_shown_and_none_is_ever_painted() -> void:
+	var ship := SHIP.duplicate(true)
+	ship["crew"] = [
+		{"id": "c1", "dept": "engineering", "manner": "grumpy", "thing": "home", "name": "Mara Hush", "about": "Sleeps beside the pipes."},
+		{"id": "c2", "dept": "the galley", "manner": "blunt", "thing": "luck and omens", "name": "Old Marrow", "about": "Feeds everyone."},
+	]
+	var file := FOLDER.path_join("a_face.png")
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	Image.create(8, 8, false, Image.FORMAT_RGB8).save_png(file)
+	Portrait.kept(ship["crew"][0], file, Portrait.words(ship["crew"][0]))  # (the first painted in the yard; the second's painter failed there)
+	var game := Game.new_game(ship, 22)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
 	await _until(func() -> bool: return not Game.system_writer.busy() and not Game.makers.busy())
 	var earlier: int = Game.makers.painter.asked.size()
 	Game.chatter.on = true
-	await _until(func() -> bool: return game["ship"].has("crew"))
+	await _until(func() -> bool: return Game.chatter.kept.size() == 2)
 	Game.chatter.post("c1", "Who took my mug?")
-	await get_tree().process_frame
-	var row: Node = view.channel.rows.get_child(0)
-	assert_bool((row.find_child("Face", true, false) as Face).letter.visible).is_true()  # (a stand-in first)
-	await _until(func() -> bool: return Portrait.next(game["ship"]["crew"]) < 0)
-	assert_int(Game.chatter.kept.size()).is_equal(2)  # (the talk made ready first, while the words model had the card)
-	assert_int(Game.makers.painter.asked.size()).is_equal(earlier + Crew.COUNT)
-	for person: Dictionary in game["ship"]["crew"]:
-		assert_str(str(person["portrait"])).contains(SaveStore.made_folder(str(game["id"])))
-		assert_bool(FileAccess.file_exists(str(person["portrait"]))).is_true()
-	await get_tree().process_frame
-	row = view.channel.rows.get_child(0)
-	assert_bool((row.find_child("Face", true, false) as Face).picture.visible).is_true()  # (their face, now it's painted)
+	Game.chatter.post("c2", "Not me.")
 	Game.chatter.post(Crew.SHIP, "Nobody took your mug.")
 	await get_tree().process_frame
-	assert_bool((view.channel.rows.get_child(1).find_child("Face", true, false) as Face).letter.visible).is_true()  # (the ship's AI: its own picture, none here)
+	assert_bool((view.channel.rows.get_child(0).find_child("Face", true, false) as Face).picture.visible).is_true()  # (their face, as the yard painted it)
+	assert_bool((view.channel.rows.get_child(1).find_child("Face", true, false) as Face).letter.visible).is_true()  # (none kept: the stand-in, for good)
+	assert_bool((view.channel.rows.get_child(2).find_child("Face", true, false) as Face).letter.visible).is_true()  # (the ship's AI: its own picture, none here)
 	view.ship_panel.show_ship(game["ship"])
 	assert_bool((view.ship_panel.find_child("Face_c1", true, false) as Face).picture.visible).is_true()
+	assert_bool((view.ship_panel.find_child("Face_c2", true, false) as Face).letter.visible).is_true()
 	for i in 60:
 		await get_tree().process_frame
-	assert_int(Game.makers.painter.asked.size()).is_equal(earlier + Crew.COUNT)  # (painted once: nothing more asked)
-	assert_bool(SaveStore.load_game(str(game["id"]))["ship"]["crew"][0].has("portrait")).is_true()  # (kept in the save)
+	assert_int(Game.makers.painter.asked.size()).is_equal(earlier)  # (nothing painted in flight)
+	assert_bool(game["ship"]["crew"][1].has("portrait")).is_false()
+	assert_bool(game["ship"]["crew"][1].has("portrait_asks")).is_false()
+	DirAccess.remove_absolute(file)
 
 
 func _until(done: Callable) -> void:

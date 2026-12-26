@@ -254,22 +254,6 @@ func test_the_badge_names_jobs_in_plain_words_never_codes_ids() -> void:
 	assert_str(badge.plain("picture 2")).is_equal("your ship, picture 2")
 
 
-func test_the_loading_badge_says_the_ship_is_being_made_whole_after_launch() -> void:
-	var badge: Node = Game.find_child("LoadingBadge", false, false)
-	var works: Node = Game.ship_works
-	var was: Array = [works.get("_working"), works.for_game]
-	works.set("_working", true)
-	works.for_game = ""
-	badge.refresh()
-	assert_str(badge.said.text).not_contains("whole")  # (in the yard its own bar says so)
-	works.for_game = "a journey"
-	badge.refresh()
-	assert_str(badge.said.text).is_equal("Making your ship whole…")
-	works.set("_working", was[0])
-	works.for_game = was[1]
-	badge.refresh()
-
-
 func test_starting_up_paints_nothing_and_takes_no_turn_on_the_card() -> void:
 	makers.start_up()
 	await await_millis(100)

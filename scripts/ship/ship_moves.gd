@@ -81,10 +81,6 @@ const LIGHTS := {
 	"running": {"words": "Running lights", "hint": "Red on its left, green on its right, at its widest points, blinking."},
 	"beacon": {"words": "Beacon", "hint": "A slow amber pulse on its top."},
 }
-## A turn of the ship about its up, each press (degrees), and a nudge of its engines' place (a share of its
-## half-width or half-height).
-const TURN_STEP := 45
-const NUDGE := 0.25
 ## How a ship moves till it's told otherwise.
 const PLAIN := "steady,blue,none"
 
@@ -194,18 +190,21 @@ static func written(flies: String, engines: String, lights: String, chosen := {}
 		return plain
 	if not chosen.get("placed", false):
 		return "%s,%d,," % [plain, turn]
-	return "%s,%d,%s,%s" % [plain, turn, _share(chosen.get("across", 0.0)), _share(chosen.get("up", 0.0))]
+	var put := "%s,%d,%s,%s" % [plain, turn, _share(chosen.get("across", 0.0)), _share(chosen.get("up", 0.0))]
+	var along := float(chosen.get("along", 1.0))
+	return put if along >= 1.0 else "%s,%s" % [put, _share(along)]  # (along its length only when it's not at the back)
 
 
 ## The player's own facing and engine place, read from its string: {turn: degrees about its up, from how the
 ## game faced it; placed: whether they've put the engines somewhere; across, up: where, -1 to 1 across its width
-## (left to right, seen from behind) and its height}. Nothing chosen: no turn, the engines where code measures
-## its back.
+## (left to right, seen from behind) and its height; along: where along its length, 1 its back (as it is unless
+## said), 0 its middle, -1 its nose}. Nothing chosen: no turn, the engines where code measures its back.
 static func placed(moves: String) -> Dictionary:
 	var parts := moves.split(",")
 	var turn := posmod(int(parts[3]), 360) if parts.size() > 3 and parts[3].is_valid_int() else 0
 	var put := parts.size() > 5 and parts[4].is_valid_float() and parts[5].is_valid_float()
-	return {"turn": turn, "placed": put,
+	var along := clampf(float(parts[6]), -1.0, 1.0) if put and parts.size() > 6 and parts[6].is_valid_float() else 1.0
+	return {"turn": turn, "placed": put, "along": along,
 		"across": clampf(float(parts[4]), -1.0, 1.0) if put else 0.0, "up": clampf(float(parts[5]), -1.0, 1.0) if put else 0.0}
 
 

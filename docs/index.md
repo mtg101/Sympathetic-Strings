@@ -68,7 +68,13 @@ The README's list of everything built had grown into one paragraph of thirty sen
 
 **Every stage before launch.** The third job. Launch used to work at any moment, with a question ("Finish it for me and launch") and the rest made as you flew. Now each stage's Next stays grey till the stage has its choice, the stage names tick as they're done, and Launch lights only after the last, its tip listing what's left till then. Shape is the one real wait: the stages after it are fitted to the finished shape, so they wait for it, and the stage counts down from about a minute (Russell: rule 2 is about the game once it starts). In Hum, Movement and Wormhole the first take is picked for you, as the first picture always was. A stage whose model can't answer still counts, with what the ship flies with instead said on the stage (the yard's own ship, the plain hum), so a missing model never blocks launch for good. New pictures from new words send every later stage round again; a changed Hum line re-makes only the hum.
 
-Next: what was made in flight for a ship that left early comes out, then larger previews for the wormhole and the way of travelling.
+**Larger previews.** Five small tiles were hard to tell apart. The wormhole take you point at or pick now plays large where the ship is, opening again each time; the way of travelling shows on your own ship in the yard, setting off and arriving in time with the tiles.
+
+**Facing and engines on sliders.** The turn buttons and the four arrows went. Russell's trouble with them: the arrows were confusing, and the engines couldn't go front to back. Now the view swings behind the ship at the Engines stage, a brass arrow marked Nose shows which way it flies, one slider turns the ship, and three place the glow: across, up, and along from nose to tail.
+
+**Nothing made after launch.** With every stage done before launch, the code that made a ship's shape, hum, wormhole take, crew and faces in flight for one that left early came out, with its tests. A ship whose maker failed in the yard flies without that thing (Russell, 26 Dec).
+
+Next: Russell's play of the whole crafting flow, then found systems.
 
 ## 2026-12-26: Every ship comes with a crew line
 

@@ -316,7 +316,7 @@ func go_to_wormhole() -> void:
 ## On to its engines: their glow, their place and the ship's facing, picked meanwhile if the shape's still being made.
 func go_to_engines() -> void:
 	stage = "engines"
-	status.text = "Its engines' glow and style. Facing the wrong way, or its engines in the wrong place? Turn it and move them here: it flies nose first, the glow at its back." if model_path != "" else "It flies as the yard's own ship (no shape was made): its engines' glow is kept for when one is."
+	status.text = "Its engines' glow and style. It flies nose first, along the arrow: turn it till its nose points that way, and slide its engines' glow to where they are (across, up, and along from nose to tail)." if model_path != "" else "It flies as the yard's own ship (no shape was made): its engines' glow is kept for when one is."
 	_show_stage()
 	moving.open_engines()
 

@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## A ship's own take on the wormhole tunnel (tunnel_take.gd; asked by system_writer.gd, used by system_view.gd's
-## jump and tunnel.gd): only code's choices kept from an answer, a wormhole's own roll leaned and shaped by them
-## and never replaced, two tries at most, nothing asked with no words written, the captain's words untouched,
-## and on the fake makers a new journey's ship given its take while its first system's written. And the yard's
-## Wormhole stage (tunnel_stage.gd): five takes on the words, no two alike, the words' own reading kept in each
-## and code's dice varying the rest, one picked going with the ship and nothing then asked in flight.
+## A ship's own take on the wormhole tunnel (tunnel_take.gd; used by system_view.gd's jump and tunnel.gd): only
+## code's choices kept from an answer, a wormhole's own roll leaned and shaped by them and never replaced, the
+## captain's words untouched, a ship jumping with the take it was launched with, and nothing ever asked in flight:
+## a ship with none kept flies every wormhole plain. And the yard's Wormhole stage (tunnel_stage.gd): five takes
+## on the words, no two alike, the words' own reading kept in each and code's dice varying the rest, one picked
+## going with the ship.
 
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
 const Tunnel = preload("res://scripts/space/tunnel.gd")
@@ -102,16 +102,6 @@ func test_a_take_leans_and_shapes_a_wormholes_own_roll_and_an_empty_one_changes_
 	assert_str(TunnelTake.told({"name": "Plain"})).is_empty()
 
 
-func test_two_useless_answers_and_its_left_as_it_comes_with_the_words_untouched() -> void:
-	var ship := _ship()
-	assert_bool(TunnelTake.settled(ship)).is_false()
-	assert_bool(TunnelTake.apply(ship, null)).is_false()
-	assert_bool(TunnelTake.apply(ship, {})).is_true()  # (the second and last try: settled, nothing changed)
-	assert_int(int(ship["tunnel_asks"])).is_equal(TunnelTake.ASKS)
-	assert_str(TunnelTake.told(ship)).is_empty()
-	assert_str(str(ship["sheet"]["wormhole_effect"])).is_equal(WORDS)
-
-
 func test_the_hum_takes_the_tunnel_each_ships_way() -> void:
 	assert_float(Tunnel.strain_at("", 5.0)).is_equal(1.0)
 	assert_float(Tunnel.strain_at("rising", 20.0)).is_greater(Tunnel.strain_at("rising", 1.0))
@@ -119,19 +109,19 @@ func test_the_hum_takes_the_tunnel_each_ships_way() -> void:
 	assert_float(Tunnel.strain_at("hushed", 9.0)).is_less(0.5)
 
 
-func test_a_new_journeys_ship_gets_its_take_while_its_first_system_is_written_and_jumps_with_it() -> void:
+func test_a_ship_jumps_with_the_take_it_was_launched_with_and_nothing_is_asked_in_flight() -> void:
 	var was := _asked()
 	var galaxy := Galaxy.make(4)
-	Game.current = SaveStore.new_game(_ship(), galaxy, Galaxy.start(galaxy))
+	var launched := _ship()
+	launched["tunnel_take"] = TunnelTake.read(launched, {"opening": "fold", "colour": "gold"})  # (as picked in the yard)
+	Game.current = SaveStore.new_game(launched, galaxy, Galaxy.start(galaxy))
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
-	await assert_signal(Game.system_writer).wait_until(5000).is_emitted("taken")
+	await _written()
 	var ship: Dictionary = Game.current["ship"]
-	assert_str(str(ship["tunnel_take"]["opening"])).is_equal("fold")  # (the fake words model's plain reading of the words)
-	assert_str(str(ship["tunnel_take"]["colour"])).is_equal("gold")
+	assert_str(str(ship["tunnel_take"]["opening"])).is_equal("fold")
 	assert_str(str(ship["sheet"]["wormhole_effect"])).is_equal(WORDS)
-	assert_str(str(SaveStore.load_game(str(Game.current["id"]))["ship"]["tunnel_take"]["opening"])).is_equal("fold")
-	assert_int(_asked()).is_equal(was + 1)
+	assert_int(_asked()).is_equal(was)
 	Game.tunnel.start([], TunnelTake.applied(_look(), ship))
 	assert_int(int((Game.tunnel.screen.material as ShaderMaterial).get_shader_parameter("opening"))).is_equal(3)
 	assert_float(float((Game.tunnel.screen.material as ShaderMaterial).get_shader_parameter("open"))).is_equal(0.0)
@@ -139,15 +129,27 @@ func test_a_new_journeys_ship_gets_its_take_while_its_first_system_is_written_an
 	assert_float(float((Game.tunnel.screen.material as ShaderMaterial).get_shader_parameter("open"))).is_greater(0.0)
 
 
-func test_a_ship_with_no_wormhole_words_is_asked_nothing() -> void:
+func test_a_ship_with_no_take_kept_is_asked_nothing_and_flies_every_wormhole_plain() -> void:
 	var was := _asked()
 	var galaxy := Galaxy.make(4)
-	Game.current = SaveStore.new_game({"name": "Plain"}, galaxy, Galaxy.start(galaxy))
+	Game.current = SaveStore.new_game(_ship(), galaxy, Galaxy.start(galaxy))  # (its words written, but no take: its maker failed in the yard)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
-	await assert_signal(Game.system_writer).wait_until(5000).is_emitted("taken")
-	assert_bool(TunnelTake.settled(Game.current["ship"])).is_true()
+	await _written()
+	assert_bool(Game.current["ship"].has("tunnel_take")).is_false()
 	assert_int(_asked()).is_equal(was)
+	var its := _look()
+	var plain := TunnelTake.applied(its, Game.current["ship"])
+	assert_bool((plain["colour"] as Color).is_equal_approx(its["colour"])).is_true()
+	assert_int(int(plain["opening"])).is_equal(0)
+
+
+## Waits till the open system's all written (the system writer idle).
+func _written() -> void:
+	for i in 900:
+		if not Game.system_writer.busy() and not Game.makers.busy():
+			return
+		await get_tree().process_frame
 
 
 func test_five_takes_keep_what_the_words_settle_and_codes_dice_vary_the_rest() -> void:
@@ -185,7 +187,7 @@ func test_five_takes_keep_what_the_words_settle_and_codes_dice_vary_the_rest() -
 		assert_bool(TunnelTake.sample().has(part)).override_failure_message("the sample wormhole has no %s" % part).is_true()
 
 
-func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothing_is_asked_in_flight() -> void:
+func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
 	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
@@ -194,7 +196,7 @@ func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothi
 		await get_tree().process_frame
 	assert_array(yard.strip.STAGES).contains(["Wormhole"])
 	yard.fields["wormhole_effect"].text = WORDS
-	assert_bool(yard.ship_from_fields().has("tunnel_take")).is_false()  # (none picked: read from the words in flight)
+	assert_bool(yard.ship_from_fields().has("tunnel_take")).is_false()  # (none picked yet: Launch waits for one)
 	yard.strip.go_to_wormhole()
 	assert_str(yard.strip.stage).is_equal("wormhole")
 	var stage: Node = yard.strip.tunnelling
@@ -221,7 +223,6 @@ func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothi
 	assert_str(str(ship["tunnel_take"]["opening"])).is_equal("fold")
 	assert_str(JSON.stringify(ship["tunnel_take"])).is_equal(JSON.stringify(stage.takes[2]))
 	assert_str(str(ship["sheet"]["wormhole_effect"])).is_equal(WORDS)  # (the captain's words as written)
-	assert_bool(TunnelTake.settled(ship)).is_true()  # (nothing to ask in flight)
 	var first := JSON.stringify(stage.takes)
 	stage.again()
 	for i in 300:

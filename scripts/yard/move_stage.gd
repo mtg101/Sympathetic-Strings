@@ -33,6 +33,8 @@ var style_buttons := {}
 var light_buttons := {}
 var light_colours := {}
 var light_sliders := {}
+## The sliders that turn the ship and place its engines, by name (FacesSlider, EngineAcross, EngineHeight, EngineAlong).
+var place_sliders := {}
 var faces_note: Label
 var engines_note: Label
 ## The four bob sliders, by id, and the note under them.
@@ -55,7 +57,7 @@ var _picked := {"flies": "steady", "engines": "blue", "style": "plume", "lights"
 ## Its lights as they stand (ShipMoves.lamps).
 var _lamps := {"on": {}, "bright": 0.5, "blink": 0.5}
 ## The player's facing and engine place (ShipMoves.placed).
-var _chosen := {"turn": 0, "placed": false, "across": 0.0, "up": 0.0}
+var _chosen := {"turn": 0, "placed": false, "across": 0.0, "up": 0.0, "along": 1.0}
 
 
 func _init() -> void:
@@ -80,17 +82,16 @@ func _init() -> void:
 	engines_box.add_child(engines_pick_note)
 	for first: FirstPick in [bob_first, engines_first, lights_first]:
 		first.changed.connect(_light)
-	faces_note = _presses("Faces", [
-		["↶ Turn left", "TurnLeft", "Turn your ship to its left, an eighth of a turn. It flies nose first: the engines' glow marks its back.",
-			func() -> void: _turn(ShipMoves.TURN_STEP)],
-		["Turn right ↷", "TurnRight", "Turn your ship to its right, an eighth of a turn.", func() -> void: _turn(-ShipMoves.TURN_STEP)],
-		["As the game faced it", "FacesAsMade", "Back to the way the game faced it from its picture.", func() -> void: _turn(0)]])
-	engines_note = _presses("Engines at", [
-		["◀", "EngineLeft", "Move the engines' glow to the ship's left (seen from behind).", func() -> void: _nudge(-1.0, 0.0)],
-		["▶", "EngineRight", "Move the engines' glow to the ship's right (seen from behind).", func() -> void: _nudge(1.0, 0.0)],
-		["▲", "EngineUp", "Move the engines' glow up.", func() -> void: _nudge(0.0, 1.0)],
-		["▼", "EngineDown", "Move the engines' glow down.", func() -> void: _nudge(0.0, -1.0)],
-		["Where the game put them", "EnginesAsMade", "Back to where the game found your ship's back.", func() -> void: _unplace()]])
+	faces_note = _dial("Faces", "FacesSlider", ["Turned left", "Turned right"], [-180.0, 180.0, 5.0],
+		"Turn your ship till its nose points along the arrow in the view above. It flies nose first.",
+		func(value: float) -> void: _turn_to(value),
+		["As the game faced it", "FacesAsMade", "Back to the way the game faced it from its picture.", func() -> void: _turn_to(0.0)])
+	_dial("Engines", "EngineAcross", ["Left", "Right"], [-1.0, 1.0, 0.01], "Move the engines' glow across the ship (seen from behind, as the view is).",
+		func(value: float) -> void: _place("across", value))
+	_dial("", "EngineHeight", ["Down", "Up"], [-1.0, 1.0, 0.01], "Move the engines' glow down or up.", func(value: float) -> void: _place("up", value))
+	engines_note = _dial("", "EngineAlong", ["Nose", "Tail"], [-1.0, 1.0, 0.01], "Move the engines' glow along the ship, from its nose to its tail.",
+		func(value: float) -> void: _place("along", value),
+		["Where the game put them", "EnginesAsMade", "Back to where the game found your ship's back.", func() -> void: _unplace()])
 	show_moves(ShipMoves.PLAIN)
 
 
@@ -358,8 +359,9 @@ func _row(heading: String, part: String, choices: Dictionary, buttons: Dictionar
 		row.add_child(button)
 
 
-## A row of buttons that each do something to the ship (turn it, move its engines), and a note of how it stands.
-func _presses(heading: String, buttons: Array) -> Label:
+## A slider that turns the ship or moves its engines: the words at its ends, an optional button after it that
+## puts it back as the game had it ([words, name, hint, pressed]), and a note of how it stands.
+func _dial(heading: String, called: String, ends: Array, span: Array, hint: String, dragged: Callable, back: Array = []) -> Label:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_into.add_child(row)
@@ -367,30 +369,50 @@ func _presses(heading: String, buttons: Array) -> Label:
 	said.autowrap_mode = TextServer.AUTOWRAP_OFF
 	said.custom_minimum_size = Vector2(70, 0)
 	row.add_child(said)
-	for b: Array in buttons:
-		var button := Style.button(str(b[0]), 15)
-		button.name = str(b[1])
-		Style.tip(button, str(b[2]), heading)
-		button.pressed.connect(b[3])
+	var low := Style.label(str(ends[0]), 13, Style.MUTED)
+	low.autowrap_mode = TextServer.AUTOWRAP_OFF
+	low.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	low.custom_minimum_size = Vector2(80, 0)
+	row.add_child(low)
+	var slider := HSlider.new()
+	slider.name = called
+	slider.min_value = float(span[0])
+	slider.max_value = float(span[1])
+	slider.step = float(span[2])
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(160, 0)
+	Style.tip(slider, hint, heading if heading != "" else "Engines")
+	slider.value_changed.connect(dragged)
+	place_sliders[called] = slider
+	row.add_child(slider)
+	var high := Style.label(str(ends[1]), 13, Style.MUTED)
+	high.autowrap_mode = TextServer.AUTOWRAP_OFF
+	high.custom_minimum_size = Vector2(80, 0)
+	row.add_child(high)
+	if not back.is_empty():
+		var button := Style.button(str(back[0]), 14)
+		button.name = str(back[1])
+		Style.tip(button, str(back[2]), heading if heading != "" else "Engines")
+		button.pressed.connect(back[3])
 		row.add_child(button)
 	var note := Style.label("", 14, Style.MUTED)
-	note.name = heading.replace(" ", "") + "Note"
 	note.autowrap_mode = TextServer.AUTOWRAP_OFF
+	note.custom_minimum_size = Vector2(170, 0)
 	row.add_child(note)
 	return note
 
 
-## Turned by this much more (degrees, left positive); 0: back to how the game faced it.
-func _turn(by: int) -> void:
-	_chosen["turn"] = posmod(int(_chosen["turn"]) + by, 360) if by != 0 else 0
+## The ship turned to face this way: degrees on the slider, left of how the game faced it below nought, right above.
+func _turn_to(degrees: float) -> void:
+	_chosen["turn"] = posmod(int(round(-degrees)), 360)
 	_pick()
 
 
-## The engines moved a step across or up, from the middle of its back the first time.
-func _nudge(across: float, up: float) -> void:
+## The engines put somewhere on one of the three sliders (across, up, along), from the middle of its back the first time.
+func _place(part: String, value: float) -> void:
 	_chosen["placed"] = true
-	_chosen["across"] = clampf(float(_chosen["across"]) + across * ShipMoves.NUDGE, -1.0, 1.0)
-	_chosen["up"] = clampf(float(_chosen["up"]) + up * ShipMoves.NUDGE, -1.0, 1.0)
+	_chosen[part] = clampf(value, -1.0, 1.0)
 	_pick()
 
 
@@ -398,6 +420,7 @@ func _unplace() -> void:
 	_chosen["placed"] = false
 	_chosen["across"] = 0.0
 	_chosen["up"] = 0.0
+	_chosen["along"] = 1.0
 	_pick()
 
 
@@ -415,6 +438,11 @@ func _light() -> void:
 	var turn := int(_chosen["turn"])
 	faces_note.text = "As the game faced it" if turn == 0 else "Turned %d° %s" % [turn if turn <= 180 else 360 - turn, "left" if turn <= 180 else "right"]
 	engines_note.text = "Yours" if _chosen["placed"] else "Where the game put them"
+	var facing := -float(turn if turn <= 180 else turn - 360)
+	(place_sliders["FacesSlider"] as HSlider).set_value_no_signal(facing)
+	(place_sliders["EngineAcross"] as HSlider).set_value_no_signal(float(_chosen["across"]))
+	(place_sliders["EngineHeight"] as HSlider).set_value_no_signal(float(_chosen["up"]))
+	(place_sliders["EngineAlong"] as HSlider).set_value_no_signal(float(_chosen.get("along", 1.0)))
 	var at := ShipMoves.sliders(str(_picked["flies"]))
 	for i in ShipMoves.BOBS.size():
 		var slider := bob_sliders[ShipMoves.BOBS[i]["id"]] as HSlider

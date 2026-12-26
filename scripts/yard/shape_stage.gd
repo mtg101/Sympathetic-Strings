@@ -4,7 +4,7 @@ extends VBoxContainer
 ## (the strip's preview), and the stage says about how long is left: the stages after wait for the finished
 ## shape (Russell, 26 Dec: rule 2 is about the game once it starts).
 
-## A model to show: its file (the whole shape; an older journey's rough one).
+## A model to show: its file (the whole shape).
 signal model_ready(path: String)
 ## Something to say in the strip's status line.
 signal says(words: String)

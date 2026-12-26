@@ -55,7 +55,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	Game.chatter.said.connect(_on_said)
-	Game.chatter.portrait.connect(_on_portrait)  # (a method, not a lambda: the chatterer outlives this panel)
 	refill()
 
 
@@ -68,11 +67,6 @@ func refill() -> void:
 		_add(message, false)
 	quiet.visible = rows.get_child_count() == 0
 	_settle()
-
-
-## A portrait's come: shown on every row of theirs.
-func _on_portrait(_who: String) -> void:
-	refill()
 
 
 func _on_said(message: Dictionary) -> void:

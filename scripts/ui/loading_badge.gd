@@ -60,8 +60,6 @@ func _process(delta: float) -> void:
 ## Shown, with what's loading, if anything is; hidden if not.
 func refresh() -> void:
 	var now := Game.makers.loading()
-	if Game.ship_works.busy() and Game.ship_works.for_game != "":  # (launched: the whole model's finished in flight)
-		now.append("Making your ship whole")
 	var job: Dictionary = Game.makers.working()
 	if now.is_empty() and not job.is_empty():  # (made now: what, and for how long, so a slow one shows)
 		var seconds := int(job["seconds"])

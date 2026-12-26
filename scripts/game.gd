@@ -59,7 +59,7 @@ var hum: ShipHum
 var theme_player: ThemePlayer
 ## The words model, painter and shaper, and the graphics card they share (makers.gd).
 var makers: Makers
-## The player's ship's 3D model being made (ship_works.gd): kept here so it carries on after launch.
+## The player's ship's 3D model being made (ship_works.gd), for the yard: nothing's shaped after launch.
 var ship_works: ShipWorks
 ## The open journey's systems being written in words (system_writer.gd): kept here so it carries on.
 var system_writer: SystemWriter

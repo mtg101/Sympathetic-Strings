@@ -17,7 +17,6 @@ const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const ShipLights = preload("res://scripts/ship/ship_lights.gd")
 const MadeShip = preload("res://scripts/ship/made_ship.gd")
-const Shaper = preload("res://scripts/ai/shaper.gd")
 const ParkingOrbit = preload("res://scripts/space/parking_orbit.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
@@ -105,7 +104,7 @@ func _ready() -> void:
 	game = Game.current
 	system = Game.system()
 	_build_space()
-	Game.hum.use_ship(game.get("ship", {}))  # (its own hum once made; the generic one till then)
+	Game.hum.use_ship(game.get("ship", {}))  # (its own hum, picked in the yard; the generic one for a ship with none)
 	ship = make_ship(game.get("ship", {}))
 	travel = TravelEffect.on(ship, TravelTake.of(game.get("ship", {})), MadeShip.LENGTH) as TravelEffect
 	add_child(ship)
@@ -126,11 +125,7 @@ func _ready() -> void:
 	Game.system_writer.logged.connect(func(_jump: int) -> void: log_panel.reword(game))
 	if not Game.theme_player.play(system):  # (its music, if it's made: the parts that are back)
 		Game.theme_player.stop()
-	Game.system_writer.hummed.connect(func() -> void:
-		Game.hum.use_ship(game.get("ship", {}))
-		var settled := "Your ship's engines settle into a hum of their own."
-		say(settled if _toast_left <= 0.0 else "%s\n%s" % [toast.text, settled]))  # (never over what's still being said)
-	Game.system_writer.write(game, system)  # (its words, if it lacks any, and the ship's own hum: made while the player flies)
+	Game.system_writer.write(game, system)  # (its words, if it lacks any: made while the player flies)
 	if Game.tunnel.active:  # (come out of a jump: the tunnel fades now the system's here)
 		Game.tunnel.finish()
 		Game.chatter.happened("The ship has come out of the wormhole into a new system, %s." % system["name"])
@@ -156,46 +151,17 @@ func _exit_tree() -> void:
 		Game.system_writer.stop()
 
 
-## The ship as the yard made it: its whole model if it's done; while it's still being made, a pale outline
-## (or an older journey's rough shape) till it's swapped in; else the default ship (built from its blocks,
-## if saved with them).
+## The ship as the yard made it: its whole model, in its look and moving its way. With none (or a file that
+## can't be read) the default ship (built from its blocks, if saved with them): nothing's shaped in flight.
 func make_ship(from: Dictionary) -> Node3D:
-	var made: Dictionary = from.get("model", {})
+	var made: Dictionary = from.get("model", {}) if from.get("model", {}) is Dictionary else {}
 	var whole := str(made.get("whole", ""))
-	var file := whole if whole != "" else str(made.get("rough", ""))
-	if file != "" or str(made.get("picture", "")) != "":
-		var model := MadeShip.new(file, str(made.get("look", "painted")), str(made.get("moves", MadeShip.ShipMoves.PLAIN)))
-		if file == "" or model.path == file:
-			if whole == "":
-				var making := Game.ship_works.busy() and Game.ship_works.for_game == str(game.get("id", ""))
-				var why_not := "" if making else Game.ship_works.resume_whole(game)  # (lost to a quit or a new ship: made again)
-				if why_not == "":
-					Game.ship_works.shaped.connect(_on_whole_made)
-					Game.ship_works.failed.connect(_on_whole_failed)
-				else:
-					_say_later.call_deferred("Your ship flies %s for now: its whole shape can't be made yet (%s)." % [_flies(model), why_not])
+	if whole != "":
+		var model := MadeShip.new(whole, str(made.get("look", "painted")), str(made.get("moves", MadeShip.ShipMoves.PLAIN)))
+		if model.path == whole:
 			return model
 		model.free()
 	return GenericShip.new(from.get("blocks", {}))
-
-
-## What a ship still waiting for its whole shape flies as.
-static func _flies(model: Node3D) -> String:
-	return "as an outline" if model is MadeShip and (model as MadeShip).path == "" else "its rough shape"
-
-
-## The whole model, done in flight (kept and saved by the ship works), takes the outline's place.
-func _on_whole_made(stage: String, path: String) -> void:
-	if stage != Shaper.WHOLE or not (ship is MadeShip):
-		return
-	(ship as MadeShip).swap(path)
-	say("Your ship is whole now.")
-	RunLog.write("whole_in_flight", {"path": path})
-
-
-func _on_whole_failed(stage: String, error: String) -> void:
-	if stage == Shaper.WHOLE:
-		say("Your ship's whole shape couldn't be made (%s): it flies %s." % [error, _flies(ship)])
 
 
 func _say_later(words: String) -> void:

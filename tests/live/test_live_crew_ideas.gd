@@ -46,8 +46,8 @@ func test_six_ships_crews_ideas_and_a_word(do_skip := OS.get_environment("STRING
 		var cards := Crew.rolled(Crew.seed_of(ship))
 		var cq := Crew.question(ship, cards)
 		var named: Dictionary = await words.ask_json(cq["messages"], cq["schema"])
-		if not (named["ok"] and Crew.apply(ship, cards, JSON.parse_string(str(named["text"])))):
-			ship["crew"] = Crew.plain(cards)
+		var crew: Array = Crew.read(ship, cards, JSON.parse_string(str(named["text"]))) if named["ok"] else []
+		ship["crew"] = crew if not crew.is_empty() else Crew.plain(cards)
 		var id := str(Trouble.places(sys)[0])
 		var part := Trouble.part_at(sys, id)
 		out.append("## %s, at %s in %s\n" % [ship["name"], Galaxy.place(sys, id).get("name", id), sys["name"]])

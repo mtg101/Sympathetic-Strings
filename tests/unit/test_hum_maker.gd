@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 ## Each ship's own hum (hum_maker.gd, hum_stage.gd), on the fake composer: the music model asked with the
 ## captain's own Hum words in code's frame (the description where there are none), one looping part; the yard's
 ## stage makes five, a seed each, one at a time, the first picked and each heard on the spot, afresh only when
-## the words change; the picked one's file goes with the ship and is kept beside its save; a ship launched
-## without one is given one as its first system opens, said and heard; no file, the generated hum.
+## the words change; the picked one's file goes with the ship and is kept beside its save; a ship with none
+## kept is never made one in flight; no file, the generated hum.
 
 const HumMaker = preload("res://scripts/ship/hum_maker.gd")
 const ShipHum = preload("res://scripts/sound/ship_hum.gd")
@@ -53,10 +53,6 @@ func test_the_music_model_is_asked_with_the_captains_own_words_for_one_looping_p
 	assert_int(ask["seed"]).is_equal(3)
 	var bare := {"name": "Moth", "description": "A small grey scout.", "sheet": {"hum": ""}}
 	assert_str(str(HumMaker.ask(bare, "user://x", "a", 1)["parts"][0]["words"])).contains("A small grey scout.")  # (no Hum words: the ship's description)
-	assert_int(HumMaker.own_seed(SHIP)).is_equal(HumMaker.own_seed(SHIP.duplicate(true)))
-	assert_bool(HumMaker.wanted(SHIP)).is_true()
-	assert_bool(HumMaker.wanted({"hum_file": "user://x/ship_hum.ogg"})).is_false()
-	assert_bool(HumMaker.wanted({"hum_asks": HumMaker.ASKS})).is_false()  # (tried enough: the generic hum from here on)
 
 
 func test_the_yards_hum_stage_makes_five_one_at_a_time_the_first_picked_each_heard() -> void:
@@ -126,7 +122,7 @@ func test_a_hum_picked_in_the_yard_goes_with_the_ship_kept_beside_its_save() -> 
 			break
 		await get_tree().process_frame
 	yard.strip.pictures.folder = YARD_FOLDER
-	assert_bool(yard.ship_from_fields().has("hum_file")).is_false()  # (none picked: made in flight from the words)
+	assert_bool(yard.ship_from_fields().has("hum_file")).is_false()  # (none picked yet: Launch waits for one)
 	assert_array(yard.strip.STAGES).contains(["Hum"])
 	yard.strip.go_to_hum()
 	assert_str(yard.strip.stage).is_equal("hum")
@@ -134,7 +130,6 @@ func test_a_hum_picked_in_the_yard_goes_with_the_ship_kept_beside_its_save() -> 
 	yard.strip.humming.pick(1)
 	var ship: Dictionary = yard.ship_from_fields()
 	assert_str(str(ship["hum_file"])).is_equal(yard.strip.humming.files[1])
-	assert_bool(HumMaker.wanted(ship)).is_false()
 	assert_str(str(ship["sheet"]["hum"])).is_equal(str(yard.fields["hum"].text))  # (the captain's words as written)
 	var game := Game.new_game(ship, 5)
 	Yard.keep_made(game)
@@ -142,23 +137,21 @@ func test_a_hum_picked_in_the_yard_goes_with_the_ship_kept_beside_its_save() -> 
 	assert_bool(FileAccess.file_exists(str(game["ship"]["hum_file"]))).is_true()
 
 
-func test_a_ship_launched_without_a_hum_is_given_one_as_its_first_system_opens() -> void:
-	var game := Game.new_game(SHIP, 11)
+func test_a_ship_with_no_hum_kept_flies_on_the_generated_hum_and_none_is_made_in_flight() -> void:
+	var asks: int = Game.makers.composer.asked.size()
+	var game := Game.new_game(SHIP, 11)  # (its Hum words written, but no hum kept: its maker failed in the yard)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
-	assert_str(Game.hum.file).is_empty()  # (the generated hum till its own is made)
-	var said := []
-	Game.system_writer.hummed.connect(func() -> void: said.append(view.toast.text), CONNECT_ONE_SHOT)
 	for i in 900:
-		if game["ship"].has("hum_file") and not Game.system_writer.busy():
+		if not Game.system_writer.busy() and not Game.makers.busy():
 			break
 		await get_tree().process_frame
-	var saved: Dictionary = SaveStore.load_game(str(game["id"]))["ship"]
-	assert_str(str(saved["hum_file"])).starts_with(SaveStore.made_folder(str(game["id"])))
-	assert_str(Game.hum.file).is_equal(str(saved["hum_file"]))
-	assert_str(str(said[0])).contains("a hum of their own")  # (said as it changes)
-	assert_int(int(saved["hum_asks"])).is_equal(1)
-	assert_bool(HumMaker.wanted(game["ship"])).is_false()  # (it has one: never asked for again)
+	assert_bool(Game.system_writer.busy()).is_false()
+	assert_str(Game.hum.file).is_empty()  # (the generated hum, for good)
+	assert_bool(game["ship"].has("hum_file")).is_false()
+	assert_bool(game["ship"].has("hum_asks")).is_false()
+	var hums: Array = Game.makers.composer.asked.slice(asks).filter(func(ask: Dictionary) -> bool: return str(ask["parts"][0]["part"]) == "hum")
+	assert_array(hums).is_empty()  # (the system's theme is composed; never a hum)
 
 
 func test_a_made_hum_follows_the_engines_and_a_missing_file_falls_back_to_the_generated_hum() -> void:

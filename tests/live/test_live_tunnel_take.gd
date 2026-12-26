@@ -40,7 +40,10 @@ func test_twelve_ships_takes(do_skip := OS.get_environment("STRINGS_LLM") != "1"
 		var reply: Dictionary = await words.ask_json(q["messages"], q["schema"])
 		assert_bool(reply["ok"]).override_failure_message("%s: %s" % [ship["name"], reply["error"]]).is_true()
 		times.append(reply["ms"] / 1000.0)
-		var settled := TunnelTake.apply(ship, JSON.parse_string(str(reply["text"])))
+		var take := TunnelTake.read(ship, JSON.parse_string(str(reply["text"])))
+		var settled := not take.is_empty()
+		if settled:
+			ship["tunnel_take"] = take
 		var told := TunnelTake.told(ship)
 		var found := []
 		if not settled:

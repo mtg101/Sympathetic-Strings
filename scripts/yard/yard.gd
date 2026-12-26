@@ -26,6 +26,8 @@ const WordsField = preload("res://scripts/ui/words_field.gd")
 const BuilderStrip = preload("res://scripts/yard/builder_strip.gd")
 const MadeShip = preload("res://scripts/ship/made_ship.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
+const TravelEffect = preload("res://scripts/ship/travel_effect.gd")
+const TravelTake = preload("res://scripts/ship/travel_take.gd")
 const LABEL_WIDTH := 190.0
 ## The keynote explained where it's first met (Russell: it needs explaining in the yard, not only on hover).
 const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and what it costs. When you try something "
@@ -72,11 +74,18 @@ var random_check: Node
 ## Whether a random ship's being written now (one at a time: another ask does nothing).
 var writing := false
 var strip: BuilderStrip
+## An arrow in front of the ship, the way it flies, shown at the Engines stage (Russell, 26 Dec: turning the
+## ship was guesswork with nothing to say which end the game takes as its nose).
+var nose: Node3D
 var _launching := false
 var _panel: Control
 var _words_column: Control
 var _page_scroll: Control
 var _page_due := 0.0
+## The way of travelling shown on the yard's ship now (the Movement stage's take pointed at or picked), and its effect.
+var _way_shown := {}
+var _way: TravelEffect
+var _stage_seen := ""
 var _filled: Array = []  # the fields as they were last filled (fill): any difference is the player's typing
 
 
@@ -87,6 +96,9 @@ func _ready() -> void:
 	add_child(ship)
 	lights = ShipLights.new(ship)  # (the ship's only light here: key, fill and rim, turned with the camera)
 	add_child(lights)
+	nose = _nose_arrow()
+	nose.visible = false
+	add_child(nose)
 	camera = OrbitCamera.new()
 	camera.target = ship
 	camera.distance = 9.0
@@ -103,7 +115,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _launching:
-		return  # (the whole model carries on being made: the journey flies an outline till then)
+		return  # (launching: the journey's own makers start as its first system opens, and mustn't be stopped from here)
 	Game.ship_works.stop()
 	Game.makers.stop()  # (nothing still being made for a yard that's gone)
 
@@ -150,9 +162,64 @@ func _lay_out() -> void:
 	launch.visible = crafting
 	var beside := 1600.0 - 36.0 - width - 60.0 - 36.0  # (what's left of the screen's width for the ship)
 	preview.position = Vector2(36.0 + width + 60.0 + (beside - PREVIEW) * 0.5, 40.0)
+	var wide := minf(beside, PREVIEW * 1.7)  # (the wormhole take shown large: wider than a picture, as a jump fills the screen)
+	strip.tunnelling.large.position = Vector2(36.0 + width + 60.0 + (beside - wide) * 0.5, 40.0)
+	strip.tunnelling.large.size = Vector2(wide, PREVIEW)
 	camera.offset_share = Vector2(-(36.0 + width + 60.0 + beside * 0.5 - 800.0) / 1025.0, -0.155 if crafting else 0.0)  # (the ship in the middle of what's left, above the strip)
 	if not crafting:
 		show_preview("")
+
+
+## An arrow pointing the way the ship flies (-Z), just ahead of it, with "Nose" over its tip.
+static func _nose_arrow() -> Node3D:
+	var arrow := Node3D.new()
+	arrow.name = "NoseArrow"
+	var brass := StandardMaterial3D.new()
+	brass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	brass.albedo_color = Style.ACCENT
+	var shaft := MeshInstance3D.new()
+	var rod := CylinderMesh.new()
+	rod.top_radius = 0.035
+	rod.bottom_radius = 0.035
+	rod.height = 1.0
+	shaft.mesh = rod
+	shaft.material_override = brass
+	shaft.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	shaft.position = Vector3(0.0, 0.0, -MadeShip.LENGTH * 0.5 - 0.7)
+	arrow.add_child(shaft)
+	var tip := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.13
+	cone.height = 0.35
+	tip.mesh = cone
+	tip.material_override = brass
+	tip.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	tip.position = Vector3(0.0, 0.0, -MadeShip.LENGTH * 0.5 - 1.35)
+	arrow.add_child(tip)
+	var word := Label3D.new()
+	word.text = "Nose"
+	word.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	word.modulate = Style.ACCENT
+	word.pixel_size = 0.008
+	word.position = Vector3(0.0, 0.3, -MadeShip.LENGTH * 0.5 - 1.35)
+	arrow.add_child(word)
+	return arrow
+
+
+## The way of travelling pointed at or picked in the Movement stage, shown on the yard's own ship (Russell,
+## 26 Dec: large, where the ship is), flying and arriving in time with the five tiles.
+func _show_way() -> void:
+	var way: Dictionary = strip.travelling.shown() if mode == "crafting" and strip.stage == "movement" else {}
+	var lost: bool = TravelTake.shows(way) and ship.get_node_or_null("TravelEffect") == null  # (a new model put in the ship's place)
+	if way != _way_shown or lost:
+		_way_shown = way
+		_way = TravelEffect.on(ship, way, MadeShip.LENGTH, true) as TravelEffect
+	if is_instance_valid(_way):
+		var going: float = strip.travelling.going()
+		if going != _way.going:
+			_way.end()  # (setting off and arriving, in its own way)
+		_way.going = going
 
 
 ## The ship's page filled from what's written and made so far (nothing rebuilt if nothing's changed).
@@ -162,6 +229,14 @@ func _show_page() -> void:
 
 
 func _process(delta: float) -> void:
+	_show_way()
+	var at_engines := mode == "crafting" and strip.stage == "engines"
+	nose.visible = at_engines and ship.visible
+	if strip.stage != _stage_seen:
+		_stage_seen = strip.stage
+		if at_engines:  # (seen from behind and a little above, so left, right, up and down are as the sliders say)
+			camera.yaw = 0.45
+			camera.pitch = -0.4
 	_page_due -= delta
 	if _page_due <= 0.0:
 		_page_due = 0.3
@@ -282,13 +357,13 @@ func ship_from_fields() -> Dictionary:
 	var made := strip.model()
 	if not made.is_empty():
 		ship_now["model"] = made
-	if strip.crewing.made():  # (the crew found in the yard, as typed over; none made, they're found in flight)
+	if strip.crewing.made():  # (the crew found in the yard, as typed over; none made, it flies with nobody but the ship)
 		ship_now["crew"] = strip.crewing.crew()
-	if strip.tunnelling.made():  # (its take on the tunnel picked in the yard; none picked, it's read from the words in flight)
+	if strip.tunnelling.made():  # (its take on the tunnel picked in the yard; none, every wormhole as it comes)
 		ship_now["tunnel_take"] = strip.tunnelling.take()
 	if strip.travelling.made():  # (its way of travelling picked in the yard; none picked, it flies as every ship does)
 		ship_now["travel_take"] = strip.travelling.take()
-	if strip.humming.file() != "":  # (the hum picked in the yard; none picked, one's made from the words in flight)
+	if strip.humming.file() != "":  # (the hum picked in the yard; none, the plain hum)
 		ship_now["hum_file"] = strip.humming.file()
 	var chosen := strip.pictures.chosen
 	if chosen >= 0 and strip.pictures.paths[chosen] != "":  # (the picture picked)
@@ -358,7 +433,6 @@ func launch_ship() -> void:
 	_launching = true
 	var game := Game.new_game(ship_from_fields())
 	keep_made(game)
-	Game.ship_works.for_game = str(game["id"])  # (a whole model still being made is kept for this journey)
 	Game.to_system()
 
 
@@ -584,6 +658,7 @@ func _build_ui() -> void:
 	preview.size = Vector2(PREVIEW, PREVIEW)
 	layer.add_child(preview)
 	strip.preview.connect(show_preview)
+	layer.add_child(strip.tunnelling.large)  # (the wormhole take pointed at or picked, large, over the ship)
 
 	menu = GameMenu.new()
 	menu.build("yard")

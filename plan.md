@@ -10,6 +10,8 @@ Everything is checked against [golden-rules.md](golden-rules.md).
 
 Built and waiting for a play; each comes out of here once tried.
 
+The first four are the ship-crafting flow, reviewed in one round (26 Dec). It passes as a whole when you've built a ship without asking what to do next; if you can't, what stopped you is the next round's list, agreed before it starts.
+
 **Words first, then crafting** (built 26 Dec). Passes when, at any stage, the page shows you what's been made and what's left.
 
 - Start a new game: only the words and the ship are on screen, with Craft my ship where Launch was.
@@ -29,6 +31,18 @@ Built and waiting for a play; each comes out of here once tried.
 - Change the description: the pictures are painted afresh and every stage after is gone through again.
 - Look at: whether the Shape wait is bearable, and whether the time left is about right.
 
+**Larger previews, and the engines' sliders** (built 26 Dec). Passes when you can tell five takes apart, and can face your ship and place its engines without guessing.
+
+- At Wormhole: the picked take plays large where the ship is; point at another tile to see that one large instead.
+- At Movement: the picked way of travelling shows on your own ship, setting off and arriving in time with the tiles; point at another tile to see it.
+- At Engines: the view swings behind the ship and a brass arrow marked Nose shows which way it flies; drag Faces till the ship's nose points along it.
+- Drag the three Engines sliders: Left/Right, Down/Up, and Nose/Tail (new: the glow anywhere along its length).
+- Look at: the wormhole's size and whether it hides too much, whether the effect reads on your ship, and whether turning stutters as you drag.
+
+**Nothing made after launch** (built 26 Dec). Passes when a launched ship has everything it left the yard with, and the game never stops to make more.
+
+- Launch a finished ship: its shape, hum, wormhole take, crew and faces are all there from the first moment.
+
 **The crew help with a trouble** (built 26 Dec). Passes when you've put one place right on a crew member's idea, and another on your own with their word on it.
 
 - Fly to a place the trouble sends you and press Deal with it (T): the screen opens as before, with "Your crew are thinking it over…" above the box.
@@ -45,19 +59,11 @@ None open: the crafting review's answered 26 Dec, the answers in the [concept](c
 
 Make things first, tune later. Each step stops at a quick version Russell plays once before the next starts; whether a wait is too long is his to judge in play.
 
-### 1. Now: the ship-crafting flow reviewed
-
-The yard made one flow from words to launch. One round of these jobs, in order, then it stops (details and risks in plan-details). *Done when* Russell has built a ship without asking what to do next; if he can't, what stopped him is the next round's list, agreed before it starts.
-
-- **Nothing made after launch.** Every stage is now done, in order, before launch (built 26 Dec, waiting above), so what was made in flight for a ship that left early comes out with its tests: the shape, hum, wormhole take, crew and faces (no older journeys are kept: Russell, 26 Dec). For: one way a ship is made, not two.
-- **Larger previews for the wormhole and the way of travelling.** The take pointed at or picked shown large where the ship is (the wormhole filling that space, the way of travelling on the player's own ship), the five staying as small buttons with their lines. For: telling five takes apart.
-- **The facing and engines' buttons,** which work but aren't easy to follow, gone through once the rest is laid out.
-
-### 2. Found systems are better: a first pass
+### 1. Now: found systems are better, a first pass
 
 A system reached through a Resonance wormhole is worth the finding (Russell, 26 Dec). Two things, each code's to decide (rule 3). It's uncharted: its star and places come with no names, and the captain names them, kept as written (rule 4) and used in the log and on the channel; unnamed, a place shows as code labels it, so nothing waits on the naming (rule 2). And its resonance is a better pick: five offers where an ordinary system gives three (rule 1: five, no more), still one taken. *Done when* Russell has rung a wormhole open, named what he found there, and says the finding was worth the fixing.
 
-### 3. The 9B invents troubles
+### 2. The 9B invents troubles
 
 Troubles and what's at fault at a place, made up by the 9B from code's dice (the system's facts and a rolled word or two) where code's fixed lists are used now; the lists stay for when there's no storyteller or its answer's late, and for the tests. Code still keeps every fact: what's solved, how a try went, what a cost hits (rule 3). It stops at troubles and faults: costs and extras are in Later. *Done when* Russell has played two systems whose troubles weren't on any list, and they could still be put right.
 
@@ -74,7 +80,7 @@ One round, once the steps in Do next are made: each ask changed once at most, me
 - **The random ship:** nine travel phrases in ten begin "It leaves a trail of", and name things no list has.
 - **Resonances' offers and the log's entries,** *if play shows it*: an offer that's the system's music or a place, not a thing aboard, says no use, or costs more than a nuisance; an entry leaning on one phrase of the personality, or muddling who did what.
 - **A system's words, maps, pictures and theme,** *if play shows it* (plan-details, The systems; Music and sound).
-- **Set by eye, no model asked,** with Russell watching: the sizes written before anyone saw them (the engines' styles, the Look sliders' ranges, the way of travelling's effects and its hum on a trip: plan-details, The ship).
+- **Set by eye, no model asked,** with Russell watching: the sizes written before anyone saw them (the engines' styles, the Look sliders' ranges, the way of travelling's effects and its hum on a trip, the large wormhole view, the nose arrow and the view's angle at Engines: plan-details, The ship).
 
 ## Bugs to fix
 

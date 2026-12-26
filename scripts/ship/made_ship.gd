@@ -9,11 +9,9 @@ extends Node3D
 ## Offers the default ship's calls (set_thrust, thrust), so flying it is the same; it banks by itself
 ## from how fast it's turning, wherever it's flown (showing: a lean back and forth on a loop, for the
 ## yard, where it doesn't turn).
-## Made with no file yet (launched before its whole shape's done), it shows the default ship as a pale
-## outline (rule 2: something there, plainly not their ship yet); swap() puts the whole model in its place.
+## A file that can't be read leaves it empty (path ""): whoever made it shows the default ship instead.
 
 const Shaper = preload("res://scripts/ai/shaper.gd")
-const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const ShipLooks = preload("res://scripts/ship/ship_looks.gd")
 const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const EXHAUST := preload("res://shaders/exhaust.gdshader")
@@ -81,16 +79,9 @@ func _init(model_path: String = "", wearing: String = ShipLooks.PLAIN, moving: S
 	add_child(pivot)
 	if model_path != "":
 		swap(model_path)
-	if _model == null:
-		var waiting := GenericShip.new()
-		waiting.outline(true)
-		_model = waiting
-		_model.name = "Waiting"
-		pivot.add_child(_model)
 
 
-## Shows the model in this file (in place of the outline, or of an older journey's rough shape). False if
-## it can't be read: the ship keeps what it had.
+## Shows the model in this file (in place of any it had). False if it can't be read: the ship keeps what it had.
 func swap(model_path: String) -> bool:
 	var model := Shaper.load_model(model_path)
 	if model == null:
@@ -113,7 +104,7 @@ func swap(model_path: String) -> bool:
 func wear(wearing: String) -> void:
 	look = wearing
 	if _model == null or path == "":
-		return  # (the outline waiting for the shape keeps its pale look)
+		return  # (no model read: nothing to dress)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = ShipLooks.material(mesh.get_active_material(0), look, mesh.get_aabb(), ShipLooks.accent_of(mesh.mesh))
 
@@ -328,7 +319,7 @@ func _engine(colour: Color, style: Dictionary) -> void:
 
 ## Where its engines sit: at its measured back, or where the player's put them (ShipMoves.placed): across its
 ## width and up its height, on the hull's rearmost point near there (the ship's middle if there's no hull near:
-## the hole of a ring).
+## the hole of a ring), or part-way along its length from there towards its nose.
 func engine_at(chosen: Dictionary) -> Vector3:
 	if not chosen.get("placed", false) or _points.is_empty():
 		return back
@@ -339,7 +330,9 @@ func engine_at(chosen: Dictionary) -> Vector3:
 	for p in _points:
 		if p.z > far and Vector2(p.x, p.y).distance_to(at) < reach:
 			far = p.z
-	return Vector3(at.x, at.y, far if far > -INF else middle.z)
+	var rear := far if far > -INF else middle.z
+	var along := float(chosen.get("along", 1.0))  # (1 its back, 0 its middle, -1 as far forward: Russell, 26 Dec)
+	return Vector3(at.x, at.y, rear if along >= 1.0 else middle.z + along * maxf(rear - middle.z, _extent.size.z * 0.25))
 
 
 ## Where its back, widest points and top are, from its corners (rule 3: measured on the mesh).

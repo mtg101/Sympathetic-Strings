@@ -35,7 +35,9 @@ func test_six_ships_crews_and_bursts(do_skip := OS.get_environment("STRINGS_LLM"
 		var reply: Dictionary = await words.ask_json(q["messages"], q["schema"])
 		assert_bool(reply["ok"]).override_failure_message("%s: %s" % [ship["name"], reply["error"]]).is_true()
 		crew_times.append(reply["ms"] / 1000.0)
-		var made := Crew.apply(ship, cards, JSON.parse_string(str(reply["text"])))
+		var read := Crew.read(ship, cards, JSON.parse_string(str(reply["text"])))
+		var made := not read.is_empty()
+		ship["crew"] = read
 		out.append("## %s\n\nPersonality: %s. Crew line: %s. Crew ask: %.1f s.\n" % [ship["name"], from.get("personality", ""), "\"%s\"" % CREW_LINES[i] if CREW_LINES[i] != "" else "none", reply["ms"] / 1000.0])
 		if not made:
 			flags += 1

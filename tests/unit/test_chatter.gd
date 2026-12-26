@@ -3,9 +3,9 @@ extends GdUnitTestSuite
 ## The ship's channel (crew/crew.gd, crew/chatter.gd, crew/chatterer.gd, system/channel_panel.gd), on the fake
 ## words model: the crew rolled by code and only named by the words model, told the captain's words; nobody
 ## aboard when the captain wrote so; code picks who speaks and what about, and the answer's read in code's
-## order; the channel kept to its limit; the chatterer asks only when the card's free, names the crew first,
-## keeps two everyday bursts ready, talks about what's happened, says a fact plainly with no words model, and
-## stops at a system's budget; the panel shows the last four.
+## order; the channel kept to its limit; the chatterer asks only when the card's free, never names a crew itself
+## (the yard's: a ship with none kept talks alone), keeps two everyday bursts ready, talks about what's happened,
+## says a fact plainly with no words model, and stops at a system's budget; the panel shows the last four.
 
 const Crew = preload("res://scripts/crew/crew.gd")
 const Chatter = preload("res://scripts/crew/chatter.gd")
@@ -57,12 +57,10 @@ func test_code_rolls_three_heads_of_department_and_the_words_model_only_names_th
 	assert_int(int(q["schema"]["properties"]["crew"]["minItems"])).is_equal(Crew.COUNT)
 	var ship := SHIP.duplicate(true)
 	var named := [{"name": "Ansel", "about": "x"}, {"name": "Brin", "about": "y"}, {"name": "Calla", "about": "z"}]
-	assert_bool(Crew.apply(ship, cards, {"crew": [named[0], {"name": "ansel", "about": "y"}, named[2]]})).is_false()  # (two the same name)
-	assert_bool(Crew.settled(ship)).is_false()
-	assert_bool(Crew.apply(ship, cards, {"crew": named})).is_true()
+	assert_array(Crew.read(ship, cards, {"crew": [named[0], {"name": "ansel", "about": "y"}, named[2]]})).is_empty()  # (two the same name)
+	ship["crew"] = Crew.read(ship, cards, {"crew": named})
 	assert_str(str(ship["crew"][1]["name"])).is_equal("Brin")
 	assert_str(str(ship["crew"][1]["dept"])).is_equal(str(cards[1]["dept"]))  # (the department's code's)
-	assert_int(int(ship["crew_asks"])).is_equal(2)
 	var game := {"ship": ship}
 	assert_str(Crew.called(game, "c2")).is_equal("Brin")
 	assert_str(Crew.called(game, Crew.SHIP)).is_equal("The Lantern Whale")
@@ -104,7 +102,7 @@ func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_
 			break
 		await get_tree().process_frame
 	assert_array(yard.strip.STAGES).contains(["Crew"])
-	assert_bool(yard.ship_from_fields().has("crew")).is_false()  # (none made: found in flight)
+	assert_bool(yard.ship_from_fields().has("crew")).is_false()  # (none made yet: Launch waits for them)
 	yard.strip.go_to_crew()
 	var stage: Node = yard.strip.crewing
 	assert_str(stage.cards[0]["name"].text).is_equal("Finding someone…")  # (placeholders, never a blank)
@@ -119,7 +117,6 @@ func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_
 	await _until(func() -> bool: return not stage.busy())
 	var ship: Dictionary = yard.ship_from_fields()
 	assert_array(ship["crew"].map(func(c: Dictionary) -> String: return str(c["name"]))).is_equal(["Ansel", "Old Marrow", "Fenn"])
-	assert_bool(Crew.settled(ship)).is_true()
 	var asks: int = Game.makers.words.asked.size()
 	yard.strip.go_to_crew()  # (the same words: nobody asked for again)
 	assert_int(Game.makers.words.asked.size()).is_equal(asks)
@@ -174,15 +171,12 @@ func test_code_picks_who_speaks_and_what_about_and_reads_the_answer_in_its_order
 	assert_str(str(game["channel"][-1]["says"])).is_equal(str(Chatter.KEPT + 4))
 
 
-func test_the_crew_are_named_then_two_bursts_kept_ready_and_whats_happened_is_talked_about() -> void:
-	var game := Game.new_game(SHIP, 11)
+func test_two_bursts_are_kept_ready_and_whats_happened_is_talked_about() -> void:
+	var game := Game.new_game(_crewed()["ship"], 11)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
 	await _until(func() -> bool: return not Game.system_writer.busy() and not Game.makers.busy())
-	assert_bool(game["ship"].has("crew")).is_false()  # (off till now: nothing asked while the system was being made)
 	Game.chatter.on = true
-	await _until(func() -> bool: return game["ship"].has("crew"))
-	assert_str(str(game["ship"]["crew"][0]["name"])).is_equal("Ansel")  # (the stand-in's)
 	await _until(func() -> bool: return Game.chatter.kept.size() == 2)
 	assert_array(game.get("channel", [])).is_empty()  # (kept, not shown: nothing's happened and it's not been quiet long)
 	assert_bool(view.channel.visible).is_true()  # (always there, saying it's quiet)
@@ -223,6 +217,8 @@ func test_the_crew_are_named_then_two_bursts_kept_ready_and_whats_happened_is_ta
 
 
 func test_nothing_is_asked_while_the_cards_busy_and_a_system_has_its_budget() -> void:
+	var crew_asks := func() -> int: return Game.makers.words.asked.filter(func(q: Dictionary) -> bool: return q["title"] == "crew").size()
+	var had: int = crew_asks.call()
 	var game := Game.new_game(SHIP, 12)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
@@ -244,19 +240,19 @@ func test_nothing_is_asked_while_the_cards_busy_and_a_system_has_its_budget() ->
 	Game.system()["chatter"] = Chatter.SYSTEM_BURSTS
 	assert_bool(Game.chatter.fill()).is_false()  # (this system's had its say)
 	assert_bool(Chatter.room(Game.system())).is_false()
-	assert_bool(game["ship"].has("crew")).is_true()
+	assert_bool(game["ship"].has("crew")).is_false()  # (a ship with no crew kept: nobody named in flight, its AI talked alone)
+	assert_int(crew_asks.call()).is_equal(had)
 
 
 func test_nobody_aboard_and_no_words_model_the_ship_says_the_fact_plainly() -> void:
 	var lonely := SHIP.duplicate(true)
 	lonely["sheet"]["crew"] = "None"
+	lonely["crew"] = []  # (as the yard launches it: nobody aboard, as the captain wrote, rule 4)
 	var game := Game.new_game(lonely, 13)
 	var view: Node = auto_free(SYSTEM_SCENE.instantiate())
 	add_child(view)
 	await _until(func() -> bool: return not Game.system_writer.busy() and not Game.makers.busy())
 	Game.chatter.on = true
-	await _until(func() -> bool: return game["ship"].has("crew"))
-	assert_array(game["ship"]["crew"]).is_empty()  # (as the captain wrote: rule 4)
 	await _until(func() -> bool: return Game.chatter.kept.size() == 2)
 	for burst: Array in Game.chatter.kept:
 		for message: Dictionary in burst:
@@ -269,7 +265,7 @@ func test_nobody_aboard_and_no_words_model_the_ship_says_the_fact_plainly() -> v
 
 func _crewed() -> Dictionary:
 	var game := {"ship": SHIP.duplicate(true), "galaxy": {"seed": 3}}
-	Crew.apply(game["ship"], Crew.rolled(3), {"crew": [{"name": "Ansel", "about": "x"}, {"name": "Brin", "about": "y"}, {"name": "Calla", "about": "z"}]})
+	game["ship"]["crew"] = Crew.read(game["ship"], Crew.rolled(3), {"crew": [{"name": "Ansel", "about": "x"}, {"name": "Brin", "about": "y"}, {"name": "Calla", "about": "z"}]})
 	return game
 
 

@@ -9,14 +9,14 @@ extends RefCounted
 ## where it's written the words model makes the three from it and picks the departments that fit, from code's
 ## nine and no other, and never speaks against what was written (rule 4). An empty Crew line: code rolls the
 ## departments. "None": nobody's aboard and the ship talks alone. With no words model they're known by their
-## departments. Made in the yard's Crew step (crew_stage.gd), where one can be asked again or typed over; a
-## ship launched without them gets them in flight (chatterer.gd). ASKS answers at most there (rule 1).
+## departments. Made in the yard's Crew step (crew_stage.gd), where one can be asked again or typed over, and
+## never after launch: a ship with no crew kept has nobody aboard, and only its AI talks.
 ##
 ## Each has a portrait too (portrait.gd), kept on their card.
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 
-## How many crew a ship has beside its AI (never more: rule 1), and how often a flying ship's are asked for.
+## How many crew a ship has beside its AI (never more: rule 1), and how often one's portrait is tried for (portrait.gd).
 const COUNT := 3
 const ASKS := 2
 const NAME_LIMIT := 24
@@ -40,11 +40,6 @@ static func line(ship: Dictionary) -> String:
 ## Whether the captain wrote that nobody's aboard.
 static func nobody(ship: Dictionary) -> bool:
 	return line(ship).to_lower().trim_suffix(".") in NOBODY
-
-
-## Whether a ship's crew is settled: made, known by their departments, or nobody.
-static func settled(ship: Dictionary) -> bool:
-	return ship.has("crew")
 
 
 ## The dice's seed for a ship's crew: its own, from its name and words.
@@ -125,16 +120,6 @@ static func read(ship: Dictionary, cards: Array, answer: Variant) -> Array:
 		card["about"] = str(each.get("about", "")).strip_edges().left(ABOUT_LIMIT)
 		crew.append(card)
 	return crew
-
-
-## An answer kept with a flying ship, counted either way. Whether it gave a crew.
-static func apply(ship: Dictionary, cards: Array, answer: Variant) -> bool:
-	ship["crew_asks"] = int(ship.get("crew_asks", 0)) + 1
-	var crew := read(ship, cards, answer)
-	if crew.is_empty():
-		return false
-	ship["crew"] = crew
-	return true
 
 
 ## The question for one person asked again: a new name and line for this card, unlike the others aboard.

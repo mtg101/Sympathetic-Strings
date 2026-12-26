@@ -11,7 +11,7 @@ extends VBoxContainer
 ## Each card has its person's portrait (Russell, 26 Dec 2026; portrait.gd has what one's painted from): painted
 ## once they're named, one at a time (rule 1), a plain stand-in with their initial till it comes (rule 2), and
 ## again for someone typed over (once the typing's left) or asked again. One not painted by launch, or painted
-## from words since changed, is painted in flight.
+## from words since changed, is left unpainted.
 
 const Style = preload("res://scripts/ui/style.gd")
 const Crew = preload("res://scripts/crew/crew.gd")
@@ -111,7 +111,7 @@ func made() -> bool:
 
 
 ## The crew to go with the ship (made() first): each as typed, a name left empty known by its department; a
-## portrait that isn't of them as they are now left behind (painted in flight).
+## portrait that isn't of them as they are now left behind.
 func crew() -> Array:
 	return people.map(func(card: Dictionary) -> Dictionary:
 		var kept: Dictionary = Portrait.settled(card)
