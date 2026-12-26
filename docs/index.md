@@ -26,7 +26,9 @@ Russell's look (25 Dec): they draw, "and it's cool". Done.
 
 ## 2026-12-25: Which way the ship faces, and where its engines sit
 
-Halo Wanderer, a ring ship, flew edge first, rolling like a wheel with its engines out to one side: the game works out a ship's nose from its picture's outline, and a ring's rim looked like one. Rather than a cleverer guess, Russell's fix: the player chooses. The yard's Moves stage has two more rows: turn the ship left or right an eighth of a turn at a time, and move the engines' glow across and up its back with four arrows; either goes back to the game's guess with a button. It's kept with how the ship moves, so it's in the save and survives a new picture. Not yet played.
+Halo Wanderer, a ring ship, flew edge first, rolling like a wheel with its engines out to one side: the game works out a ship's nose from its picture's outline, and a ring's rim looked like one. Rather than a cleverer guess, Russell's fix: the player chooses. The yard's Moves stage has two more rows: turn the ship left or right an eighth of a turn at a time, and move the engines' glow across and up its back with four arrows; either goes back to the game's guess with a button. It's kept with how the ship moves, so it's in the save and survives a new picture.
+
+Russell's play (26 Dec): it basically works. The buttons aren't easy to follow; that waits for the yard's round of smoothing, once the rest of crafting a ship is built.
 
 ## 2026-12-25: The models and system memory
 
