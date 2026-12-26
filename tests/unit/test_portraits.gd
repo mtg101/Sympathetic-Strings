@@ -80,6 +80,10 @@ func test_a_portrait_is_asked_for_from_the_persons_card_and_the_captains_words_a
 func test_the_yards_crew_step_paints_each_face_one_at_a_time_and_they_go_with_the_ship() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.name_field.text = "The Lantern Whale"
 	yard.description.text = str(SHIP["description"])
 	var from: int = Game.makers.painter.asked.size()  # (the painter's the whole run's: counted from here)

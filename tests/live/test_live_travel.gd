@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 ## or alike), and how long the two asks took.
 
 const TravelTake = preload("res://scripts/ship/travel_take.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 
 const MORE := [

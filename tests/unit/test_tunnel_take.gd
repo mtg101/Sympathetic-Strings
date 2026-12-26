@@ -188,6 +188,10 @@ func test_five_takes_keep_what_the_words_settle_and_codes_dice_vary_the_rest() -
 func test_a_take_picked_in_the_yards_wormhole_stage_goes_with_the_ship_and_nothing_is_asked_in_flight() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	assert_array(yard.strip.STAGES).contains(["Wormhole"])
 	yard.fields["wormhole_effect"].text = WORDS
 	assert_bool(yard.ship_from_fields().has("tunnel_take")).is_false()  # (none picked: read from the words in flight)

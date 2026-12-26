@@ -1,15 +1,15 @@
 extends RefCounted
 # gdlint: disable=max-line-length
-## A random ship to start from in the yard (Russell, 25 Dec 2026): one more choice beside the ready-written
-## ships (starting_ships.gd), filling the same fields, all the player's to change, and theirs once kept
+## A random ship to start from in the yard (Russell, 25 Dec 2026; what every new game opens on, 26 Dec),
+## filling every field, all the player's to change, and theirs once kept
 ## (golden rule 4). Code rolls what it's made of (rule 3: the AI never invents a ship from nothing): a shape, what
 ## it's built of in two colours, a temperament, an oddity, who's aboard, and the letter its name begins with (small models give
 ## the same few names: llm-tuning.md). The words model makes one ship of them, in one ask (rule 1: one ship a
-## press). None of the shapes is a ready-written ship's own (a whale, a cube, a sphere, a needle, a ring).
+## press). None of the shapes is one of the tests' six ships' own (a whale, a cube, a sphere, a needle, a ring).
 ##
 ##   var rolled := RandomShip.ingredients(roll_seed)
 ##   var q := RandomShip.question(rolled)                  # {messages, schema}
-##   var ship := RandomShip.read(reply["data"])            # laid out as starting_ships.gd's; {} if it's no ship
+##   var ship := RandomShip.read(reply["data"])            # laid out as the yard's fill takes it; {} if it's no ship
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
@@ -91,7 +91,7 @@ static func question(rolled: Dictionary) -> Dictionary:
 	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ASK % [dice, rolled["letter"]]}], "schema": schema}
 
 
-## The answer as a ship to start from (starting_ships.gd's layout), each part tidied and kept inside its
+## The answer as a ship to start from (name, description, the sheet's fields, keynote: [what, cost]), each part tidied and kept inside its
 ## field's limit; {} if it has no name or no description (no ship at all).
 static func read(answer: Variant) -> Dictionary:
 	if not (answer is Dictionary):

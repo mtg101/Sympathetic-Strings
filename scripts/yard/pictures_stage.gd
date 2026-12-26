@@ -130,6 +130,11 @@ func clear_folder() -> void:
 
 
 ## Whether any picture's being painted or waiting.
+## Whether the pictures on show (or being painted) are from these words.
+func painted_from(description: String, looks: String) -> bool:
+	return _words != "" and _words == description.strip_edges() + "\n" + looks.strip_edges()
+
+
 func busy() -> bool:
 	return _states.has("painting") or _states.has("")
 

@@ -34,6 +34,15 @@ var placeholder_text := "":
 	set(value):
 		placeholder_text = value
 		_refresh()
+## Said in its place, greyed out, while its words are being written for the player ("" not: theirs to type).
+## It can't be opened meanwhile; its words are kept under it.
+var busy_text := "":
+	set(value):
+		busy_text = value
+		if busy_text != "" and editor != null and is_open():
+			close()
+		focus_mode = Control.FOCUS_NONE if busy_text != "" else Control.FOCUS_ALL
+		_refresh()
 var editor: TextEdit  # the open field (in the screen's top layer while it's open)
 var _shown: Label
 var _counter: Label
@@ -89,7 +98,7 @@ func is_open() -> bool:
 
 ## Opens it over the screen, the whole of its words to edit.
 func open() -> void:
-	if is_open() or not is_inside_tree():
+	if is_open() or not is_inside_tree() or busy_text != "":
 		return
 	_top_layer().add_child(editor)
 	editor.text = text
@@ -161,8 +170,9 @@ func _refresh() -> void:
 		return
 	_shown.max_lines_visible = rest_lines
 	_shown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if rest_lines == 1 else VERTICAL_ALIGNMENT_TOP
-	_shown.text = text if text != "" else placeholder_text
-	_shown.add_theme_color_override("font_color", Style.WORDS if text != "" else Color(Style.MUTED, 0.45))
+	_shown.text = busy_text if busy_text != "" else (text if text != "" else placeholder_text)
+	_shown.add_theme_color_override("font_color", Style.WORDS if text != "" and busy_text == "" else Color(Style.MUTED, 0.45))
+	modulate.a = 0.55 if busy_text != "" else 1.0
 
 
 ## The layer the open field goes in: the screen's own CanvasLayer (so it's over the rows under it),

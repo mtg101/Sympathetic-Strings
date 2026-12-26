@@ -3,9 +3,10 @@ extends Node3D
 ## The yard, for now (concept: "The ship", "The yard"): the player's ship as plain text fields, all
 ## in view at once, each named on its left: the ship's name, the player's own words for it (kept as
 ## the original: golden rule 4), and the ship sheet's fields, filled in by hand until the AI reads
-## them from the words. They start filled with the concept's example ship, ready to launch or change;
-## Start from fills them with one of six ready-written ships (starting_ships.gd), or with a random one the words model
-## writes from code's dice (random_ship.gd: asked first if it would replace words the player typed); Clear all empties them. The ship turns slowly beside them, the default one till the player's is
+## them from the words. They start filled with a random ship (Russell, 26 Dec 2026: no ready-written ships to
+## pick from, no Clear all): written by the words model from a roll of code's dice (random_ship.gd), the fields
+## greyed out and marked meanwhile; code's own plain ship from the roll if no ship comes. All of it theirs to change
+## (rule 4). Another ship writes a different one, asking first if it would replace words the player typed. The ship turns slowly beside them, the default one till the player's is
 ## made; drag to look round it, the wheel to zoom (the mouse over the fields is the fields'). Under it,
 ## the builder strip (builder_strip.gd) makes the ship from the words in stages. Launch starts the
 ## game: a new galaxy, saved, with the ship as it's shown.
@@ -14,8 +15,8 @@ const Style = preload("res://scripts/ui/style.gd")
 const GameMenu = preload("res://scripts/ui/game_menu.gd")
 const GenericShip = preload("res://scripts/ship/generic_ship.gd")
 const ShipLights = preload("res://scripts/ship/ship_lights.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
 const RandomShip = preload("res://scripts/ship/random_ship.gd")
+const CraftPage = preload("res://scripts/yard/craft_page.gd")
 const RunLog = preload("res://scripts/util/run_log.gd")
 const OrbitCamera = preload("res://scripts/space/orbit_camera.gd")
 const SpaceBackdrop = preload("res://scripts/space/space_backdrop.gd")
@@ -31,12 +32,17 @@ const KEYNOTE_NOTE := ("The one thing that makes your ship unlike any other, and
 	+ "in a system, it can tip the odds your way, or its cost against you. Each system you put right adds a resonance "
 	+ "to it: pick one of three, up to six.")
 const PANEL_WIDTH := 760.0
+## The panel's width while the ship's crafted: its page is narrower than its words, so the ship and the
+## stages have the room (Russell, 26 Dec).
+const PAGE_WIDTH := 470.0
 ## How big the picture looked at is shown while choosing (above the strip, over the ship).
 const PREVIEW := 420.0
-## The yard starts with the first ship to start from (the concept's example).
-const EXAMPLE: Dictionary = StartingShips.SHIPS[0]
 const FIELDS := ShipSheet.FIELDS
+## What a field says while a ship's written into it.
+const WRITING := "Writing…"
 
+## The roll the yard opens on (-1: any; the tests set it).
+static var opening_seed := -1
 ## The picture looked at while choosing, shown large above the strip.
 var preview: TextureRect
 ## The ship shown: the default (GenericShip, an outline once painting's begun), or as made (MadeShip).
@@ -52,7 +58,15 @@ var keynote_cost: WordsField
 var launch: Button
 ## Asks before launching early (ask_launch): what's done for the player, or that they'd fly the yard's ship.
 var launch_check: Node
-var start_from: OptionButton
+## Asks for a different random ship.
+var another: Button
+## "words": the ship's words being written, nothing else on screen but the ship. "crafting": the words folded
+## into the ship's page, which fills in as each stage of the builder strip is done (Russell, 26 Dec).
+var mode := "words"
+## The ship's page while it's crafted.
+var page: CraftPage
+var craft_button: Button
+var words_button: Button
 ## What the random ship's doing, over the buttons (hidden when there's nothing to say).
 var random_note: Label
 ## Asks before a random ship replaces words the player typed.
@@ -61,6 +75,10 @@ var random_check: Node
 var writing := false
 var strip: BuilderStrip
 var _launching := false
+var _panel: Control
+var _words_column: Control
+var _page_scroll: Control
+var _page_due := 0.0
 var _filled: Array = []  # the fields as they were last filled (fill): any difference is the player's typing
 
 
@@ -80,7 +98,7 @@ func _ready() -> void:
 	Game.ship_works.stop()  # (a new ship: nothing shaped yet)
 	_build_ui()
 	strip.pictures.clear_folder()  # (a new ship: nothing painted yet)
-	fill(EXAMPLE)
+	open_on(opening_seed if opening_seed >= 0 else (randi() if Game.wants_real_makers() else 1))  # (with the stand-in makers, the same ship every time)
 	if Game.makers.painter.has_method("get_ready"):
 		Game.makers.painter.call("get_ready")  # (started from the title screen already; this catches one that failed or was stopped)
 
@@ -106,14 +124,76 @@ func _unhandled_input(event: InputEvent) -> void:
 		menu.open()
 
 
-## One of the ships to start from, chosen from the list (its first entry, the list's name, isn't one).
-func _start_from(index: int) -> void:
-	if index >= 1 and index <= StartingShips.SHIPS.size():
-		fill(StartingShips.SHIPS[index - 1])
-		RunLog.write("start_from", {"ship": StartingShips.SHIPS[index - 1]["name"]})
-	elif index == StartingShips.SHIPS.size() + 1:
-		random_ship()
-	start_from.select(0)
+## The words done, on to the crafting: the words fold into the ship's page and the builder strip takes over,
+## painting from the words (or carrying on where it was, if the words it painted from haven't changed).
+func craft() -> void:
+	if writing or name_field.text.strip_edges() == "":
+		return
+	mode = "crafting"
+	_lay_out()
+	strip.resume()
+	_show_page()
+
+
+## Back to the words, to change any of them. What's been crafted stays as it is till Craft's pressed again.
+func to_words() -> void:
+	mode = "words"
+	_lay_out()
+
+
+## The screen as the mode has it: the words wide with only the ship beside them, or the ship's page narrow
+## with the ship and the builder strip beside it.
+func _lay_out() -> void:
+	var crafting := mode == "crafting"
+	var width := PAGE_WIDTH if crafting else PANEL_WIDTH
+	_panel.offset_right = 36 + width
+	_words_column.visible = not crafting
+	_page_scroll.visible = crafting
+	strip.visible = crafting
+	another.visible = not crafting
+	craft_button.visible = not crafting
+	words_button.visible = crafting
+	launch.visible = crafting
+	var beside := 1600.0 - 36.0 - width - 60.0 - 36.0  # (what's left of the screen's width for the ship)
+	preview.position = Vector2(36.0 + width + 60.0 + (beside - PREVIEW) * 0.5, 40.0)
+	camera.offset_share = Vector2(-(36.0 + width + 60.0 + beside * 0.5 - 800.0) / 1025.0, -0.155 if crafting else 0.0)  # (the ship in the middle of what's left, above the strip)
+	if not crafting:
+		show_preview("")
+
+
+## The ship's page filled from what's written and made so far (nothing rebuilt if nothing's changed).
+func _show_page() -> void:
+	if mode == "crafting":
+		page.show_ship(ship_from_fields(), strip.made_so_far())
+
+
+func _process(delta: float) -> void:
+	_page_due -= delta
+	if _page_due <= 0.0:
+		_page_due = 0.3
+		_show_page()
+
+
+## The yard opens on a random ship, written by the words model from code's roll: the fields greyed out and
+## marked as being written till it comes (Russell, 26 Dec). No answer of use: code's own plain ship from the roll.
+func open_on(roll_seed: int) -> void:
+	fill({})
+	write_random(roll_seed)
+
+
+## The fields greyed out and marked while a ship's written into them (their words kept under the mark), and
+## nothing crafted or launched from them meanwhile.
+func _hold_fields(held: bool) -> void:
+	var all: Array = [name_field, description, keynote, keynote_cost]
+	all.append_array(fields.values())
+	for field: WordsField in all:
+		field.busy_text = WRITING if held else ""
+	another.disabled = held
+	craft_button.disabled = held
+	if held:
+		launch.disabled = true
+	else:
+		_check_launch()
 
 
 ## A random ship asked for: written straight away, unless it would replace words the player has typed, when
@@ -144,14 +224,13 @@ func _words() -> Array:
 	return now
 
 
-## Code rolls a ship's makings, the words model makes one ship of them, and it fills the fields: unless the
-## player's typed in them meanwhile, when theirs are kept. The old words stay till it comes (never a blank: rule 2).
+## Code rolls a ship's makings, the words model makes one ship of them, and it fills the fields, greyed out
+## and marked meanwhile. No ship came: the words before are back, or code's plain ship if there were none.
 func write_random(roll_seed: int) -> void:
 	if writing:
 		return
 	writing = true
-	start_from.set_item_disabled(StartingShips.SHIPS.size() + 1, true)
-	var before := _words()
+	_hold_fields(true)
 	var rolled := RandomShip.ingredients(roll_seed)
 	var asked := RandomShip.question(rolled)
 	_note("Writing you a ship from the dice: %s…" % RandomShip.said(rolled))
@@ -160,12 +239,15 @@ func write_random(roll_seed: int) -> void:
 	if not is_inside_tree():
 		return
 	writing = false
-	start_from.set_item_disabled(StartingShips.SHIPS.size() + 1, false)
+	_hold_fields(false)
 	var made := RandomShip.read(reply["data"]) if reply["ok"] else {}
 	if made.is_empty():
-		_note("A ship couldn't be written just now (%s). Try again, or start from one in the list." % (reply["error"] if not reply["ok"] else "the answer wasn't a ship"))
-	elif _words() != before:
-		_note("A ship was written, but you'd changed your words meanwhile: yours are kept.")
+		var why: String = reply["error"] if not reply["ok"] else "the answer wasn't a ship"
+		if name_field.text == "" and description.text == "":  # (the yard's opening: never left blank)
+			fill(RandomShip.read(RandomShip.plain(str(asked["messages"][1]["content"]))))
+			_note("The storyteller couldn't write a ship just now (%s): this plain one is the dice's own. Change anything, or Another ship tries again." % why)
+		else:
+			_note("A ship couldn't be written just now (%s): your words are as they were. Another ship tries again." % why)
 	else:
 		fill(made)
 		_note("Written from the dice (%s). It's yours now: change anything." % RandomShip.said(rolled))
@@ -177,7 +259,7 @@ func _note(words: String) -> void:
 	random_note.visible = words != ""
 
 
-## Fills the fields from a ship laid out as EXAMPLE is ({} empties them all).
+## Fills the fields from a ship laid out as RandomShip.read gives it ({} empties them all).
 func fill(from: Dictionary) -> void:
 	name_field.text = str(from.get("name", ""))
 	description.text = str(from.get("description", ""))
@@ -364,6 +446,7 @@ func _question(called: String, heading: String, said: String, lines: Array, stay
 func _check_launch() -> void:
 	var named := name_field.text.strip_edges() != ""
 	launch.disabled = not named
+	craft_button.disabled = not named or writing
 	Style.tip(launch, "Set off in a new galaxy." if named else "Give your ship a name first.")
 
 
@@ -378,9 +461,26 @@ func _build_ui() -> void:
 	panel.offset_bottom = -30
 	panel.offset_right = 36 + PANEL_WIDTH
 	layer.add_child(panel)
+	_panel = panel
+	var whole := VBoxContainer.new()
+	whole.add_theme_constant_override("separation", 10)
+	panel.add_child(whole)
 	var column := VBoxContainer.new()
+	column.name = "WordsColumn"
 	column.add_theme_constant_override("separation", 10)
-	panel.add_child(column)
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	whole.add_child(column)
+	_words_column = column
+	var page_scroll := ScrollContainer.new()
+	page_scroll.name = "PageScroll"
+	page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_scroll.visible = false
+	whole.add_child(page_scroll)
+	page = CraftPage.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(page)
+	_page_scroll = page_scroll
 	column.add_child(Style.label("Your ship", 34, Style.ACCENT))
 	column.add_child(Style.label("Name it and describe it: the pictures and its 3D shape are made from what you write here.", 14, Style.MUTED))
 
@@ -431,26 +531,20 @@ func _build_ui() -> void:
 	column.add_child(random_note)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
-	column.add_child(buttons)
+	whole.add_child(buttons)
 	var back := Style.button("Back to title", 18)
 	back.pressed.connect(func() -> void: Game.to_title())
 	buttons.add_child(back)
-	var clear := Style.button("Clear all", 18)
-	clear.name = "ClearAll"
-	Style.tip(clear, "Empty every field, to write your own ship from nothing.")
-	clear.pressed.connect(fill.bind({}))
-	buttons.add_child(clear)
-	start_from = OptionButton.new()
-	start_from.name = "StartFrom"
-	start_from.add_theme_font_size_override("font_size", 18)
-	start_from.add_item("Start from…")
-	start_from.set_item_disabled(0, true)
-	for offered: Dictionary in StartingShips.SHIPS:
-		start_from.add_item(str(offered["name"]))
-	start_from.add_item("A random ship")  # (written on the spot from code's dice: random_ship.gd)
-	Style.tip(start_from, "Fill every field with a ready-written ship, or a random one written for you from a roll of the dice: yours to change before you craft it.")
-	start_from.item_selected.connect(_start_from)
-	buttons.add_child(start_from)
+	another = Style.button("Another ship", 18)
+	another.name = "AnotherShip"
+	Style.tip(another, "A different ship, written for you from a new roll of the dice: yours to change before you craft it.")
+	another.pressed.connect(func() -> void: random_ship())
+	buttons.add_child(another)
+	words_button = Style.button("‹ Its words", 18)
+	words_button.name = "ToWords"
+	Style.tip(words_button, "Back to your ship's words, to change any of them: only what was made from the words you change is made again.")
+	words_button.pressed.connect(to_words)
+	buttons.add_child(words_button)
 	var push := Control.new()
 	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(push)
@@ -458,13 +552,18 @@ func _build_ui() -> void:
 	launch.name = "Launch"
 	launch.pressed.connect(ask_launch)
 	buttons.add_child(launch)
+	craft_button = Style.button("Craft my ship ›", 24, 260)
+	craft_button.name = "CraftShip"
+	Style.tip(craft_button, "Make your ship from these words, a stage at a time: five pictures of it first, then its shape, look, engines, hum, how it moves, its wormholes and its crew.")
+	craft_button.pressed.connect(craft)
+	buttons.add_child(craft_button)
 
 	strip = BuilderStrip.new()
 	strip.anchor_left = 1.0
 	strip.anchor_right = 1.0
 	strip.anchor_top = 1.0
 	strip.anchor_bottom = 1.0
-	strip.offset_left = -(1600.0 - 36.0 - PANEL_WIDTH - 60.0)
+	strip.offset_left = -(1600.0 - 36.0 - PAGE_WIDTH - 60.0)
 	strip.offset_right = -36
 	strip.offset_bottom = -30
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -502,6 +601,7 @@ func _build_ui() -> void:
 	menu.build("yard")
 	menu.back_to_games.connect(func() -> void: Game.to_title())
 	layer.add_child(menu)
+	_lay_out()
 
 
 ## A row: its name on the left, its field filling the rest.

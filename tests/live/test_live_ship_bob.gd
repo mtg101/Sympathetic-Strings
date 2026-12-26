@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 
 const ShipMoves = preload("res://scripts/ship/ship_moves.gd")
 const ShipLooks = preload("res://scripts/ship/ship_looks.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 
 const MORE := [

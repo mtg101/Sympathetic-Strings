@@ -377,6 +377,62 @@ func unfinished() -> Dictionary:
 	return {"painted": painted, "left": left}
 
 
+## Back from the words to the crafting: the pictures painted again if the words they were painted from have
+## changed (or none are painted yet), else the stage that was open, opened again (each stage re-makes its own
+## part only if its own words changed: Russell, 26 Dec).
+func resume() -> void:
+	var words: Dictionary = words_for.call()
+	if stage == "" or not pictures.painted_from(str(words["description"]), str(words["looks"])):
+		go_to_pictures()
+		return
+	match stage:
+		"look":
+			go_to_look()
+		"engines":
+			go_to_engines()
+		"hum":
+			go_to_hum()
+		"movement":
+			go_to_moves()
+		"wormhole":
+			go_to_wormhole()
+		"crew":
+			go_to_crew()
+		_:
+			_show_stage()
+
+
+## What's been made at each stage so far, for the ship's page (craft_page.gd), in the strip's order:
+## {name, made ("" nothing yet), done, at: the stage open now}.
+func made_so_far() -> Array:
+	var how := ShipMoves.read(moving.moves)
+	var picked: bool = pictures.chosen >= 0 and str(pictures.paths[pictures.chosen]) != ""
+	var told := {}
+	told["Pictures"] = ["Picture %d of five, picked" % (pictures.chosen + 1) if picked else ("Five being painted from your words…" if pictures.busy() else ""), picked]
+	var shaping := picked and model_path == "" and Game.ship_works.busy()
+	told["Shape"] = ["Whole, from every side" if model_path != "" else ("Being made from your picture: about a minute…" if shaping else ""), model_path != ""]
+	told["Look"] = ["%s, with %s" % [ShipLooks.words(looks.look), ShipMoves.lamps_words(str(how["lights"]))] if visited.has("look") else "", visited.has("look")]
+	told["Engines"] = [ShipMoves.engine_words(str(how["engines"])) if visited.has("engines") else "", visited.has("engines")]
+	told["Hum"] = ["Hum %d of five" % (humming.chosen + 1) if humming.file() != "" else ("Being made from your words…" if humming.busy() else ""), humming.file() != ""]
+	var way := ""
+	if travelling.made():
+		var take := travelling.take()
+		way = str(take.get("reading", "")) if str(take.get("reading", "")) != "" else TravelTake.told({"travel_take": take})
+	var moves := ShipMoves.bob_words(str(how["flies"])) if visited.has("movement") else ""
+	told["Movement"] = ["%s%s" % [moves, ". Between places: " + way if way != "" else ""] if moves != "" else "", visited.has("movement") and travelling.made()]
+	var hole := ""
+	if tunnelling.made():
+		var its := tunnelling.take()
+		hole = str(its.get("reading", "")) if str(its.get("reading", "")) != "" else TunnelTake.told({"tunnel_take": its})
+	told["Wormhole"] = [hole, tunnelling.made()]
+	var aboard := ", ".join(crewing.crew().map(func(person: Dictionary) -> String: return str(person["name"]))) if crewing.made() else ""
+	told["Crew"] = [aboard if aboard != "" else ("Nobody but the ship itself" if crewing.made() else ("Being found from your words…" if crewing.busy() else "")), crewing.made()]
+	var rows := []
+	for each: String in STAGES:
+		rows.append({"name": each, "made": told[each][0], "done": told[each][1], "at": stage == each.to_lower()})
+	return rows
+
+
 ## Done for the player as they launch early: the picked picture's shape started (made in flight), the
 ## look and how it moves left as they stand.
 func finish_for_player() -> void:

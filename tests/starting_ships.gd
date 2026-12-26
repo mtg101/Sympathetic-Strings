@@ -1,11 +1,10 @@
 extends RefCounted
 # gdlint: disable=max-line-length
-## Ships to start from in the yard (Russell, 24 Dec): each fills the fields in one click, the player's to change
-## from there (golden rule 4: they're the player's words once in the fields, kept as written). Quicker testing,
-## and a quick start. The first is the concept's example ship, the yard's default. The other five are the odd
-## shapes no block kit could make (llm-tuning.md, the odd-shapes test), their colours spread over what a
-## spaceship might wear (Russell, 24 Dec: too many came out white or grey): copper and green, black and green,
-## blue and gold, red and cream, gunmetal and orange, purple and yellow.
+## Six ready-written ships, for the tests and the live measures (they were the yard's ships to start from till
+## 26 Dec 2026, when a new game began opening on a random ship: Russell). The first is the concept's example
+## ship; the other five are the odd shapes no block kit could make (llm-tuning.md, the odd-shapes test), their
+## colours spread over what a spaceship might wear: copper and green, black and green, blue and gold, red and
+## cream, gunmetal and orange, purple and yellow. Every measure in llm-tuning.md was made on these.
 
 const SHIPS := [
 	{

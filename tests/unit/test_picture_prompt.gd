@@ -52,6 +52,10 @@ func test_the_background_is_always_black_whatever_the_ship() -> void:
 func test_the_default_ship_is_an_outline_once_painting_begins() -> void:
 	var yard: Node = auto_free(YARD.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.strip.pictures.folder = FOLDER
 	assert_bool((yard.ship as GenericShip).is_outline).is_false()
 	yard.description.text = "The Hive: a vast black cube"

@@ -20,6 +20,10 @@ func before_test() -> void:
 	Game.current = {}
 	yard = auto_free(YARD.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 
 
 func after_test() -> void:
@@ -127,6 +131,7 @@ func test_an_ask_kept_waiting_frees_the_controls_and_a_failed_one_claims_nothing
 	first._let_go(4)
 	assert_bool(first.holding()).is_false()  # (still asked, but the controls are free)
 	assert_bool(first.asking).is_true()
+	await _until(func() -> bool: return not yard.writing)  # (the yard's own opening ship's written first)
 	FakeWords.scripted = ["not json at all"]
 	var moving: Node = yard.strip.moving
 	yard.strip.go_to_engines()

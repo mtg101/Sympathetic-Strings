@@ -52,7 +52,13 @@ GitHub's tests failed a third time on the push before this, on the same family o
 
 Russell tried all of it the same day (the Look sliders and lights, the Engines and Movement stages, the crew's portraits, the ways of travelling) and is happy with it for now. His first look turned straight into the crafting review: a random ship to start from in place of the six ready-written ones, the words first and then the stages with the ship's page filling in, every stage done before launch, and the wormhole and the way of travelling previewed large.
 
-Next: the crafting flow, built as one.
+**A random ship to start from.** The first of those jobs. A new game no longer opens on the Patient Whaler with a list of five others: it opens on a ship rolled from the dice and written by the storyteller, the fields greyed out and marked "Writing…" for the moment that takes (Russell's change on trying it: a plain ship that then changed under you read wrong). If the storyteller can't answer, code's own plain ship from the same roll is there instead. One button, Another ship, writes a different one. The six ready-written ships live on in the tests, where every measure so far was made on them.
+
+**The words first, then the crafting.** The second job. The yard used to show everything at once: the fields down the left, the ship, and the stages squeezed under it. Now it opens on the words alone. Craft my ship folds them into a narrower page, like the ship's page in the game, with a line for each of the eight stages that ticks and fills in as that stage is done, and the stages get the width that frees. A button goes back to the words; crafting again carries on where it was, and only a changed description paints the pictures again.
+
+The README's list of everything built had grown into one paragraph of thirty sentences; it's three short lists now.
+
+Next: every stage done, in order, before launch.
 
 ## 2026-12-26: Every ship comes with a crew line
 

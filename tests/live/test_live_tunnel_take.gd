@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 ## nothing), how many different takes there were, and how often each way of opening was chosen.
 
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 
 const MORE := [

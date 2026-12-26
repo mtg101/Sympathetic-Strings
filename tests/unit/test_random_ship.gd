@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## and never over words typed while it was being written.
 
 const RandomShip = preload("res://scripts/ship/random_ship.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const FakeWords = preload("res://scripts/ai/fake_words.gd")
@@ -90,25 +90,40 @@ func test_the_answer_is_tidied_and_kept_inside_the_fields_limits() -> void:
 
 func test_a_random_ship_fills_the_yard_from_code_s_rolls_the_players_to_change() -> void:
 	var yard := _yard()
-	var start: OptionButton = yard.find_child("StartFrom", true, false)
-	var last := start.item_count - 1
-	assert_str(start.get_item_text(last)).is_equal("A random ship")
+	assert_bool(yard.writing).is_true()  # (a new game opens on a ship being written from a roll of the dice)
+	assert_str(yard.name_field.busy_text).is_equal("Writing…")  # (the fields greyed out and marked till it comes: Russell, 26 Dec)
+	assert_str(yard.fields["hum"].busy_text).is_equal("Writing…")
+	assert_bool(yard.launch.disabled).is_true()
+	assert_bool(yard.craft_button.disabled).is_true()
+	yard.name_field.open()
+	assert_bool(yard.name_field.is_open()).is_false()  # (not to be typed in meanwhile)
+	await _written(yard)
+	var opened: String = yard.name_field.text
+	assert_str(opened).is_not_empty()
+	assert_str(yard.name_field.busy_text).is_empty()
+	assert_bool(yard.craft_button.disabled).is_false()
+	assert_object(yard.find_child("StartFrom", true, false)).is_null()  # (no ready-written ships, no Clear all: Russell, 26 Dec)
+	assert_object(yard.find_child("ClearAll", true, false)).is_null()
+	var another: Button = yard.find_child("AnotherShip", true, false)
+	var asks := func() -> int: return (Game.makers.words as FakeWords).asked.filter(func(q: Dictionary) -> bool: return q["title"] == "random ship").size()
+	var asked_before: int = asks.call()
 	yard.write_random(5)
 	assert_bool(yard.writing).is_true()
-	assert_bool(start.is_item_disabled(last)).is_true()  # (one at a time)
-	assert_str(yard.name_field.text).is_equal("The Patient Whaler")  # (the old words stay till it comes: never a blank)
+	assert_bool(another.disabled).is_true()  # (one at a time)
+	assert_str(yard.name_field.text).is_equal(opened)  # (the old words kept under the mark till it comes)
+	assert_str(yard.name_field.busy_text).is_equal("Writing…")
 	assert_str(yard.random_note.text).contains(str(RandomShip.ingredients(5)["shape"]))
 	yard.write_random(6)  # (a second ask while one's being written: nothing)
 	await _written(yard)
-	assert_int((Game.makers.words as FakeWords).asked.filter(func(q: Dictionary) -> bool: return q["title"] == "random ship").size()).is_equal(1)
+	assert_int(asks.call() - asked_before).is_equal(1)
 	var ship: Dictionary = yard.ship_from_fields()
 	var rolled := RandomShip.ingredients(5)
-	assert_str(ship["name"]).is_not_equal("The Patient Whaler")
+	assert_str(ship["name"]).is_not_equal(opened)
 	assert_str(ship["description"]).contains(str(rolled["shape"]))
 	assert_str(ship["description"]).contains(str(rolled["material"]))
 	assert_str(ship["sheet"]["personality"]).is_not_empty()
 	assert_str(ship["sheet"]["keynote"]["cost"]).is_not_empty()
-	assert_bool(start.is_item_disabled(last)).is_false()
+	assert_bool(another.disabled).is_false()
 	assert_bool(yard.launch.disabled).is_false()
 	assert_bool(yard.typed()).is_false()  # (just filled: nothing of the player's to lose yet)
 	yard.description.text = "Mine now."
@@ -117,10 +132,10 @@ func test_a_random_ship_fills_the_yard_from_code_s_rolls_the_players_to_change()
 
 func test_it_asks_before_replacing_words_the_player_typed() -> void:
 	var yard := _yard()
+	await _written(yard)
 	yard.description.text = "My own ship, a tin kettle."
 	assert_bool(yard.typed()).is_true()
-	var start: OptionButton = yard.find_child("StartFrom", true, false)
-	start.item_selected.emit(start.item_count - 1)
+	(yard.find_child("AnotherShip", true, false) as Button).pressed.emit()
 	assert_object(yard.random_check).is_not_null()
 	assert_bool(yard.writing).is_false()  # (nothing asked of the model yet)
 	yard.random_check.find_child("Stay", true, false).pressed.emit()
@@ -133,21 +148,17 @@ func test_it_asks_before_replacing_words_the_player_typed() -> void:
 	assert_str(yard.description.text).contains(str(RandomShip.ingredients(9)["shape"]))
 
 
-func test_words_typed_while_its_written_are_kept() -> void:
-	var yard := _yard()
-	yard.write_random(3)
-	yard.name_field.text = "The Tin Kettle"
-	await _written(yard)
-	assert_str(yard.name_field.text).is_equal("The Tin Kettle")
-	assert_str(yard.random_note.text).contains("yours are kept")
-
-
 func test_an_answer_thats_no_ship_leaves_the_fields_and_says_so() -> void:
 	FakeWords.scripted = ["not json at all"]
 	var yard := _yard()
+	await _written(yard)  # (the yard's own opening ask got the answer that's no ship)
+	assert_str(yard.name_field.text).is_not_empty()  # (code's plain ship from the roll: never left blank)
+	assert_str(yard.name_field.busy_text).is_empty()
+	FakeWords.scripted = ["not json at all"]
+	var opened: String = yard.name_field.text
 	yard.write_random(3)
 	await _written(yard)
-	assert_str(yard.name_field.text).is_equal("The Patient Whaler")
+	assert_str(yard.name_field.text).is_equal(opened)  # (the words before are back)
 	assert_str(yard.random_note.text).contains("couldn't be written")
 	assert_bool(yard.writing).is_false()
 

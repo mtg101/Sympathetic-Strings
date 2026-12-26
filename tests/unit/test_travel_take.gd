@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 const TravelTake = preload("res://scripts/ship/travel_take.gd")
 const TravelEffect = preload("res://scripts/ship/travel_effect.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
@@ -158,6 +158,10 @@ func test_the_effect_is_drawn_from_the_take_and_nothing_with_none() -> void:
 func test_a_take_picked_in_the_yards_movement_stage_goes_with_the_ship() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.fields["travel"].text = WORDS
 	assert_bool(yard.ship_from_fields().has("travel_take")).is_false()  # (none picked: it flies as every ship does)
 	yard.strip.go_to_moves()
@@ -192,6 +196,10 @@ func test_a_take_picked_in_the_yards_movement_stage_goes_with_the_ship() -> void
 func test_with_no_words_the_yards_five_are_its_own_at_once() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.fields["travel"].text = ""
 	yard.strip.go_to_moves()
 	assert_int(yard.strip.travelling.takes.size()).is_equal(TravelTake.VARIANTS)

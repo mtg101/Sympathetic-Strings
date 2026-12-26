@@ -94,6 +94,10 @@ func test_the_count_warns_near_the_limit() -> void:
 func test_the_yards_fields_have_their_limits() -> void:
 	var yard: Node = auto_free(load("res://scenes/yard.tscn").instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	await get_tree().process_frame
 	assert_int(yard.name_field.max_length).is_equal(40)
 	assert_int(yard.description.max_length).is_equal(600)

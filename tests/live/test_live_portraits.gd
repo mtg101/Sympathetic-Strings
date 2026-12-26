@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 
 const Crew = preload("res://scripts/crew/crew.gd")
 const Portrait = preload("res://scripts/crew/portrait.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const ComfyPainter = preload("res://scripts/ai/comfy_painter.gd")
 
 const FOLDER := "user://test_live_portraits/"

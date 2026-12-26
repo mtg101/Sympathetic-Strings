@@ -121,6 +121,10 @@ func test_a_hum_picked_for_other_words_isnt_this_ships() -> void:
 func test_a_hum_picked_in_the_yard_goes_with_the_ship_kept_beside_its_save() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.strip.pictures.folder = YARD_FOLDER
 	assert_bool(yard.ship_from_fields().has("hum_file")).is_false()  # (none picked: made in flight from the words)
 	assert_array(yard.strip.STAGES).contains(["Hum"])

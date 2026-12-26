@@ -9,7 +9,7 @@ extends GdUnitTestSuite
 
 const Crew = preload("res://scripts/crew/crew.gd")
 const Chatter = preload("res://scripts/crew/chatter.gd")
-const StartingShips = preload("res://scripts/ship/starting_ships.gd")
+const StartingShips = preload("res://tests/starting_ships.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
 

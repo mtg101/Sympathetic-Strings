@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## into a ship; and a system built from the open game, flown about by the system map, and saved on
 ## arrival. (Moving between screens isn't tested here: it's Godot changing scenes.)
 
+const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
@@ -16,6 +17,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	FakeTime.scale = 1.0
 	Game.system_writer.stop()  # (a system view starts its words: stopped, so nothing runs on into the next test)
 	Game.makers.stop()
 	_clear()
@@ -76,31 +78,16 @@ func test_deleting_a_game_takes_two_clicks() -> void:
 	assert_dict(SaveStore.load_game(str(game["id"]))).is_empty()
 
 
-func test_each_ship_to_start_from_fills_the_yard_in_one_choice_the_players_to_change() -> void:
-	var yard := _scene("res://scenes/yard.tscn")
-	var start: OptionButton = yard.find_child("StartFrom", true, false)
-	var ships: Array = preload("res://scripts/ship/starting_ships.gd").SHIPS
-	assert_int(ships.size()).is_equal(6)
-	assert_int(start.item_count).is_equal(8)  # (its own name first, not a ship; a random ship last)
-	for i in ships.size():
-		start.select(i + 1)
-		start.item_selected.emit(i + 1)
-		var ship: Dictionary = yard.ship_from_fields()
-		assert_str(ship["name"]).is_equal(str(ships[i]["name"]))
-		assert_str(ship["description"]).is_equal(str(ships[i]["description"]))
-		assert_str(ship["sheet"]["hum"]).is_equal(str(ships[i]["hum"]))
-		assert_str(ship["sheet"]["keynote"]["cost"]).is_equal(str(ships[i]["keynote"][1]))
-		assert_bool(yard.launch.disabled).is_false()
-		assert_int(start.selected).is_equal(0)  # (ready to choose again)
-	yard.description.text = "Pearl, but gold."
-	assert_str(yard.ship_from_fields()["description"]).is_equal("Pearl, but gold.")  # (the player's to change)
-
-
 func test_the_yard_makes_a_ship_from_its_fields() -> void:
+	FakeTime.scale = 0.0  # (its opening ship written at once)
 	var yard := _scene("res://scenes/yard.tscn")
-	assert_bool(yard.launch.disabled).is_false()  # it starts as the example ship, ready to launch
-	assert_str(yard.ship_from_fields()["name"]).is_equal("The Patient Whaler")
-	yard.find_child("ClearAll", true, false).pressed.emit()
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
+	assert_bool(yard.launch.disabled).is_false()  # it starts as a random ship, ready to launch
+	assert_str(yard.ship_from_fields()["name"]).is_not_empty()
+	yard.fill({})
 	assert_bool(yard.launch.disabled).is_true()  # no name now
 	yard.name_field.text = "  The Patient Whaler "
 	yard.name_field.text_changed.emit(yard.name_field.text)

@@ -99,6 +99,10 @@ func test_a_written_crew_line_has_the_words_model_pick_departments_from_codes_ni
 func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_with_the_ship() -> void:
 	var yard: Node = auto_free(YARD_SCENE.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	assert_array(yard.strip.STAGES).contains(["Crew"])
 	assert_bool(yard.ship_from_fields().has("crew")).is_false()  # (none made: found in flight)
 	yard.strip.go_to_crew()

@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 ## anything sticking off the screen, words wrapped mid-word (a label squeezed to a sliver: the yard's
 ## "but", 24 Dec), and a field or button grown far taller than it should be.
 
+const FakeTime = preload("res://scripts/ai/fake_time.gd")
 const SaveStore = preload("res://scripts/save/save_store.gd")
 const Galaxy = preload("res://scripts/galaxy/galaxy.gd")
 
@@ -18,6 +19,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	FakeTime.scale = 1.0
 	for game in SaveStore.list_games():
 		SaveStore.delete_game(str(game["id"]))
 	SaveStore.folder = SaveStore.home  # (the test run's own: Game.use_test_folders)
@@ -100,6 +102,10 @@ func test_the_title_screen_fits_with_all_games_open() -> void:
 
 func test_the_yard_fits_with_every_field_in_view() -> void:
 	var yard: Node = await _scene("res://scenes/yard.tscn")
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	assert_array(problems(yard)).is_empty()
 	for field in [yard.keynote, yard.keynote_cost, yard.name_field, yard.launch]:
 		assert_float((field as Control).get_global_rect().size.y).is_less(TALL)
@@ -107,6 +113,15 @@ func test_the_yard_fits_with_every_field_in_view() -> void:
 
 func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
 	var yard: Node = await _scene("res://scenes/yard.tscn")
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
+	assert_array(problems(yard)).is_empty()  # (the words alone, before crafting)
+	assert_bool(yard.strip.visible).is_false()
+	yard.mode = "crafting"  # (the words folded into the ship's page, the strip beside it)
+	yard.call("_lay_out")
+	yard.call("_show_page")
 	for stage in ["pictures", "shape", "look", "engines", "hum", "movement", "wormhole", "crew"]:
 		yard.strip.stage = stage
 		yard.strip.call("_show_stage")
@@ -117,7 +132,12 @@ func test_the_yard_fits_at_each_stage_of_the_builder() -> void:
 
 
 func test_the_question_on_launching_early_fits() -> void:
+	FakeTime.scale = 0.0  # (its opening ship written at once)
 	var yard: Node = await _scene("res://scenes/yard.tscn")
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	yard.ask_launch()
 	await get_tree().process_frame
 	await get_tree().process_frame

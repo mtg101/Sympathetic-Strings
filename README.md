@@ -14,8 +14,32 @@ Your ship keeps the log. When you get home, the voyage becomes a web page you ca
 
 A personal exploration, built with Claude Code, following on from [When All Is Said and Done](https://github.com/mtg101/WAISAD). Progress is in the [devlog](https://mtg101.github.io/Sympathetic-Strings/).
 
-- **Built** (24 Dec 2026, its first look passed): the basic game: a title screen with saved journeys, the yard (the ship as text fields with its keynote, a generic ship shape), and a system rolled by code's dice to fly about, with the system and galaxy maps (zoomed and turned), six camera views, the Ship panel (S), the ship's hum made by code, and the Esc menu with its options. F5 in VS Code plays it. One jump's making was timed at 37.6 s outside the game (24 Dec 2026); in the game it's judged in play. The yard's ship builder runs end to end on stand-in AI, made from the player's words alone (pictures, then a 3D model, each a choice; 24 Dec 2026), and the real models made five odd ships (a cube, a sphere, a needle, a ring, a whale) from words alone. Klein paints the yard's pictures, cut out on black, and TRELLIS.2 makes the whole 3D shape, faced from its picture, for real; its look is a step of its own (24 Dec 2026). The basic yard is done (24 Dec 2026): its look and how it moves are steps of their own. A system gets its names and looks from the local 9B while you fly, its star churning and its planets painted from those words (25 Dec 2026). You can jump through a wormhole to a new system made as you go (25 Dec 2026). Every place has a painted picture, and each system has a trouble to put right: two places to go, each dealt with in your own words, judged by the storyteller with code rolling how it goes (25 Dec 2026, not yet tuned). The yard can roll a random ship. Each ship has its own hum, a real sound made from the Hum you write for it, five to choose between in the yard (25 Dec 2026). Every wormhole's tunnel is its own, bending and shifting colour, and you can turn and roll your view in it (25 Dec 2026). Each system has its own music, made a part at a time on your own card, a part coming back with each place put right (25 Dec 2026, not yet tuned), with the tune whole a new wormhole is rung open, and the system leaves a resonance in your ship, your pick of three (25 Dec 2026). The captain's log, an entry a jump in the ship's own voice, read in the game (25 Dec 2026). All of it played through by Russell (25 Dec 2026). The ship's crew (three heads of department, made in the yard) and its chat channel, always on screen: the ship's AI and crew talking as you fly (25 Dec 2026). Which way the ship faces and where its engines sit are yours to set in the yard (26 Dec 2026). How wormholes open and run for your ship is chosen in the yard too, five takes on your own words (26 Dec 2026).
-- **Next:** the ship-crafting flow reviewed (the yard's stages are all in: Engines, Movement with each ship's own way of travelling, Look as sliders, the crew's portraits, the storyteller choosing first in each), the crew helping with a system's trouble, found systems made better, then the storyteller inventing troubles. Tuning comes later.
+The whole loop can be played (26 Dec 2026): craft a ship, fly a system, put its trouble right, jump to the next. None of it is tuned yet.
+
+**Your ship**
+
+- A new journey opens on a random ship, written from a roll of the dice; every word of it is yours to change.
+- From your words the game paints five pictures to choose between, then makes the one you pick into a 3D model.
+- You set its look, its engines, its lights and how it moves; the storyteller chooses first, then you change what you like.
+- Its hum is a real sound made from your own words, five to choose between.
+- How it flies between places and how its wormholes open are chosen from five takes on what you wrote.
+- Three crew come aboard, each with a painted portrait. They and the ship's own AI talk on a channel as you fly.
+
+**The galaxy**
+
+- Every system is rolled by code's dice, then named and described by the storyteller and painted as you arrive.
+- Each system has its own music, made a part at a time. Something there has broken it.
+- You deal with the trouble in your own words. The storyteller judges what you try, and code rolls how it goes.
+- Put it right and the tune comes back whole, a new wormhole rings open, and the system leaves a resonance in your ship.
+- Every wormhole's tunnel is its own, and each ship takes it its own way.
+- The ship keeps a captain's log, an entry a jump, in its own voice.
+
+**Next**
+
+- Crafting a ship made into one flow, from its words to launch.
+- The crew helping with a system's trouble.
+- Systems found through a rung-open wormhole made worth the finding.
+- The storyteller inventing the troubles.
 
 ## The documents
 

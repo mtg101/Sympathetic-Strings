@@ -108,6 +108,10 @@ static func view_picture(ship: Dictionary) -> String:
 func test_the_keynote_is_explained_on_hover_wherever_it_appears() -> void:
 	var yard: Node = auto_free(YARD.instantiate())
 	add_child(yard)
+	for i in 120:  # (its opening ship's written first: the fields are greyed out till then)
+		if not yard.writing:
+			break
+		await get_tree().process_frame
 	await get_tree().process_frame
 	assert_str(yard.keynote.tooltip_text).is_equal(ShipSheet.KEYNOTE_HELP)
 	assert_str(yard.keynote_cost.tooltip_text).is_equal(ShipSheet.KEYNOTE_HELP)

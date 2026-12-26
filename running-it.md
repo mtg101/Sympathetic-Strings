@@ -120,7 +120,7 @@ Make three plain text files in this repo's `tools` folder, one line each. Git ig
 godot --path .
 ```
 
-Start a new journey, pick a ready-written ship from **Start from** (or **A random ship**, written for you from a roll of the dice, or describe your own), and press **Craft my ship**. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
+Start a new journey: the yard opens on a random ship, written for you from a roll of the dice (its fields are greyed out for the moment that takes). Change any of its words (or press **Another ship** for a different one), and press **Craft my ship**: the stages follow, one at a time, with your ship's page filling in beside them. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
 
 ## Not needed yet
 
