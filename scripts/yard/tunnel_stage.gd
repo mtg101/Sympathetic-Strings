@@ -151,6 +151,7 @@ func _ask() -> void:
 		Game.hum.strain = 0.0
 	if TunnelTake.words(ship) == "":  # (nothing to read: the yard's own five, at once)
 		takes = TunnelTake.variants(ship, {}, _sets)
+		_asking = false  # (an ask for words since emptied is dropped: nothing's being made)
 		_dress()
 		_show()
 		return

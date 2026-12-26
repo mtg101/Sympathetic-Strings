@@ -13,6 +13,7 @@ const Face = preload("res://scripts/crew/face.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
+const TravelTake = preload("res://scripts/ship/travel_take.gd")
 
 const WIDTH := 860.0
 ## The picture's side (the page grows by it when there's a picture).
@@ -98,6 +99,10 @@ func show_ship(ship: Dictionary) -> void:
 			var take := TunnelTake.told(ship)  # (what the game made of those words, theirs kept above)
 			var reading := str(ship.get("tunnel_take", {}).get("reading", ""))
 			_pair("In the tunnel", (reading + " (" + take + ")") if reading != "" else take.left(1).to_upper() + take.substr(1))
+		if field[0] == "travel" and TravelTake.told(ship) != "":
+			var way := TravelTake.told(ship)  # (what the game made of those words, theirs kept above)
+			var line := str(TravelTake.of(ship).get("reading", ""))
+			_pair("Between places", (line + " (" + way + ")") if line != "" else way.left(1).to_upper() + way.substr(1))
 	var old := ShipSheet.OLD_FIELDS.filter(func(field: Array) -> bool: return str(sheet.get(field[0], "")).strip_edges() != "")
 	if not old.is_empty():
 		_heading("From your earlier sheet")  # (kept as written: the game no longer takes anything from it)

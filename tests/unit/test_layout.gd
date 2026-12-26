@@ -69,7 +69,8 @@ static func problems(root: Node) -> Array:
 			var words := label.text.split(" ", false).size() + label.text.count("\n")
 			if label.get_line_count() > maxi(words, 1):
 				found.append("%s is squeezed: \"%s\" wraps to %d lines" % [where, label.text.left(30), label.get_line_count()])
-		var picture: bool = c is Button and ((c as Button).expand_icon or str(c.name).begins_with("Tunnel_"))  # (a tile for a picture or a tunnel is meant to be big)
+		var tile := str(c.name).begins_with("Tunnel_") or str(c.name).begins_with("Travel_")
+		var picture: bool = c is Button and ((c as Button).expand_icon or tile)  # (a tile for a picture, a tunnel or a way of travelling is meant to be big)
 		if (c is LineEdit or c is Button) and box.size.y > TALL and not c.name.begins_with("Recent") and not picture:
 			found.append("%s is %d pixels tall" % [where, box.size.y])
 	return found

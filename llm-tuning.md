@@ -4,6 +4,25 @@ What's been learned about asking the local models: what each is asked, how answe
 
 What WAISAD learned about the same model is in its own `llm-tuning.md`; the parts worth knowing go here when they're first used.
 
+## 2026-12-26: Each ship's way of travelling (two runs, one change)
+
+The 9B chooses, from code's lists, what a ship leaves behind, has round it and shows as it sets off and arrives, its colour and what its hum does, from the sheet's How it travels (`travel_take.gd`); code's dice make five takes of that reading and the 9B writes a line for each. Measured on twelve ships' words (the six starting ships and six written to be harder), `run_tests.py --llm test_live_travel`, reports in `reports/travel/`.
+
+| | travel-1 | travel-2 (kept) |
+|---|---|---|
+| Readings of use | 12 of 12 | 12 of 12 |
+| Ships offered five takes | 10 of 12 | 12 of 12 |
+| Lines naming a colour or thing the take hasn't | "teal bubbles" on two ships (the ask's own example) | none copied from the ask |
+| The reading, the five lines | 0.8 s, 1.1 s | 0.7 s, 1.2 s |
+
+What changed between them: the example line came out of the lines' ask (its "teal bubbles" turned up on Old Mother's gold bubbles and the Eel's line of light), and a trail's weight (faint, heavy) was added as code's dice alone, since two ships whose words settled nearly everything had only four takes that could differ (its length, short or long, was added after the run for the same reason: a ship whose words settle every part still gets five). The round stops there.
+
+What the reading gets right: smoke for the Whaler, sparks for the Halo Wanderer, bubbles in gold for Old Mother, a red line for The Long Quiet, flakes for a ship shedding leaves, motes for fireflies, a flash and a rising hum for "Gone in a flash, with a scream that climbs", a bubble round Pearl, and nothing at all for "Just goes" (so its five are code's dice).
+
+Left for the tuning round: gaps filled with guesses, as in the tunnel's take: a hushed hum on seven ships of twelve (the words speak of sound on two), white where no colour's named, a line of light where the words name no trail (the Hive, the Eel, Anvil); `spoken_of` naming sound where the words don't; grey has no colour of its own; a line sometimes says more than its take has ("leaving no trailing sparks" on a take with sparks).
+
+The random ship's ask gained a `travel` part the same day (one short phrase on what it leaves behind it or has round it), measured on its ten seeds (`reports/random_ship/travel-after.md`, against `crew-after-2.md`): all ten ships have the phrase, 5 flags where there were 8 (the same kinds: a description not beginning with the name, a shape not said), 2.2 s a ship. Left for the tuning round: nine of the ten phrases begin "It leaves a trail of", and several name things no list has (biscuits, birds, vines), which the take then reads as the nearest thing or nothing.
+
 ## 2026-12-26: The crew's portraits (one round on the frame)
 
 Klein asked for a head-and-shoulders portrait of each crew member (`portrait.gd`'s `ask`: code's frame round the name, department and line, the Crew line and the ship's description; 384 px, 2 steps, kept whole). Measured on 21 portraits, the same people and seeds both times: three crew written by hand for each of the six starting ships (so only the painter's asking is measured), and three harder (a repair robot, a cat, a swarm of fireflies). `run_tests.py --llm test_live_portraits`; the sheets and what each was asked are `reports/portraits/portraits-1.png`/`.md` and `portraits-2`.
@@ -440,9 +459,9 @@ The Movement stage's one ask (`ShipMoves.bob_question`, "ship bob"): the ship's 
 - **Left for the tuning round:** Sway given to ships that aren't alive (The Hive 7, The Patient Whaler 6, Halo Wanderer 5, Mossback 5); Lean is 8 on seven of the twelve.
 - **What it means:** kept as it is. The player drags from there, so a start that's roughly right is enough.
 
-## 2026-12-26: The crew's portraits without the ship's description (changed; its measure owed)
+## 2026-12-26: The crew's portraits without the ship's description (measured, kept)
 
-Russell's first look at real portraits: "all the portraits have the ship behind them: just need their plain portrait". The frame's last sentence, the ship's description, is taken out (the entry below named it as the first thing to try: the only place the ring and the whale come from), and so is "no spaceship in the picture" (saying a thing isn't there names it). What's left: the person, their department and line, the Crew line, and "on a plain dark background, nothing behind them". **Not yet measured:** the same 21 portraits and seeds as portraits-2 are to be painted as portraits-3 when the card's free (Russell's game had it).
+Russell's first look at real portraits: "all the portraits have the ship behind them: just need their plain portrait". The frame's last sentence, the ship's description, is taken out (the entry below named it as the first thing to try: the only place the ring and the whale come from), and so is "no spaceship in the picture" (saying a thing isn't there names it). What's left: the person, their department and line, the Crew line, and "on a plain dark background, nothing behind them". **Measured** on the same 21 portraits and seeds as portraits-2 (`reports/portraits/portraits-3.png`): 21 of 21 painted, about 5.2 s each, and the ship is in none of them (6 of 21 before). The cat and the robot are still a cat and a robot. Still there, for the tuning round: crews of one age and kind (one old man among "three old whalers"; nearly every face dark-haired and thirty-odd), a line's detail painted literally (Orrin, who "reads the green glow", has a green-lit face), and the swarm of fireflies painted as a person with sparks round them.
 
 ## 2026-12-26: The engines' colour and style, chosen first (measured once, kept)
 

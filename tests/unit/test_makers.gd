@@ -27,6 +27,9 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	makers.stop()
+	for i in 3:  # (anything still on its fakes lets go first: freed under a waiting job, the job wakes to nothing. GitHub, 26 Dec)
+		await get_tree().process_frame
 	makers.free()
 	FakeWords.answers = {}
 	FakeTime.scale = 1.0

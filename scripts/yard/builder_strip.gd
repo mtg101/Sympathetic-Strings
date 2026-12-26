@@ -26,6 +26,8 @@ const LookStage = preload("res://scripts/yard/look_stage.gd")
 const MoveStage = preload("res://scripts/yard/move_stage.gd")
 const TunnelStage = preload("res://scripts/yard/tunnel_stage.gd")
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
+const TravelStage = preload("res://scripts/yard/travel_stage.gd")
+const TravelTake = preload("res://scripts/ship/travel_take.gd")
 const HumStage = preload("res://scripts/yard/hum_stage.gd")
 const CrewStage = preload("res://scripts/yard/crew_stage.gd")
 const Crew = preload("res://scripts/crew/crew.gd")
@@ -49,6 +51,7 @@ var to_look: Button
 var looks: LookStage
 var to_wormhole: Button
 var tunnelling: TunnelStage
+var travelling: TravelStage
 var to_engines: Button
 var to_moves: Button
 var moving: MoveStage
@@ -206,6 +209,8 @@ func _init() -> void:
 
 	_moves_box = _stage_box()
 	_moves_box.add_child(moving.bob_box)
+	travelling = TravelStage.new()
+	_moves_box.add_child(travelling)
 	to_wormhole = _next("Next: its wormholes ›", "ToWormhole", "How wormholes open and run for this ship: five takes on what you wrote, each shown moving.", go_to_wormhole)
 	_nav(_moves_box, _back("‹ Its hum", "ToHumBack", "Back to its hum.", go_to_hum), to_wormhole)
 
@@ -315,9 +320,10 @@ func go_to_engines() -> void:
 ## On to how it moves: how it bobs along, the sliders set from the ship's words to start with.
 func go_to_moves() -> void:
 	stage = "movement"
-	status.text = "How it holds itself as it flies. The yard's ship leans back and forth to show it." if model_path != "" else "Set how it moves while its shape is made, or launch now."
+	status.text = "How it holds itself as it flies (the yard's ship leans back and forth to show it), and how it travels between places: pick one of five." if model_path != "" else "Set how it moves while its shape is made, or launch now."
 	_show_stage()
 	moving.open_bob()
+	travelling.open()
 
 
 ## On to its hum: variants made from the captain's words, asked for now, each heard on the spot.
@@ -362,6 +368,8 @@ func unfinished() -> Dictionary:
 		left.append("Its hum: made for it from your words as you fly (the plain hum till then).")
 	if painted and not visited.has("movement"):
 		left.append("How it moves: %s." % ShipMoves.bob_words(str(how["flies"])))
+	if painted and not travelling.made() and TravelTake.words(travelling.ship_for.call()) != "":
+		left.append("How it travels: as every ship does, its engines and nothing more (pick one of the five in Movement to change that).")
 	if painted and not tunnelling.made() and TunnelTake.words(tunnelling.ship_for.call()) != "":
 		left.append("Its wormholes: read from what you wrote, as you fly.")
 	if painted and not crewing.made():

@@ -44,7 +44,15 @@ None of the sliders, styles or lights has been seen on screen yet: the tests dra
 
 Also fixed: GitHub's tests had failed on the last two pushes. One test of the graphics card's queue waited a fixed fifth of a second for two jobs to finish, and GitHub's machine took longer; it now waits until they're done.
 
-Next: each ship's own way of travelling, in the Movement stage.
+**Each ship's own way of travelling.** The last of the yard's stages. The ship sheet has a new box, How it travels, filled in on the six ready-written ships ("Ploughs along under a drift of grey smoke"; "Swims, leaving bubbles of gold light in her wake") and on a random one. In the Movement stage, under the sliders, are five takes on those words: each a small view of a stand-in dart setting off, flying and arriving that way, with the storyteller's line under it on how it shows what you wrote. A take is built from code's own lists: what the ship leaves behind (a line of light, motes, bubbles, a cloud, flakes, sparks), what's round it (a glow, a bubble, a hoop), what's seen as it sets off and arrives (a flash, a ripple, a burst), a colour, and what the hum does. The one you pick is drawn on your ship whenever it flies between a system's places; pick none and it flies as before.
+
+It works the way the wormhole's takes do: the model reads the words once, dice vary what the words leave open, and the model writes a line for each. On twelve ships the reading was sound (smoke for the Whaler, a red line for The Long Quiet, nothing for a tug that "just goes"). Two things came out of the first run: the example line in the ask ("teal bubbles") turned up on a ship with gold ones, so the example went; and two ships whose words settled nearly everything could only be given four different takes, so how heavy a trail is became one more roll of the dice. The model still fills gaps with guesses (a hushed hum on most ships), which waits for the tuning round. None of it has been seen on screen yet.
+
+GitHub's tests failed a third time on the push before this, on the same family of fault: a test finished and threw away its stand-in models while a job on one was still waiting, and on GitHub's slower machine the job woke to nothing. The tests now stop the jobs and let them finish before clearing up, and a stand-in whose owner has gone counts as stopped.
+
+Russell tried all of it the same day (the Look sliders and lights, the Engines and Movement stages, the crew's portraits, the ways of travelling) and is happy with it for now. His first look turned straight into the crafting review: a random ship to start from in place of the six ready-written ones, the words first and then the stages with the ship's page filling in, every stage done before launch, and the wormhole and the way of travelling previewed large.
+
+Next: the crafting flow, built as one.
 
 ## 2026-12-26: Every ship comes with a crew line
 

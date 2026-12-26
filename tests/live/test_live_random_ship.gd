@@ -43,8 +43,8 @@ func test_ten_random_ships(do_skip := OS.get_environment("STRINGS_LLM") != "1", 
 		names[str(ship["name"]).to_lower()] = true
 		flags += found.size()
 		ships.append(ship)
-		out.append("## Seed %d: %s\n\nCode's rolls: %s; its name on %s. Written in %.1f s.\n\n- **Description:** %s\n- **Personality:** %s\n- **Wormhole effect:** %s\n- **Hum:** %s\n- **Crew:** %s\n- **Keynote:** %s\n%s" % [
-			roll_seed, ship["name"], RandomShip.said(rolled), rolled["letter"], reply["ms"] / 1000.0, ship["description"], ship["personality"], ship["wormhole_effect"], ship["hum"], ship.get("crew", ""),
+		out.append("## Seed %d: %s\n\nCode's rolls: %s; its name on %s. Written in %.1f s.\n\n- **Description:** %s\n- **Personality:** %s\n- **Wormhole effect:** %s\n- **Hum:** %s\n- **How it travels:** %s\n- **Crew:** %s\n- **Keynote:** %s\n%s" % [
+			roll_seed, ship["name"], RandomShip.said(rolled), rolled["letter"], reply["ms"] / 1000.0, ship["description"], ship["personality"], ship["wormhole_effect"], ship["hum"], ship.get("travel", ""), ship.get("crew", ""),
 			ShipSheet.double_edged(ship["keynote"][0], ship["keynote"][1]), "".join(found.map(func(f: String) -> String: return "- FLAG: %s\n" % f))])
 	var later: Array = times.slice(1)
 	out.insert(2, "**%d flags.** The first written in %.1f s (with the model's load, if it wasn't loaded), the rest %.1f s each on average.\n" % [

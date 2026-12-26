@@ -56,10 +56,11 @@ Write:
 - personality: a few words on how it talks to its captain.
 - wormhole_effect: one short phrase on what it looks like when it opens a wormhole, fitting its shape.
 - hum: one short phrase on the sound of its engines.
+- travel: one short phrase on what it's like as it flies from place to place: what it leaves behind it or has round it, fitting its shape.
 - crew: one short phrase on who's aboard, grown from the "Aboard" roll and what they're like on this ship, under 80 letters. No names.
 - keynote: the one thing it can do that no other ship can, grown from its oddity, under 80 letters.
 - keynote_cost: what that costs it or where it lets its captain down, under 60 letters, written to follow the word "but"."""
-const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "crew", "keynote", "keynote_cost"]
+const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "travel", "crew", "keynote", "keynote_cost"]
 
 
 ## What code rolls for one ship: {shape, material, temperament, oddity, letter, crew}. The same seed, the same rolls.
@@ -121,6 +122,7 @@ static func plain(asked: String) -> Dictionary:
 		"personality": str(rolled.get("Temperament", "quiet")).capitalize(),
 		"wormhole_effect": "Opens a plain round door in space",
 		"hum": "A steady, even hum",
+		"travel": "Leaves a plain line of light behind it",
 		"crew": str(rolled.get("Aboard", "three steady hands")).capitalize(),
 		"keynote": "Makes use of %s" % rolled.get("Oddity", "its oddity"),
 		"keynote_cost": "it can't be hurried",

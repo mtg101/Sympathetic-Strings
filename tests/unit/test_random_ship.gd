@@ -70,7 +70,7 @@ func test_the_question_gives_the_rolls_and_asks_for_every_field() -> void:
 		assert_str(said).contains(str(rolled[key]))
 	assert_str(said).contains("begins with the letter %s." % rolled["letter"])
 	assert_str(str(asked["schema"]["title"])).is_equal("random ship")
-	assert_array(asked["schema"]["required"]).contains_exactly(["name", "description", "personality", "wormhole_effect", "hum", "crew", "keynote", "keynote_cost"])
+	assert_array(asked["schema"]["required"]).contains_exactly(["name", "description", "personality", "wormhole_effect", "hum", "travel", "crew", "keynote", "keynote_cost"])
 
 
 func test_the_answer_is_tidied_and_kept_inside_the_fields_limits() -> void:

@@ -33,7 +33,9 @@ static func seconds(step: String) -> float:
 ## Waits for a step of TIMES (at least a frame). False if stopped meanwhile: stopped() is true.
 static func pause(node: Node, step: String, stopped: Callable) -> bool:
 	var until := Time.get_ticks_msec() + int(seconds(step) * 1000.0)
+	if not node.is_inside_tree():
+		return false
 	await node.get_tree().process_frame
-	while Time.get_ticks_msec() < until and not stopped.call():
+	while is_instance_valid(node) and node.is_inside_tree() and Time.get_ticks_msec() < until and not stopped.call():
 		await node.get_tree().process_frame
-	return not stopped.call()
+	return is_instance_valid(node) and node.is_inside_tree() and not stopped.call()  # (its maker gone meanwhile, a test's: stopped)

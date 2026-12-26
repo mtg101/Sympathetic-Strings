@@ -70,7 +70,9 @@ static func answer(title: String, messages: Array) -> Variant:
 			said = {"entry": "I have logged %d things from that system. The captain did what the captain does." % asked.count("\n- ")}
 		"tunnel take":  # (plain: the words read for the lists' own words; nothing guessed)
 			said = _take(asked)
-		"tunnel readings":  # (plain: a line for each numbered take of the question)
+		"travel take":  # (plain: the words read for the lists' own words; nothing guessed)
+			said = _travel(asked)
+		"travel readings", "tunnel readings":  # (plain: a line for each numbered take of the question)
 			var readings := []
 			for row in asked.split("\n"):
 				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". ":
@@ -89,6 +91,25 @@ static func answer(title: String, messages: Array) -> Variant:
 			var one: Dictionary = _places(asked, "x", "made long ago, its lights still on")[0]
 			said = {"name": one["name"], "look": one["look"]}
 	return said
+
+
+## A way of travelling read plainly from the captain's words in the question: only what the words themselves name.
+static func _travel(asked: String) -> Dictionary:
+	var wrote := asked.get_slice("in the captain's words: ", 1).get_slice("\n", 0).to_lower()
+	var take := {"trail": "as it comes", "colour": "as it comes", "around": "as it comes", "ends": "as it comes", "sound": "as it comes", "spoken_of": []}
+	for trail: String in ["streak", "motes", "bubbles", "smoke", "flakes", "sparks"]:
+		if wrote.contains(trail.trim_suffix("s")):
+			take["trail"] = trail
+	for colour: String in ["red", "orange", "gold", "green", "teal", "blue", "violet", "pink", "white"]:
+		if wrote.contains(colour):
+			take["colour"] = colour
+	if wrote.contains("glow"):
+		take["around"] = "glow"
+		take["spoken_of"].append("around")
+	if wrote.contains("quiet") or wrote.contains("without a sound"):
+		take["sound"] = "hushed"
+		take["spoken_of"].append("sound")
+	return take
 
 
 ## A take on the tunnel read plainly from the captain's words in the question: only what the words themselves name.

@@ -40,6 +40,8 @@ const PlanetLook = preload("res://scripts/space/planet_look.gd")
 const ExtraLook = preload("res://scripts/space/extra_look.gd")
 const Jump = preload("res://scripts/galaxy/jump.gd")
 const TunnelTake = preload("res://scripts/ship/tunnel_take.gd")
+const TravelTake = preload("res://scripts/ship/travel_take.gd")
+const TravelEffect = preload("res://scripts/ship/travel_effect.gd")
 const SystemWriter = preload("res://scripts/ai/system_writer.gd")
 const ChannelPanel = preload("res://scripts/system/channel_panel.gd")
 const STAR := preload("res://shaders/star.gdshader")
@@ -74,6 +76,8 @@ var music_note: Label  # beside the strings: "being composed" till the theme's m
 var making_line: Label  # under it all: what of this system is still to be made (hidden once it all is)
 var strings := {}  # the theme's three strings on the status panel, by part: lit when it's heard
 var trip: Flight
+## The ship's own way of travelling, drawn on it (null: none picked, it flies as every ship does).
+var travel: TravelEffect
 var status: Label
 var view_buttons := {}  # each camera view's button, by view (orbit_camera.gd's VIEWS)
 var hud: Array[Control] = []  # the status panel and the buttons: hidden under an open map, whose title sits there
@@ -103,6 +107,7 @@ func _ready() -> void:
 	_build_space()
 	Game.hum.use_ship(game.get("ship", {}))  # (its own hum once made; the generic one till then)
 	ship = make_ship(game.get("ship", {}))
+	travel = TravelEffect.on(ship, TravelTake.of(game.get("ship", {})), MadeShip.LENGTH) as TravelEffect
 	add_child(ship)
 	add_child(ShipLights.new(ship, ShipLights.FLIGHT))  # (beside the star's light, on the ship alone)
 	ship.position = parked_at(str(game["where"]["at"]))
@@ -143,6 +148,8 @@ func _ready() -> void:
 
 ## Leaving the system: its words stop till it's opened again (the next open carries on from the layer cut short).
 func _exit_tree() -> void:
+	if travel != null and trip != null:
+		Game.hum.strain = 0.0  # (left mid-trip: its travelling hum's let go)
 	if not jumping:
 		Game.chatter.leave()  # (back to the title: the channel goes quiet; through a jump it carries on)
 	if Game.system_writer.system_id == str(system.get("id", "")):
@@ -216,6 +223,8 @@ func fly_to(id: String) -> void:
 		say("You're at %s already." % p["name"])
 		return
 	trip = Flight.plan(ship.position, p["position"], float(p["radius"]), float(system["star"]["radius"]), id)
+	if travel != null:
+		travel.end()  # (setting off, in its own way)
 	game["where"]["at"] = id  # (quitting on the way arrives there next time)
 	RunLog.write("fly", {"to": id, "seconds": snappedf(trip.seconds, 0.1)})
 	_say_where()
@@ -230,6 +239,9 @@ func _process(delta: float) -> void:
 		ship.basis = ship.basis.slerp(facing, clampf(TURN * delta, 0.0, 1.0)).orthonormalized()
 		ship.set_thrust(trip.thrust())
 		Game.hum.thrust = trip.thrust()
+		if travel != null:  # (its own way of travelling: travel_take.gd)
+			travel.going = clampf(minf(trip.elapsed, trip.seconds - trip.elapsed) * 2.0, 0.0, 1.0)
+			Game.hum.strain = TravelTake.strain(travel.take, trip.elapsed)
 		if arrived:
 			_arrive()
 		elif int(_bob * 4.0) % 2 == 0:
@@ -414,6 +426,10 @@ func _arrive() -> void:
 	_join_orbit()
 	ship.set_thrust(0.0)
 	Game.hum.thrust = 0.0
+	if travel != null:
+		travel.going = 0.0
+		travel.end()  # (arriving, in its own way)
+		Game.hum.strain = 0.0
 	Game.save()
 	RunLog.write("arrived", {"at": p["id"]})
 	if p["kind"] == "wormhole":
