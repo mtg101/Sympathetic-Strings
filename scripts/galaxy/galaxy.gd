@@ -264,11 +264,13 @@ static func nameable(sys: Dictionary, id: String) -> bool:
 
 ## The captain's name for a place in an uncharted system, kept as written (rule 4): trimmed, one line,
 ## OWN_NAME_LIMIT letters at most. The star's name is the system's, and the planets still numbered after it follow
-## it. False (and nothing changed) if the place can't be named or the name's empty.
+## it; the system's written words that said the old name say the new one (_carry_names). False (and nothing
+## changed) if the place can't be named or the name's empty.
 static func name_place(sys: Dictionary, id: String, written: String) -> bool:
 	var called := written.replace("\n", " ").strip_edges().left(OWN_NAME_LIMIT).strip_edges()
 	if called == "" or not nameable(sys, id):
 		return false
+	var was := _names(sys)
 	if id == "star":
 		sys["name"] = called
 		sys["named"] = true
@@ -276,12 +278,111 @@ static func name_place(sys: Dictionary, id: String, written: String) -> bool:
 		for i in planets.size():
 			if not bool(planets[i].get("named", false)):
 				planets[i]["name"] = "%s %s" % [called, ROMAN[i]]
-		return true
 	for body in sys["planets"] + sys.get("extras", []):
 		if str(body["id"]) == id:
 			body["name"] = called
 			body["named"] = true
+	_carry_names(sys, was)
 	return true
+
+
+## What the star and each planet and extra are called now, by id (a wormhole's never named).
+static func _names(sys: Dictionary) -> Dictionary:
+	var out := {"star": str(sys.get("name", ""))}
+	for body in sys.get("planets", []) + sys.get("extras", []):
+		out[str(body["id"])] = str(body["name"])
+	return out
+
+
+## The captain's new name carried into the system's written words: wherever they say what a place was called
+## (was: _names before the naming), they now say what it's called. A place's name is a fact, code's to keep
+## (golden rule 3), and the storyteller wrote the name it was given, rightly at the time: this is the game
+## keeping a rename, not a correction of the model (rule 8), and nothing's asked of any model.
+## Carried: the looks (star, sky, planets, extras), the trouble's words (what's wrong, each place's problem,
+## goal and title, an invented kind and fault), the crew's ideas, what the storyteller told of each try (the
+## telling, the judge's why, a crew member's word), the offers not picked, and the ship's lines for leaving.
+## Left as written: the captain's own tries; the log's entries (records of the time: the log says what was
+## named); a resonance picked, in the system's offers and on the ship (the ship's words: rule 4); what the
+## painter and the music were made from (a map's surface, the theme's words: nothing's remade); code's own
+## lists kept with the words (which layers are done, a giant's band colours, a listed trouble's kind and
+## fault); the channel's last messages (said at the time).
+## A carried text may run past the limit it was cut to when written: the captain's name is never cut.
+static func _carry_names(sys: Dictionary, was: Dictionary) -> void:
+	var now := _names(sys)
+	var swaps := []
+	var any := false
+	for id: String in was:
+		if str(was[id]) != "":
+			swaps.append([str(was[id]), str(now.get(id, was[id]))])  # (the unchanged too: a longer name holds its own letters)
+			any = any or swaps[-1][0] != swaps[-1][1]
+	if not any:
+		return
+	swaps.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).length() > str(b[0]).length())
+	var words: Dictionary = sys.get("words", {})
+	for key: String in words:
+		if key != "done" and not key.begins_with("surface:") and not key.begins_with("bands:"):  # (not code's own lists)
+			_swap_in(words, key, swaps)
+	var trouble: Dictionary = sys.get("trouble", {})
+	var invented := bool(trouble.get("invented", false))  # (a listed kind and fault are code's phrases, not the storyteller's)
+	if invented:
+		_swap_in(trouble, "kind", swaps)
+	for part: Dictionary in trouble.get("parts", []):
+		if invented:
+			_swap_in(part, "fault", swaps)
+		for idea: Dictionary in part.get("ideas", []):
+			_swap_in(idea, "idea", swaps)
+		for t: Dictionary in part.get("tries", []):
+			_swap_in(t, "told", swaps)
+			_swap_in(t, "why", swaps)
+			if t.get("word") is Dictionary:
+				_swap_in(t["word"], "says", swaps)
+	var offers: Array = sys["offers"] if sys.get("offers") is Array else []
+	var picked := int(sys.get("resonance", -1))
+	for i in offers.size():
+		if i != picked and offers[i] is Dictionary:
+			for key: String in ["name", "what", "cost", "from"]:
+				_swap_in(offers[i], key, swaps)
+	_swap_in(sys, "jump_lines", swaps)
+
+
+## One kept text (or list of texts) with the names swapped, in place; anything else is left alone.
+static func _swap_in(holder: Dictionary, key: String, swaps: Array) -> void:
+	var kept: Variant = holder.get(key)
+	if kept is String:
+		holder[key] = swap_names(kept, swaps)
+	elif kept is Array:
+		for i in (kept as Array).size():
+			if kept[i] is String:
+				kept[i] = swap_names(kept[i], swaps)
+
+
+## A text with each old name swapped for its new one (swaps: [[was, now], ...], longest first). Whole names
+## only, case as written, in one pass: "Uncharted 1 II" becomes that planet's new name before "Uncharted 1"
+## is looked for, "Uncharted 10" is never touched, "Uncharted 1's" is, and a new name is never swapped again.
+static func swap_names(text: String, swaps: Array) -> String:
+	if not swaps.any(func(pair: Array) -> bool: return pair[0] != pair[1] and text.contains(str(pair[0]))):
+		return text
+	var out := ""
+	var i := 0
+	while i < text.length():
+		var put := text[i]
+		var step := 1
+		if i == 0 or not _in_word(text[i - 1]):
+			for pair: Array in swaps:
+				var was := str(pair[0])
+				var end := i + was.length()
+				if text.substr(i, was.length()) == was and (end >= text.length() or not _in_word(text[end])):
+					put = str(pair[1])
+					step = was.length()
+					break
+		out += put
+		i += step
+	return out
+
+
+## Whether a character's a letter or a digit: part of a word or a number, so a name beside it isn't whole.
+static func _in_word(c: String) -> bool:
+	return c.to_upper() != c.to_lower() or (c >= "0" and c <= "9")
 
 
 ## Whether the captain has named this place (the star: the system).

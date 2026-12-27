@@ -2,7 +2,7 @@ extends VBoxContainer
 # gdlint: disable=max-line-length
 ## The yard's crew step (concept: "The ship's channel"; Russell, 25 Dec 2026: a step of crafting the ship), last
 ## in the builder strip: the three heads of department who'll talk on the ship's channel, a card each: their
-## department (code's), and their name and a line about them, which the words model writes and the player can
+## department (code's), and their name, a line about them and how they look, which the words model writes and the player can
 ## type over, or ask for someone new, one at a time (golden rule 1: one ask at a time here). Made when the step
 ## is opened, and afresh only if the ship's words have changed since; placeholders while they're made, never a
 ## blank (rule 2); known by their departments with no words model. "None" on the Crew line: nobody, no ask.
@@ -25,7 +25,7 @@ const FACE := 64.0  # (96 ran the strip off the screen with three cards across: 
 var ship_for: Callable = func() -> Dictionary: return {}
 ## The people, a card each ([] none made, or nobody aboard).
 var people: Array = []
-## Each card's parts, in order: {dept: Label, name: LineEdit, about: LineEdit, again: Button, face: Face}.
+## Each card's parts, in order: {dept: Label, name: LineEdit, about: LineEdit, looks: LineEdit, again: Button, face: Face}.
 var cards: Array = []
 var note: Label
 ## Where the portraits are painted while the ship's being built (copied beside the save at launch).
@@ -82,13 +82,22 @@ func _init() -> void:
 		about.focus_exited.connect(paint_faces)
 		about.text_submitted.connect(func(_text: String) -> void: paint_faces(i))
 		column.add_child(about)
+		var looks := LineEdit.new()  # (how they look, for the painter: the second tuning round, 26 Dec)
+		looks.name = "CrewLooks_%d" % (i + 1)
+		looks.max_length = Crew.LOOKS_LIMIT
+		looks.placeholder_text = "How they look"
+		Style.field_look(looks)
+		looks.text_changed.connect(func(text: String) -> void: _typed(i, "looks", text))
+		looks.focus_exited.connect(paint_faces)
+		looks.text_submitted.connect(func(_text: String) -> void: paint_faces(i))
+		column.add_child(looks)
 		var again := Style.button("Someone else", 13)
 		again.name = "CrewAgain_%d" % (i + 1)
 		again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		Style.tip(again, "Ask for someone new to head this department. Or just type over the name and the line.")
+		Style.tip(again, "Ask for someone new to head this department. Or just type over the name, the line and how they look.")
 		again.pressed.connect(ask_again.bind(i))
 		column.add_child(again)
-		cards.append({"dept": dept, "name": named, "about": about, "again": again, "face": face})
+		cards.append({"dept": dept, "name": named, "about": about, "looks": looks, "again": again, "face": face})
 	note = Style.label("", 14, Style.MUTED)
 	note.name = "CrewNote"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -222,7 +231,7 @@ func paint_faces(sure := -1) -> void:
 
 func _next_face(sure: int) -> int:
 	for i in people.size():
-		var typing: bool = i != sure and ((cards[i]["name"] as LineEdit).has_focus() or (cards[i]["about"] as LineEdit).has_focus())
+		var typing: bool = i != sure and ["name", "about", "looks"].any(func(part: String) -> bool: return (cards[i][part] as LineEdit).has_focus())
 		if Portrait.due(people[i]) and not typing:
 			return i
 	return -1
@@ -243,7 +252,7 @@ func _typed(i: int, what: String, text: String) -> void:
 		people[i][what] = text.strip_edges()
 		people[i].erase("portrait_asks")  # (someone new to paint: their tries start again)
 		_by_hand = true
-		for part: String in ["dept", "name", "about"]:
+		for part: String in ["dept", "name", "about", "looks"]:
 			Style.tip(cards[i][part], Crew.details(people[i]), str(people[i]["name"]) if str(people[i]["name"]) != "" else Crew.plain_name(people[i]))
 
 
@@ -255,12 +264,12 @@ func _show(finding: Array = [], one := -1, trouble := "") -> void:
 		var person: Dictionary = people[i] if i < people.size() else (finding[i] if i < finding.size() else {})
 		var waiting := (not finding.is_empty()) or i == one
 		(card["dept"] as Label).text = ("Head of %s" % person["dept"]).to_upper() if person.has("dept") and finding.is_empty() else "HEAD OF DEPARTMENT"
-		for part: String in ["name", "about"]:
+		for part: String in ["name", "about", "looks"]:
 			var field: LineEdit = card[part]
 			field.editable = not waiting and i < people.size()
 			if not field.has_focus() or waiting:
 				field.text = "Finding someone…" if waiting and part == "name" else ("" if waiting else str(person.get(part, "")))
-		for part: String in ["dept", "name", "about"]:  # (who they are in full, on hover, while choosing: Russell, 25 Dec)
+		for part: String in ["dept", "name", "about", "looks"]:  # (who they are in full, on hover, while choosing: Russell, 25 Dec)
 			if i < people.size() and not waiting:
 				Style.tip(card[part], Crew.details(person), str(person["name"]) if str(person["name"]) != "" else Crew.plain_name(person))
 			else:

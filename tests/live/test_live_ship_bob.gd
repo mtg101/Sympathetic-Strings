@@ -11,12 +11,12 @@ const StartingShips = preload("res://tests/starting_ships.gd")
 const OllamaWords = preload("res://scripts/ai/ollama_words.gd")
 
 const MORE := [
-	["Mossback", "A squat green freighter furred with lichen.", "Slow, patient, never hurried"],
-	["Shriek", "A racing dart, all engine.", "Impatient and loud"],
-	["Number Nine", "A grey box of a tug.", "Blunt. Says little."],
-	["Upfall", "A ship shaped like a falling leaf.", "Dreamy, drifts off mid-sentence"],
-	["The Eel", "A long ribbon of a ship that ripples from nose to tail.", "Sly and smooth"],
-	["Anvil", "A slab of black iron, heavier than it looks.", "Stern, immovable"],
+	["Mossback", "A squat green freighter furred with lichen.", "Slow, patient, never hurried", "Shedding leaves as it lumbers along"],
+	["Shriek", "A racing dart, all engine.", "Impatient and loud", "Gone in a flash, with a scream that climbs"],
+	["Number Nine", "A grey box of a tug.", "Blunt. Says little.", "Just goes"],
+	["Upfall", "A ship shaped like a falling leaf.", "Dreamy, drifts off mid-sentence", "Drifts, fireflies gathering behind it"],
+	["The Eel", "A long ribbon of a ship that ripples from nose to tail.", "Sly and smooth", "Slips through the dark like ink in water"],
+	["Anvil", "A slab of black iron, heavier than it looks.", "Stern, immovable", "Space rings like a struck bell when it leaves"],
 ]
 
 
@@ -28,9 +28,9 @@ func test_twelve_ships_bobs(do_skip := OS.get_environment("STRINGS_LLM") != "1",
 	var out := ["# How each ship bobs along, live: %s\n" % label, "Twelve ships (the six starting ships, then six more), qwen3.5:9b, each asked as the Movement stage asks. The dials, 0 to 10: %s.\n" % ", ".join(ShipMoves.BOBS.map(func(d: Dictionary) -> String: return str(d["words"])))]
 	var ships := []
 	for from: Dictionary in StartingShips.SHIPS:
-		ships.append({"name": from["name"], "description": from["description"], "sheet": {"personality": from["personality"]}})
+		ships.append({"name": from["name"], "description": from["description"], "sheet": {"personality": from["personality"], "travel": from["travel"]}})
 	for more: Array in MORE:
-		ships.append({"name": more[0], "description": more[1], "sheet": {"personality": more[2]}})
+		ships.append({"name": more[0], "description": more[1], "sheet": {"personality": more[2], "travel": more[3]}})
 	var flags := 0
 	var times := []
 	var settings := {}
@@ -48,7 +48,7 @@ func test_twelve_ships_bobs(do_skip := OS.get_environment("STRINGS_LLM") != "1",
 		var tens := read.map(func(v: float) -> int: return roundi(v * 10.0))
 		settings[str(tens)] = true
 		seen.append(tens)
-		out.append("- **%s**, \"%s\" (%.1f s): %s" % [ship["name"], str(ship["description"]).left(70), reply["ms"] / 1000.0,
+		out.append("- **%s**, \"%s\"; travels: \"%s\" (%.1f s): %s" % [ship["name"], str(ship["description"]).left(70), ship["sheet"]["travel"], reply["ms"] / 1000.0,
 			", ".join(range(tens.size()).map(func(i: int) -> String: return "%s %d" % [ShipMoves.BOBS[i]["words"], tens[i]]))])
 	var spreads := []
 	for i in ShipMoves.BOBS.size():
@@ -74,9 +74,9 @@ func test_twelve_ships_engines(do_skip := OS.get_environment("STRINGS_LLM") != "
 	var out := ["# Each ship's engines to start with, live: %s\n" % label, "Twelve ships, qwen3.5:9b, each asked as the Engines stage asks.\n"]
 	var ships := []
 	for from: Dictionary in StartingShips.SHIPS:
-		ships.append({"name": from["name"], "description": from["description"], "sheet": {"personality": from["personality"]}})
+		ships.append({"name": from["name"], "description": from["description"], "sheet": {"personality": from["personality"], "travel": from["travel"]}})
 	for more: Array in MORE:
-		ships.append({"name": more[0], "description": more[1], "sheet": {"personality": more[2]}})
+		ships.append({"name": more[0], "description": more[1], "sheet": {"personality": more[2], "travel": more[3]}})
 	var flags := 0
 	var total := 0.0
 	var colours := {}
@@ -93,7 +93,7 @@ func test_twelve_ships_engines(do_skip := OS.get_environment("STRINGS_LLM") != "
 			continue
 		colours[read["engines"]] = int(colours.get(read["engines"], 0)) + 1
 		styles[read["style"]] = int(styles.get(read["style"], 0)) + 1
-		out.append("- **%s**, \"%s\" (%.1f s): %s, %s" % [ship["name"], str(ship["description"]).left(110), reply["ms"] / 1000.0, read["engines"], read["style"]])
+		out.append("- **%s**, \"%s\"; travels: \"%s\" (%.1f s): %s, %s" % [ship["name"], str(ship["description"]).left(110), ship["sheet"]["travel"], reply["ms"] / 1000.0, read["engines"], read["style"]])
 	out.append("\n**%d flags; colours: %s; styles: %s; an ask %.1f s on average.**" % [flags,
 		", ".join(colours.keys().map(func(k: String) -> String: return "%s %d" % [k, colours[k]])),
 		", ".join(styles.keys().map(func(k: String) -> String: return "%s %d" % [k, styles[k]])), total / ships.size()])
@@ -118,9 +118,9 @@ func test_twelve_ships_looks(do_skip := OS.get_environment("STRINGS_LLM") != "1"
 			colours[id] = ShipMoves.ENGINES[id]
 	var ships := []
 	for from: Dictionary in StartingShips.SHIPS:
-		ships.append({"name": from["name"], "description": from["description"]})
+		ships.append({"name": from["name"], "description": from["description"], "sheet": {"travel": from["travel"]}})
 	for more: Array in MORE:
-		ships.append({"name": more[0], "description": more[1]})
+		ships.append({"name": more[0], "description": more[1], "sheet": {"travel": more[3]}})
 	var flags := 0
 	var total := 0.0
 	var off_middle := 0
@@ -137,7 +137,7 @@ func test_twelve_ships_looks(do_skip := OS.get_environment("STRINGS_LLM") != "1"
 		var tens: Array = read["values"].map(func(v: float) -> int: return roundi(v * 10.0))
 		if tens[2] != 5 or tens[3] != 5 or tens[4] != 5:
 			off_middle += 1
-		out.append("- **%s**, \"%s\" (%.1f s): %s; worn with %s; glow %s; lights: %s" % [ship["name"], str(ship["description"]).left(110), reply["ms"] / 1000.0,
+		out.append("- **%s**, \"%s\"; travels: \"%s\" (%.1f s): %s; worn with %s; glow %s; lights: %s" % [ship["name"], str(ship["description"]).left(110), ship["sheet"]["travel"], reply["ms"] / 1000.0,
 			", ".join(range(tens.size()).map(func(i: int) -> String: return "%s %d" % [ShipLooks.DIALS[i]["words"], tens[i]])), read["kind"], read["glow"],
 			", ".join(read["lamps"]) if not read["lamps"].is_empty() else "none"])
 	out.append("\n**%d flags; %d of %d moved brightness, colour or tint off the middle; an ask %.1f s on average.**" % [flags, off_middle, ships.size(), total / ships.size()])

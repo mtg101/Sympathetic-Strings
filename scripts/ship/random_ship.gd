@@ -3,7 +3,7 @@ extends RefCounted
 ## A random ship to start from in the yard (Russell, 25 Dec 2026; what every new game opens on, 26 Dec),
 ## filling every field, all the player's to change, and theirs once kept
 ## (golden rule 4). Code rolls what it's made of (rule 3: the AI never invents a ship from nothing): a shape, what
-## it's built of in two colours, a temperament, an oddity, who's aboard, what's seen on its way, and the letter its name begins
+## it's built of in two colours, a temperament, an oddity, who's aboard, what's seen on its way, the way it moves, that sight's colour, and the letter its name begins
 ## with (small models give the same few names: llm-tuning.md). The words model makes one ship of them, in one ask (rule 1: one ship a
 ## press). None of the shapes is one of the tests' six ships' own (a whale, a cube, a sphere, a needle, a ring).
 ##
@@ -54,10 +54,16 @@ const TRAVELS := ["one thin bright line of light drawn out behind it", "slow glo
 	"quick hot sparks thrown out behind it", "a soft glow all round it", "a thin clear bubble round it", "a hoop of light turning round it",
 	"a flash of light as it sets off and as it arrives", "a ring spreading out from it, as on water, as it sets off and as it arrives",
 	"a burst of specks thrown out all round as it sets off and as it arrives"]
+## The way it moves from place to place: How it travels begins with this (given "how it moves" to word for
+## itself, the 9B began seven phrases in ten "It glides": llm-tuning.md, 27 Dec, the second round).
+const MOVES := ["glides", "darts", "lumbers", "drifts", "sails", "rolls", "swims", "tumbles", "skips", "ploughs", "creeps", "soars",
+	"wanders", "spins", "bobs", "races", "sways", "hops", "strides", "floats"]
+## The colour of what's seen on its way is code's roll too, from the colours the Movement stage can show
+## (TravelTake.COLOURS): chosen by the 9B from the list, six in ten were red, the list's first.
 const LETTERS := "ABCDEFGHJKLMNOPRSTVW"
 const SYSTEM := "You write spaceships for a gentle game about exploring a galaxy and putting its lost music right. Plain, concrete words a child could picture; no jargon, no numbers, nothing grim."
 ## What's asked for, each part's limit said (the fields' own limits are kept by code: read).
-const ASK := """Make one ship out of these six things, rolled by dice. Use all six, and add nothing that goes against them:
+const ASK := """Make one ship out of these eight things, rolled by dice. Use all eight, and add nothing that goes against them:
 %s
 
 Write:
@@ -66,14 +72,14 @@ Write:
 - personality: a few words on how it talks to its captain.
 - wormhole_effect: one short phrase on what it looks like when it opens a wormhole, fitting its shape.
 - hum: one short phrase on the sound of its engines.
-- travel: one short phrase on how it flies from place to place, beginning with how it moves, then its "On its way" roll in one colour that suits the ship (%s). Nothing else is seen.
+- travel: one short phrase on how it flies from place to place, beginning with its "How it moves" roll, then its "On its way" roll in its "The colour of that" roll. Nothing else is seen.
 - crew: one short phrase on who's aboard, grown from the "Aboard" roll and what they're like on this ship, under 80 letters. No names.
 - keynote: the one thing it can do that no other ship can, grown from its oddity, under 80 letters.
 - keynote_cost: what that costs it or where it lets its captain down, under 60 letters, written to follow the word "but"."""
 const PARTS := ["name", "description", "personality", "wormhole_effect", "hum", "travel", "crew", "keynote", "keynote_cost"]
 
 
-## What code rolls for one ship: {shape, material, temperament, oddity, letter, crew, travel}. The same seed, the same rolls.
+## What code rolls for one ship: {shape, material, temperament, oddity, letter, crew, travel, moves, colour}. The same seed, the same rolls.
 static func ingredients(roll_seed: int) -> Dictionary:
 	var rng := SeededRng.make(roll_seed, "random ship")
 	return {
@@ -84,6 +90,8 @@ static func ingredients(roll_seed: int) -> Dictionary:
 		"letter": LETTERS[rng.randi_range(0, LETTERS.length() - 1)],
 		"crew": CREWS[rng.randi_range(0, CREWS.size() - 1)],  # (rolled after the first five, so a seed's other rolls are as they were)
 		"travel": TRAVELS[rng.randi_range(0, TRAVELS.size() - 1)],  # (and this after the crew, for the same reason)
+		"moves": MOVES[rng.randi_range(0, MOVES.size() - 1)],  # (and these two after that)
+		"colour": TravelTake.COLOURS.keys()[rng.randi_range(0, TravelTake.COLOURS.size() - 1)],
 	}
 
 
@@ -94,13 +102,13 @@ static func said(rolled: Dictionary) -> String:
 
 ## The question for the words model: code's rolls, and what to write of them.
 static func question(rolled: Dictionary) -> Dictionary:
-	var dice := "- Shaped like: %s\n- Made of: %s\n- Temperament: %s\n- Oddity: %s\n- Aboard: %s\n- On its way: %s" % [
-		rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"], rolled["crew"], rolled["travel"]]
+	var dice := "- Shaped like: %s\n- Made of: %s\n- Temperament: %s\n- Oddity: %s\n- Aboard: %s\n- How it moves: %s\n- On its way: %s\n- The colour of that: %s" % [
+		rolled["shape"], rolled["material"], rolled["temperament"], rolled["oddity"], rolled["crew"], rolled["moves"], rolled["travel"], rolled["colour"]]
 	var properties := {}
 	for part: String in PARTS:
 		properties[part] = {"type": "string"}
 	var schema := {"title": TITLE, "type": "object", "required": PARTS, "properties": properties}
-	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ASK % [dice, rolled["letter"], ", ".join(TravelTake.COLOURS.keys())]}], "schema": schema}
+	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": ASK % [dice, rolled["letter"]]}], "schema": schema}
 
 
 ## The answer as a ship to start from (name, description, the sheet's fields, keynote: [what, cost]), each part tidied and kept inside its
@@ -134,7 +142,7 @@ static func plain(asked: String) -> Dictionary:
 		"personality": str(rolled.get("Temperament", "quiet")).capitalize(),
 		"wormhole_effect": "Opens a plain round door in space",
 		"hum": "A steady, even hum",
-		"travel": "Flies with %s" % rolled.get("On its way", "a plain line of light behind it"),
+		"travel": "%s, with %s, in %s" % [str(rolled.get("How it moves", "flies")).capitalize(), rolled.get("On its way", "a plain line of light behind it"), rolled.get("The colour of that", "white")],
 		"crew": str(rolled.get("Aboard", "three steady hands")).capitalize(),
 		"keynote": "Makes use of %s" % rolled.get("Oddity", "its oddity"),
 		"keynote_cost": "it can't be hurried",

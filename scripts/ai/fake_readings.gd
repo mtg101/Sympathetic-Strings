@@ -48,13 +48,13 @@ static func answer(title: String, messages: Array) -> Variant:
 			var depts := ["engineering", "security", "medical"]
 			for row in asked.split("\n"):
 				if row.length() > 3 and row[0].is_valid_int() and row.substr(1, 2) == ". ":
-					var one := {"name": names[crew.size() % names.size()], "about": "Keeps to the job and says so."}
+					var one := {"name": names[crew.size() % names.size()], "about": "Keeps to the job and says so.", "looks": "A sturdy person of middle years"}
 					if asked.contains("\"department\""):
 						one["department"] = depts[crew.size() % depts.size()]
 					crew.append(one)
 			said = {"crew": crew}
 		"crew member":  # (plain: someone new)
-			said = {"name": "Fenn", "about": "New aboard, and glad of it."}
+			said = {"name": "Fenn", "about": "New aboard, and glad of it.", "looks": "A lanky young person"}
 		"chatter":  # (plain: a line for each numbered speaker of the question, saying what it's about)
 			var topic := asked.get_slice("They're talking about: ", 1).get_slice(".", 0) if asked.contains("They're talking about: ") else "what's just happened"
 			var lines := []

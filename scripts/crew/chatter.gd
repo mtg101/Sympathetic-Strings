@@ -24,7 +24,7 @@ const SHIP_WEIGHT := 3
 const TOPICS := ["what's for dinner", "whose turn it is to clean the galley", "a letter from home", "a noise in the vents nobody can find", "the coffee",
 	"a debt from last night's card game", "what they'll do when they get home", "a strange dream someone had", "the laundry", "a song stuck in someone's head",
 	"the last port they were in", "a plant someone's growing in a mug", "who snores", "a book being passed round", "a birthday coming up", "the weather back home"]
-const SYSTEM := "You write the chat channel of a spaceship's crew, for a space game: short messages, the way a small crew who know each other well type to each other. The ship itself is on the channel too, and talks in its own manner. Each message is one or two short sentences, at most 25 words, in that speaker's own manner. They chat; they don't narrate or explain. Never contradict the facts you're given, and never invent an event, a danger or a discovery. They call the player \"captain\", never \"he\" or \"she\". No emoji, no hashtags, no stage directions, no name at the start of a message."
+const SYSTEM := "You write the chat channel of a spaceship's crew, for a space game: short messages, the way a small crew who know each other well type to each other. The ship's AI is on the channel too, one of the voices aboard: it speaks to the captain and the crew in its own personality, and never describes the scene. Each message is one or two short sentences, at most 25 words, in that speaker's own manner. They chat; they don't narrate or explain. Never contradict the facts you're given, and never invent an event, a danger or a discovery. They call the player \"captain\", never \"he\" or \"she\". No emoji, no hashtags, no stage directions, no name at the start of a message."
 
 
 ## Who speaks in a burst, in order: ids (Crew.SHIP or a crew member's), the ship's AI the likeliest, nobody
@@ -68,7 +68,7 @@ static func question(game: Dictionary, order: Array, happened: String, about: St
 	var ship_name := Crew.called(game, Crew.SHIP)
 	var manner := str(ship.get("sheet", {}).get("personality", "")).strip_edges()
 	var lines := ["The ship: %s. %s" % [ship_name, str(ship.get("description", "")).strip_edges()]]
-	lines.append("On the channel:\n- %s, the ship itself. How it talks: %s" % [ship_name, manner if manner != "" else "plainly"])
+	lines.append("On the channel:\n- %s, the ship's AI. Its personality: %s" % [ship_name, manner if manner != "" else "plainly"])
 	for each: Dictionary in ship.get("crew", []):
 		lines[-1] += "\n- %s, head of %s: %s; goes on about %s.%s" % [each["name"], each["dept"], each["manner"], each["thing"],
 			" " + str(each["about"]) if str(each.get("about", "")) != "" else ""]

@@ -84,7 +84,7 @@ The player writes it in plain text, and that text is always kept as the original
 - **Each makes sense on its own** (Russell, 25 Dec 2026): a name, what it is and does, and its drawback, never "it does this"; picked from three cards side by side, as a roguelike deals them.
 - **They can grow or sour** (Russell, 24 Dec 2026): the AI may retell one as the journey goes on, but only as a new line added beside it; the words it was earned with, and the keynote, are never changed (rule 4). Code decides when one is retold and which way it goes, from what happened (a poor outcome sours it), at most once per resonance per system; the AI only words it. A retelling isn't a new resonance, so it doesn't count toward the six.
 
-**Found systems.** A wormhole rung open by a system put right is a Resonance wormhole (Russell, 25 Dec 2026), its own colour in space and on the maps. The system it leads to is better for being found (Russell, 26 Dec 2026): uncharted, so the captain names its star and places (on the Here page; the storyteller gives no names there, and planets still numbered follow the star's name), and with a better pick of resonances (five offers, not three). Built 26 Dec 2026. Not what makes it special: more wormholes (a crossroads is the easier system to find, not the rarer), or rare sights from a list of code's (nothing of the AI's in that).
+**Found systems.** A wormhole rung open by a system put right is a Resonance wormhole (Russell, 25 Dec 2026), its own colour in space and on the maps. The system it leads to is better for being found (Russell, 26 Dec 2026): uncharted, so the captain names its star and places (on the Here page; the storyteller gives no names there, and planets still numbered follow the star's name), and with a better pick of resonances (five offers, not three). Built 26 Dec 2026. When a place is named, the old name is swapped for the new one in that system's written words (Russell, 27 Dec 2026: "rewrite the name instead" of keeping it from the storyteller); the log's entries, the captain's own tries and resonances already picked stay as written. Not what makes it special: more wormholes (a crossroads is the easier system to find, not the rarer), or rare sights from a list of code's (nothing of the AI's in that).
 
 **When it disagrees** (decided 23 Dec 2026) it says so in its own voice, does it anyway, and remembers it in the log. The player stays in charge. *Later:* a ship that can refuse on strong enough grounds, or obeys grudgingly at a cost, so you have to negotiate with your ship's AI: very much in keeping, once the simple version plays.
 
@@ -139,6 +139,10 @@ The player writes it in plain text, and that text is always kept as the original
 - Later: moving parts (a ring that spins, a dish that turns). The pipeline makes one solid mesh, so this needs a model that makes a mesh in parts or splits one (PartCrafter, Hunyuan3D-Part): a try-out on this card first, measured, not planned round.
 
 **Refits.** What happens on a voyage changes the ship: a scar, a new part, a passenger, often as a resonance that shows. At most one rebuild (a new picture and model) per port. Later, now the whole loop's played (Russell, 25 Dec 2026).
+
+**The sheet is typed, not read** (27 Dec 2026, in the docs review, with golden rule 4 reworded): the first plan had the AI read the player's description into the sheet for them to correct. It was never built; the player types each line, and the random ship fills them to start from.
+
+**The ship's AI is one of the voices aboard** (Russell, 27 Dec 2026, the second tuning round): on the channel it speaks to the captain and the crew in its own personality, and never describes the scene.
 
 ## The systems
 

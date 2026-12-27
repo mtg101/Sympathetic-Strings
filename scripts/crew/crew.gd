@@ -12,6 +12,11 @@ extends RefCounted
 ## departments. Made in the yard's Crew step (crew_stage.gd), where one can be asked again or typed over, and
 ## never after launch: a ship with no crew kept has nobody aboard, and only its AI talks.
 ##
+## Each has a few words on how they look too ("looks": Russell, 26 Dec 2026, the second tuning round), asked for
+## with the name and the line and typed over the same way, for the painter: the kind of being or thing they are,
+## their age and build, which the portraits had nothing to go on for. Someone from before it has none, and is
+## painted as before.
+##
 ## Each has a portrait too (portrait.gd), kept on their card.
 
 const SeededRng = preload("res://scripts/util/seeded_rng.gd")
@@ -21,6 +26,9 @@ const COUNT := 3
 const ASKS := 2
 const NAME_LIMIT := 24
 const ABOUT_LIMIT := 120
+const LOOKS_LIMIT := 80
+## How the looks are asked for, wherever they are (%s: what they're true to, if anything's written; %d: LOOKS_LIMIT).
+const LOOKS_ASK := "\"looks\": what a painter would see of them, in a few words%s: the kind of being or thing they are, their age and build (at most %d letters)"
 ## The id every message of the ship's own AI carries.
 const SHIP := "ship"
 const DEPARTMENTS := ["engineering", "security", "medical", "logistics", "the bridge", "comms", "science", "the galley", "navigation"]
@@ -29,7 +37,7 @@ const THINGS := ["their own cooking", "home", "the noises the engines make", "an
 	"their mother", "money they're owed", "the old names of the stars", "a book they're writing", "how little sleep they get", "luck and omens"]
 ## What the captain writes on the Crew line to have nobody aboard.
 const NOBODY := ["none", "no crew", "nobody", "no one", "no-one", "just the ship", "alone"]
-const SYSTEM := "You name the heads of department of a spaceship's crew for a space game, from its captain's own words about the ship. For each you give a name that suits this ship and one short line about them. Never contradict what the captain wrote. A name is a first name and a family name, the kind a real person has: no job, rank or title in it, no word for their manner or their work, no nickname and no joke."
+const SYSTEM := "You name the heads of department of a spaceship's crew for a space game, from its captain's own words about the ship. For each you give a name that suits this ship, one short line about them and a few words on how they look. Never contradict what the captain wrote. A name is a first name and a family name, the kind a real person has: no job, rank or title in it, no word for their manner or their work, no nickname and no joke."
 
 
 ## The sheet's Crew line, as written.
@@ -79,17 +87,17 @@ static func question(ship: Dictionary, cards: Array) -> Dictionary:
 	for i in cards.size():
 		var whose := "A head of department" if picks else "The head of %s" % cards[i]["dept"]
 		rows.append("%d. %s, who is %s and goes on about %s." % [i + 1, whose, cards[i]["manner"], cards[i]["thing"]])
-	var item := {"type": "object", "required": ["name", "about"], "properties": {"name": {"type": "string"}, "about": {"type": "string"}}}
+	var item := {"type": "object", "required": ["name", "about", "looks"], "properties": {"name": {"type": "string"}, "about": {"type": "string"}, "looks": {"type": "string"}}}
 	if picks:
 		lines.append("The captain's quick description of the crew: %s\nThe three heads of department are the people of that description, as it describes them: nothing it says of them is changed or left out. Anyone it names or singles out is one of the three; where it speaks of several alike, the rest of the three are from among them. The rolled manner is only for what it leaves unsaid." % line(ship))
 		lines.append("The three heads of department, as rolled:\n%s" % "\n".join(rows))
-		lines.append("For each, in that order: \"written\", the captain's own words this person comes from, copied from the description; its \"department\", the one of these that those words put them in (%s; no department twice); a \"name\" (theirs, if the captain gave one; at most %d letters); and \"about\": one short line on who they are aboard, true to those words (at most %d letters)." % [", ".join(DEPARTMENTS), NAME_LIMIT, ABOUT_LIMIT])
+		lines.append("For each, in that order: \"written\", the captain's own words this person comes from, copied from the description; its \"department\", the one of these that those words put them in (%s; no department twice); a \"name\" (theirs, if the captain gave one; at most %d letters); \"about\": one short line on who they are aboard, true to those words (at most %d letters); and %s." % [", ".join(DEPARTMENTS), NAME_LIMIT, ABOUT_LIMIT, LOOKS_ASK % [", true to those words", LOOKS_LIMIT]])
 		# (the captain's words asked for first, so each person is read from the Crew line before they're named: rule 4; not kept)
-		item = {"type": "object", "required": ["written", "department", "name", "about"],
-			"properties": {"written": {"type": "string"}, "department": {"type": "string", "enum": DEPARTMENTS}, "name": {"type": "string"}, "about": {"type": "string"}}}
+		item = {"type": "object", "required": ["written", "department", "name", "about", "looks"],
+			"properties": {"written": {"type": "string"}, "department": {"type": "string", "enum": DEPARTMENTS}, "name": {"type": "string"}, "about": {"type": "string"}, "looks": {"type": "string"}}}
 	else:
 		lines.append("The three heads of department, as rolled:\n%s" % "\n".join(rows))
-		lines.append("Give each, in that order, a \"name\" (at most %d letters) and \"about\": one short line on who they are aboard (at most %d letters)." % [NAME_LIMIT, ABOUT_LIMIT])
+		lines.append("Give each, in that order, a \"name\" (at most %d letters), \"about\": one short line on who they are aboard (at most %d letters), and %s." % [NAME_LIMIT, ABOUT_LIMIT, LOOKS_ASK % ["", LOOKS_LIMIT]])
 	var schema := {"title": "crew", "type": "object", "required": ["crew"],
 		"properties": {"crew": {"type": "array", "minItems": cards.size(), "maxItems": cards.size(), "items": item}}}
 	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(lines)}], "schema": schema}
@@ -119,6 +127,7 @@ static func read(ship: Dictionary, cards: Array, answer: Variant) -> Array:
 		depts[card["dept"]] = true
 		card["name"] = named
 		card["about"] = str(each.get("about", "")).strip_edges().left(ABOUT_LIMIT)
+		card["looks"] = str(each.get("looks", "")).strip_edges().left(LOOKS_LIMIT)
 		crew.append(card)
 	return crew
 
@@ -130,8 +139,8 @@ static func again_question(ship: Dictionary, crew: Array, card: Dictionary) -> D
 		lines.append("The captain's quick description of the crew: %s" % line(ship))
 	var others := crew.filter(func(c: Dictionary) -> bool: return str(c["id"]) != str(card["id"])).map(func(c: Dictionary) -> String: return "%s, head of %s" % [c["name"], c["dept"]])
 	lines.append("Already aboard: %s." % "; ".join(others))
-	lines.append("One more, someone new: the head of %s: %s; goes on about %s. Give a \"name\" (at most %d letters, unlike the others') and \"about\": one short line on who they are aboard (at most %d letters)." % [card["dept"], card["manner"], card["thing"], NAME_LIMIT, ABOUT_LIMIT])
-	var schema := {"title": "crew member", "type": "object", "required": ["name", "about"], "properties": {"name": {"type": "string"}, "about": {"type": "string"}}}
+	lines.append("One more, someone new: the head of %s: %s; goes on about %s. Give a \"name\" (at most %d letters, unlike the others'), \"about\": one short line on who they are aboard (at most %d letters), and %s." % [card["dept"], card["manner"], card["thing"], NAME_LIMIT, ABOUT_LIMIT, LOOKS_ASK % ["", LOOKS_LIMIT]])
+	var schema := {"title": "crew member", "type": "object", "required": ["name", "about", "looks"], "properties": {"name": {"type": "string"}, "about": {"type": "string"}, "looks": {"type": "string"}}}
 	return {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(lines)}], "schema": schema}
 
 
@@ -143,6 +152,7 @@ static func read_again(crew: Array, card: Dictionary, answer: Variant) -> Dictio
 	var next: Dictionary = card.duplicate()
 	next["name"] = named
 	next["about"] = str(answer.get("about", "")).strip_edges().left(ABOUT_LIMIT)
+	next["looks"] = str(answer.get("looks", "")).strip_edges().left(LOOKS_LIMIT)
 	return next
 
 
@@ -152,6 +162,7 @@ static func plain(cards: Array) -> Array:
 		var known: Dictionary = card.duplicate()
 		known["name"] = plain_name(card)
 		known["about"] = ""
+		known["looks"] = ""
 		return known)
 
 
@@ -171,11 +182,13 @@ static func called(game: Dictionary, who: String) -> String:
 	return ""
 
 
-## One of the crew in full, for a hover: their department, their line, and what code rolled of them.
+## One of the crew in full, for a hover: their department, their line, how they look, and what code rolled of them.
 static func details(card: Dictionary) -> String:
 	var lines := ["Head of %s." % card.get("dept", "a department")]
 	if str(card.get("about", "")).strip_edges() != "":
 		lines.append(str(card["about"]).strip_edges())
+	if str(card.get("looks", "")).strip_edges() != "":
+		lines.append("Looks: %s" % str(card["looks"]).strip_edges())
 	if card.has("manner"):
 		lines.append("%s. Goes on about %s." % [str(card["manner"]).capitalize(), card.get("thing", "nothing much")])
 	return "\n".join(lines)

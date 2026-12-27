@@ -126,3 +126,106 @@ func test_the_log_says_it_was_uncharted_and_each_name_once() -> void:
 	assert_str("\n".join(first["lines"])).contains("on no chart")
 	assert_str("\n".join(first["lines"])).contains("The captain named its star, and the system: Old Bell.")
 	assert_array(first["told"]["named"]).contains_exactly(["star"])
+
+
+## A found system with words that say code's labels, as the storyteller wrote them (llm-tuning.md, 26 Dec).
+func _worded(game_seed: int) -> Dictionary:
+	var sys: Dictionary = _found(game_seed)[1]
+	sys["words"] = {"done": ["star", "sky", "planets"], "star": "Uncharted 1 burns low.", "sky": "Far from Uncharted 10, and from Uncharted 1's light.",
+		"p1": "Uncharted 1 I hangs as a pale rock.", "p2": "Uncharted 1 II hangs as a pale rock, near Uncharted 1 I.", "x1": "A wreck drifting by Uncharted 1 II.",
+		"trouble": "Something's wrong round Uncharted 1.", "wrong:p2": "On Uncharted 1 II a keeper sulks.", "goal:p2": "Coax the keeper of Uncharted 1 II",
+		"title:p2": "The Keeper", "surface:p2": "Grey plains of Uncharted 1 II.", "bands:p3": ["cream", "sand", "rust"]}
+	sys["offers"] = range(5).map(func(i: int) -> Dictionary:
+		return {"name": "Lamp %d" % i, "what": "A lamp lit from Uncharted 1 II", "cost": "it dims near Uncharted 1", "from": ["Uncharted 1 II, an ice world", "its mood, eerie"]})
+	sys["jump_lines"] = ["Goodbye, Uncharted 1."]
+	var part: Dictionary = sys["trouble"]["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "")[0]
+	sys["trouble"]["invented"] = true  # (the storyteller's own kind and fault: a listed one is code's phrase, left alone)
+	part["fault"] = "the keeper of Uncharted 1 II"
+	part["ideas"] = [{"who": "c1", "idea": "Hail Uncharted 1 II's keeper.", "taken": false}]
+	part["tries"] = [{"attempt": "I hail Uncharted 1 II", "fit": "fair", "why": "Hailing Uncharted 1 II is fair.", "outcome": "works", "cost": {},
+		"told": "Uncharted 1 II answers.", "word": {"who": "c1", "says": "Uncharted 1 II heard us."}}]
+	return sys
+
+
+func test_naming_the_star_carries_the_name_into_the_systems_words() -> void:
+	var sys := _worded(3)
+	var part: Dictionary = sys["trouble"]["parts"].filter(func(p: Dictionary) -> bool: return str(p["at"]) != "")[0]
+	Galaxy.name_place(sys, "star", "Tamsin")
+	var words: Dictionary = sys["words"]
+	assert_str(words["star"]).is_equal("Tamsin burns low.")
+	assert_str(words["sky"]).is_equal("Far from Uncharted 10, and from Tamsin's light.")  # (whole names only; a possessive too)
+	assert_str(words["p2"]).is_equal("Tamsin II hangs as a pale rock, near Tamsin I.")
+	assert_str(words["x1"]).is_equal("A wreck drifting by Tamsin II.")
+	assert_str(words["trouble"]).is_equal("Something's wrong round Tamsin.")
+	assert_str(words["wrong:p2"]).is_equal("On Tamsin II a keeper sulks.")
+	assert_str(words["goal:p2"]).is_equal("Coax the keeper of Tamsin II")
+	assert_str(words["surface:p2"]).is_equal("Grey plains of Uncharted 1 II.")  # (the painter's: nothing's repainted)
+	assert_array(words["bands:p3"]).is_equal(["cream", "sand", "rust"])
+	assert_array(words["done"]).is_equal(["star", "sky", "planets"])
+	assert_str(sys["offers"][0]["what"]).is_equal("A lamp lit from Tamsin II")
+	assert_str(sys["offers"][4]["cost"]).is_equal("it dims near Tamsin")
+	assert_array(sys["offers"][2]["from"]).is_equal(["Tamsin II, an ice world", "its mood, eerie"])
+	assert_array(sys["jump_lines"]).is_equal(["Goodbye, Tamsin."])
+	assert_str(part["fault"]).is_equal("the keeper of Tamsin II")
+	assert_str(part["ideas"][0]["idea"]).is_equal("Hail Tamsin II's keeper.")
+	var t: Dictionary = part["tries"][0]
+	assert_str(t["told"]).is_equal("Tamsin II answers.")
+	assert_str(t["why"]).is_equal("Hailing Tamsin II is fair.")
+	assert_str(t["word"]["says"]).is_equal("Tamsin II heard us.")
+	assert_str(t["attempt"]).is_equal("I hail Uncharted 1 II")  # (the captain's own words, as written)
+
+
+func test_a_second_name_is_carried_from_the_name_it_then_had() -> void:
+	var sys := _worded(3)
+	Galaxy.name_place(sys, "star", "Tamsin")
+	Galaxy.name_place(sys, "star", "Tamsin's Rest")
+	assert_str(sys["words"]["star"]).is_equal("Tamsin's Rest burns low.")
+	assert_str(sys["words"]["sky"]).is_equal("Far from Uncharted 10, and from Tamsin's Rest's light.")
+	assert_str(sys["words"]["p2"]).is_equal("Tamsin's Rest II hangs as a pale rock, near Tamsin's Rest I.")  # (once each, never twice over)
+	Galaxy.name_place(sys, "star", "Tamsin's Rest")  # (the same name again changes nothing)
+	assert_str(sys["words"]["p2"]).is_equal("Tamsin's Rest II hangs as a pale rock, near Tamsin's Rest I.")
+
+
+func test_a_planets_own_name_swaps_only_its_own_label() -> void:
+	var sys := _worded(3)
+	Galaxy.name_place(sys, "p2", "Marrow")
+	assert_str(sys["words"]["p2"]).is_equal("Marrow hangs as a pale rock, near Uncharted 1 I.")
+	assert_str(sys["words"]["star"]).is_equal("Uncharted 1 burns low.")
+	assert_str(sys["words"]["wrong:p2"]).is_equal("On Marrow a keeper sulks.")
+	Galaxy.name_place(sys, "star", "Marrow Deep")  # (a longer name holding another's letters: the planet's stays its own)
+	assert_str(sys["words"]["p2"]).is_equal("Marrow hangs as a pale rock, near Marrow Deep I.")
+	Galaxy.name_place(sys, "p2", "Marrow Deep Minor")
+	Galaxy.name_place(sys, "star", "Bell")
+	assert_str(sys["words"]["p2"]).is_equal("Marrow Deep Minor hangs as a pale rock, near Bell I.")
+	assert_str(sys["words"]["star"]).is_equal("Bell burns low.")
+
+
+func test_a_charted_system_a_kept_resonance_and_the_log_keep_their_words() -> void:
+	var made := _found(3)
+	var home: Dictionary = made[0]["systems"][Galaxy.HOME]
+	home["words"] = {"done": ["star"], "star": "Home burns low."}
+	assert_bool(Galaxy.name_place(home, "star", "Mine")).is_false()
+	assert_str(home["words"]["star"]).is_equal("Home burns low.")
+	var sys := _worded(3)
+	for part in sys["trouble"]["parts"]:
+		part["state"] = "back"
+	var ship := {"name": "Moth"}
+	var game := {"galaxy": made[0], "ship": ship}
+	assert_bool(Resonance.pick(ship, sys, 3, 1)).is_true()
+	var entry := CaptainsLog.enter(game, sys)
+	var facts: Array = (entry["facts"] as Array).duplicate()
+	Galaxy.name_place(sys, "star", "Tamsin")
+	assert_str(sys["offers"][1]["what"]).is_equal("A lamp lit from Uncharted 1 II")  # (the one picked: the ship's words now)
+	assert_str(sys["offers"][0]["what"]).is_equal("A lamp lit from Tamsin II")
+	assert_str(ship["resonances"][0]["what"]).is_equal("A lamp lit from Uncharted 1 II")
+	assert_str(ship["resonances"][0]["cost"]).is_equal("it dims near Uncharted 1")
+	assert_str(entry["name"]).is_equal("Uncharted 1")  # (a record of the time)
+	assert_array(entry["facts"]).is_equal(facts)
+
+
+func test_only_whole_names_are_swapped() -> void:
+	var swaps := [["Uncharted 1 II", "Tamsin II"], ["Uncharted 1", "Tamsin"]]
+	assert_str(Galaxy.swap_names("Uncharted 10, Uncharted 12 and Uncharted 1.", swaps)).is_equal("Uncharted 10, Uncharted 12 and Tamsin.")
+	assert_str(Galaxy.swap_names("Uncharted 1 III, Uncharted 1 II; Uncharted 1's; (Uncharted 1)", swaps)).is_equal("Tamsin III, Tamsin II; Tamsin's; (Tamsin)")
+	assert_str(Galaxy.swap_names("ReUncharted 1 and uncharted 1", swaps)).is_equal("ReUncharted 1 and uncharted 1")  # (case as written)
+	assert_str(Galaxy.swap_names("", swaps)).is_equal("")

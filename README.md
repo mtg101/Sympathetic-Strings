@@ -14,7 +14,7 @@ Your ship keeps the log. When you get home, the voyage becomes a web page you ca
 
 A personal exploration, built with Claude Code, following on from [When All Is Said and Done](https://github.com/mtg101/WAISAD). Progress is in the [devlog](https://mtg101.github.io/Sympathetic-Strings/).
 
-The whole loop can be played (26 Dec 2026): craft a ship, fly a system, put its trouble right, jump to the next. How the models are asked has had one round of tuning; a second is under way.
+The whole loop can be played (26 Dec 2026): craft a ship, fly a system, put its trouble right, jump to the next. How the models are asked has had two rounds of tuning.
 
 **Your ship**
 
@@ -36,7 +36,7 @@ The whole loop can be played (26 Dec 2026): craft a ship, fly a system, put its 
 
 **Next**
 
-- A second round of tuning how the storyteller and the painter are asked, then a play of everything built.
+- A play of everything built.
 - Not built yet: turning for home, and the captain's log as a web page to share.
 
 ## The documents

@@ -83,6 +83,19 @@ func test_the_question_holds_the_ships_words_and_the_answer_reads_as_four_slider
 	assert_array(ShipMoves.bob_read("seven")).is_empty()
 
 
+## The engines' ask is given the sheet's How it travels as the captain wrote it, when there is one (the second
+## tuning round, 27 Dec 2026: kept for the engines; the bob's ask was given it too, no better, and put back).
+func test_the_engines_question_holds_how_it_travels_as_written_and_the_bobs_does_not() -> void:
+	var sheet := {"personality": "Serene", "travel": "  Glides inside a bubble of blue light "}
+	var ship := {"name": "Pearl", "description": "A perfect sphere of deep blue enamel.", "sheet": sheet}
+	var asked := str(ShipMoves.engines_question(ship)["messages"][1]["content"])
+	assert_str(asked).contains("A perfect sphere of deep blue enamel.")
+	assert_str(asked).contains("How it travels, in the captain's words: Glides inside a bubble of blue light\n")
+	assert_str(str(ShipMoves.bob_question(ship)["messages"][1]["content"])).not_contains("Glides inside")
+	sheet.erase("travel")
+	assert_str(str(ShipMoves.engines_question(ship)["messages"][1]["content"])).not_contains("How it travels")  # (none written: not said)
+
+
 func test_the_engines_colour_is_a_name_or_the_players_own_and_their_style_follows_it() -> void:
 	assert_str(ShipMoves.engine_written("amber", "plume")).is_equal("amber")  # (the plain plume isn't written: older strings as they were)
 	assert_str(ShipMoves.engine_written("amber", "rings")).is_equal("amber:rings")

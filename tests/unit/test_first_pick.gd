@@ -63,6 +63,36 @@ func test_the_engines_are_chosen_from_the_ships_words_greyed_out_meanwhile_then_
 	assert_str(moving.engines_pick_note.text).is_empty()
 
 
+## The engines are chosen from How it travels too (the second tuning round, 27 Dec 2026): the ask holds the
+## line as written, and a changed line asks again; the bob, which isn't given it, is not asked again.
+func test_a_changed_how_it_travels_asks_for_the_engines_again_and_not_the_bob() -> void:
+	var asked := []
+	var bobs := []
+	FakeWords.answers["ship engines"] = func(messages: Array, _s: Dictionary) -> Variant:
+		asked.append(str(messages[1]["content"]))
+		return {"colour": "amber", "style": "rings"}
+	FakeWords.answers["ship bob"] = func(messages: Array, _s: Dictionary) -> Variant:
+		bobs.append(str(messages[1]["content"]))
+		return {"hover": 5, "quickness": 5, "lean": 5, "sway": 5}
+	var moving: Node = yard.strip.moving
+	yard.fields["travel"].text = "Darts about, a green line behind it"
+	yard.strip.go_to_look()  # (the look asks for the engines and the bob early)
+	await _until(func() -> bool: return not moving.busy() and asked.size() == 1 and bobs.size() == 1)
+	assert_str(asked[0]).contains("How it travels, in the captain's words: Darts about, a green line behind it")
+	assert_str(bobs[0]).not_contains("Darts about")
+	yard.strip.go_to_engines()
+	await _until(func() -> bool: return not moving.busy())
+	assert_int(asked.size()).is_equal(1)  # (the same words: not asked again)
+	yard.fields["travel"].text = "Swims, leaving gold bubbles"
+	yard.strip.go_to_engines()
+	await _until(func() -> bool: return not moving.busy() and asked.size() == 2)
+	assert_int(asked.size()).is_equal(2)
+	assert_str(asked[1]).contains("Swims, leaving gold bubbles")
+	yard.strip.go_to_moves()
+	await _until(func() -> bool: return not moving.busy())
+	assert_int(bobs.size()).is_equal(1)
+
+
 func test_a_pick_made_while_its_asked_is_kept_and_an_answer_off_the_lists_changes_nothing() -> void:
 	FakeTime.scale = 1.0
 	FakeTime.overrides = {"words": 0.05, "words_load": 0.0}

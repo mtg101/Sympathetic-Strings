@@ -104,6 +104,6 @@ func show_ship(ship: Dictionary, stages: Array) -> void:
 			for person: Dictionary in ship.get("crew", []):
 				var face := Face.new(FACE)
 				face.show_face(Portrait.path(person), Portrait.initial(person), str(person.get("portrait_of", "")))
-				Style.tip(face, str(person.get("about", "")), "%s, %s" % [person.get("name", ""), person.get("dept", "")])
+				Style.tip(face, "\n".join([str(person.get("about", "")), str(person.get("looks", ""))].filter(func(line: String) -> bool: return line != "")), "%s, %s" % [person.get("name", ""), person.get("dept", "")])
 				face.mouse_filter = Control.MOUSE_FILTER_STOP
 				row.add_child(face)

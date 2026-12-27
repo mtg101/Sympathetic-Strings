@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 ## and never over words typed while it was being written.
 
 const RandomShip = preload("res://scripts/ship/random_ship.gd")
+const TravelTake = preload("res://scripts/ship/travel_take.gd")
 const StartingShips = preload("res://tests/starting_ships.gd")
 const ShipSheet = preload("res://scripts/ship/ship_sheet.gd")
 const FakeTime = preload("res://scripts/ai/fake_time.gd")
@@ -52,8 +53,45 @@ func test_code_rolls_the_makings_the_same_seed_the_same() -> void:
 		assert_bool(RandomShip.ODDITIES.has(rolled["oddity"])).is_true()
 		assert_int(str(rolled["letter"]).length()).is_equal(1)
 		assert_bool(RandomShip.CREWS.has(rolled["crew"])).is_true()  # (who's aboard is code's roll too)
+		assert_bool(RandomShip.TRAVELS.has(rolled["travel"])).is_true()
+		assert_bool(RandomShip.MOVES.has(rolled["moves"])).is_true()  # (the way it moves, and the colour of what's seen on its way)
+		assert_bool(TravelTake.COLOURS.has(rolled["colour"])).is_true()
 		seen[RandomShip.said(rolled)] = true
 	assert_int(seen.size()).is_greater(36)  # (forty rolls, nearly all different ships)
+
+
+## The way it moves and its colour were rolled last (the second tuning round, 27 Dec 2026): a seed's earlier
+## rolls are as they were measured before them (reports/random_ship/tune-1.md, seed 1).
+func test_the_newer_rolls_leave_a_seeds_older_rolls_as_they_were() -> void:
+	var rolled := RandomShip.ingredients(1)
+	assert_str(rolled["shape"]).is_equal("a tuning fork")
+	assert_str(rolled["material"]).is_equal("green bottle glass and rust-brown iron")
+	assert_str(rolled["letter"]).is_equal("A")
+	assert_str(rolled["travel"]).is_equal("slow glowing motes left hanging behind it")
+	var moves := {}
+	var colours := {}
+	for roll_seed in 40:
+		moves[RandomShip.ingredients(roll_seed)["moves"]] = true
+		colours[RandomShip.ingredients(roll_seed)["colour"]] = true
+	assert_int(moves.size()).is_greater(8)  # (dice, not one favourite: seven of ten "It glides" was the fault)
+	assert_int(colours.size()).is_greater(5)
+
+
+## How it travels is worded from code's rolls: the way it moves, what's seen on its way and that sight's
+## colour are each handed over, the ask names all three, and no list of colours is left for the model to
+## pick from (it picked the first, red, six times in ten: llm-tuning.md).
+func test_the_way_it_moves_and_its_colour_are_codes_rolls_and_the_ask_uses_them() -> void:
+	var rolled := RandomShip.ingredients(7)
+	var said := str(RandomShip.question(rolled)["messages"][-1]["content"])
+	assert_str(said).contains("- How it moves: %s\n" % rolled["moves"])
+	assert_str(said).contains("- On its way: %s\n" % rolled["travel"])
+	assert_str(said).contains("- The colour of that: %s\n" % rolled["colour"])
+	assert_str(said).contains("beginning with its \"How it moves\" roll, then its \"On its way\" roll in its \"The colour of that\" roll")
+	for colour: String in TravelTake.COLOURS:
+		if colour != rolled["colour"]:
+			assert_bool(said.contains(" %s," % colour) or said.contains(" %s)" % colour)).override_failure_message("the ask still lists %s" % colour).is_false()
+	var plain := RandomShip.plain(said)  # (the fake words model's ship is made of the same rolls)
+	assert_str(plain["travel"]).is_equal("%s, with %s, in %s" % [str(rolled["moves"]).capitalize(), rolled["travel"], rolled["colour"]])
 
 
 func test_no_shape_is_a_ready_written_ships_own() -> void:

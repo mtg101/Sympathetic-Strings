@@ -640,7 +640,7 @@ func _build_ui() -> void:
 			"sheet": {"travel": (fields["travel"] as WordsField).text.strip_edges()}}
 	strip.moving.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(),
-			"sheet": {"personality": (fields["personality"] as WordsField).text.strip_edges()}}
+			"sheet": {"personality": (fields["personality"] as WordsField).text.strip_edges(), "travel": (fields["travel"] as WordsField).text.strip_edges()}}
 	strip.crewing.ship_for = func() -> Dictionary:
 		return {"name": name_field.text.strip_edges(), "description": description.text.strip_edges(), "sheet": {"crew": (fields["crew"] as WordsField).text.strip_edges()}}
 	strip.started.connect(func() -> void:

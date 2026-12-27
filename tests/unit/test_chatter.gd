@@ -55,11 +55,18 @@ func test_code_rolls_three_heads_of_department_and_the_words_model_only_names_th
 	assert_str(asked).contains("singing pipes").contains("The head of %s" % cards[0]["dept"])
 	assert_bool(q["schema"]["properties"]["crew"]["items"]["properties"].has("department")).is_false()
 	assert_int(int(q["schema"]["properties"]["crew"]["minItems"])).is_equal(Crew.COUNT)
+	assert_array(q["schema"]["properties"]["crew"]["items"]["required"]).contains(["looks"])  # (how each looks, for the painter)
+	assert_str(asked).contains("\"looks\"").contains("at most %d letters" % Crew.LOOKS_LIMIT)
 	var ship := SHIP.duplicate(true)
 	var named := [{"name": "Ansel", "about": "x"}, {"name": "Brin", "about": "y"}, {"name": "Calla", "about": "z"}]
 	assert_array(Crew.read(ship, cards, {"crew": [named[0], {"name": "ansel", "about": "y"}, named[2]]})).is_empty()  # (two the same name)
 	ship["crew"] = Crew.read(ship, cards, {"crew": named})
 	assert_str(str(ship["crew"][1]["name"])).is_equal("Brin")
+	assert_str(str(ship["crew"][1]["looks"])).is_empty()  # (no looks given: none kept, and they're painted as before)
+	var seen: Dictionary = Crew.read(ship, cards, {"crew": [named[0], named[1].merged({"looks": " A wiry old woman. " + "x".repeat(200)}), named[2]]})[1]
+	assert_int(str(seen["looks"]).length()).is_equal(Crew.LOOKS_LIMIT)  # (kept, cut at its limit: rule 1)
+	assert_str(Crew.details(seen)).contains("Looks: A wiry old woman.")
+	assert_str(Crew.details(ship["crew"][1])).not_contains("Looks")
 	assert_str(str(ship["crew"][1]["dept"])).is_equal(str(cards[1]["dept"]))  # (the department's code's)
 	var game := {"ship": ship}
 	assert_str(Crew.called(game, "c2")).is_equal("Brin")
@@ -75,7 +82,7 @@ func test_a_written_crew_line_has_the_words_model_pick_departments_from_codes_ni
 	written["sheet"]["crew"] = "My sister Odile flies her; an old cook; a doctor who hates space"
 	var cards := Crew.rolled(Crew.seed_of(written))
 	var q := Crew.question(written, cards)
-	assert_str(str(q["messages"][1]["content"])).contains("My sister Odile flies her").contains("no department twice")
+	assert_str(str(q["messages"][1]["content"])).contains("My sister Odile flies her").contains("no department twice").contains("\"looks\"")
 	assert_array(q["schema"]["properties"]["crew"]["items"]["properties"]["department"]["enum"]).is_equal(Crew.DEPARTMENTS)
 	var picked := [{"department": "the bridge", "name": "Odile", "about": "x"}, {"department": "the galley", "name": "Pell", "about": "y"}, {"department": "medical", "name": "Dr Ro", "about": "z"}]
 	var crew := Crew.read(written, cards, {"crew": picked})
@@ -92,6 +99,8 @@ func test_a_written_crew_line_has_the_words_model_pick_departments_from_codes_ni
 	assert_str(str(Crew.again_question(written, crew, next)["messages"][1]["content"])).contains("Odile, head of the bridge").contains("head of the galley")
 	assert_dict(Crew.read_again(crew, next, {"name": "odile", "about": "x"})).is_empty()  # (another's name)
 	assert_str(str(Crew.read_again(crew, next, {"name": "Fenn", "about": "New."})["name"])).is_equal("Fenn")
+	assert_str(str(Crew.read_again(crew, next, {"name": "Fenn", "about": "New.", "looks": "A tall thin robot"})["looks"])).is_equal("A tall thin robot")
+	assert_array(Crew.again_question(written, crew, next)["schema"]["required"]).contains(["looks"])
 
 
 func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_with_the_ship() -> void:
@@ -109,7 +118,9 @@ func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_
 	await _until(func() -> bool: return stage.made())
 	assert_str(stage.cards[0]["name"].text).is_equal("Ansel")
 	assert_str(stage.cards[0]["dept"].text).contains("HEAD OF")
-	assert_str(stage.cards[0]["name"].tooltip_text).contains("Goes on about").contains("Keeps to the job")  # (hover a card: all of them)
+	assert_str(stage.cards[0]["name"].tooltip_text).contains("Goes on about").contains("Keeps to the job").contains("Looks: A sturdy person")  # (hover a card: all of them)
+	assert_str(stage.cards[0]["looks"].text).is_equal("A sturdy person of middle years")  # (how they look: the storyteller's, to type over)
+	assert_bool(stage.cards[0]["looks"].editable).is_true()
 	stage.cards[1]["name"].text = "Old Marrow"
 	stage.cards[1]["name"].text_changed.emit("Old Marrow")  # (typed over)
 	stage.cards[2]["again"].pressed.emit()  # (someone else)
@@ -117,6 +128,7 @@ func test_the_yards_crew_step_finds_three_to_type_over_or_ask_again_and_they_go_
 	await _until(func() -> bool: return not stage.busy())
 	var ship: Dictionary = yard.ship_from_fields()
 	assert_array(ship["crew"].map(func(c: Dictionary) -> String: return str(c["name"]))).is_equal(["Ansel", "Old Marrow", "Fenn"])
+	assert_str(str(ship["crew"][2]["looks"])).is_equal("A lanky young person")  # (their looks go with the ship)
 	var asks: int = Game.makers.words.asked.size()
 	yard.strip.go_to_crew()  # (the same words: nobody asked for again)
 	assert_int(Game.makers.words.asked.size()).is_equal(asks)

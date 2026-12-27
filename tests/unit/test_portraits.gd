@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 # gdlint: disable=max-line-length
 ## The crew's portraits (crew/portrait.gd, crew/face.gd, yard/crew_stage.gd), on the fake painter:
-## what one's painted from (the person's name, department and line, the captain's Crew line and the ship's own
-## words, as written, in code's frame); one due again when its person's typed over, tried only so often; the
+## what one's painted from (the person's looks, name, department and line and the captain's Crew line, as
+## written, in code's frame; someone with no looks as before there were any); one due again when its person's typed over, tried only so often; the
 ## yard's Crew step paints the three one at a time behind a stand-in, and they go with the ship beside its save;
 ## in flight the faces kept are shown on the channel and the Ship panel, and none is ever painted there.
 
@@ -48,6 +48,12 @@ func test_a_portrait_is_asked_for_from_the_persons_card_and_the_captains_words_a
 	assert_bool(bool(ask["cut"])).is_false()  # (kept whole: a face on its ground, not cut out)
 	assert_int(int(ask["width"])).is_equal(Portrait.SIDE)
 	assert_int(int(Portrait.ask(SHIP, card)["seed"])).is_equal(int(ask["seed"]))  # (the same person, the same face)
+	assert_str(str(ask["prompt"])).starts_with("A head-and-shoulders portrait of one person, alone, facing the viewer: Old Marrow")  # (no looks kept: as before there were any)
+	var seen := card.merged({"looks": "A broad old whaler, grey-bearded."})
+	assert_str(str(Portrait.ask(SHIP, seen)["prompt"])).starts_with("A head-and-shoulders portrait of A broad old whaler, grey-bearded, alone, facing the viewer: Old Marrow, the head of the galley. Feeds")  # (their looks first, as written)
+	assert_int(int(Portrait.ask(SHIP, seen)["seed"])).is_equal(int(ask["seed"]))  # (the looks change the words, not whose face it is)
+	assert_str(Portrait.words(seen)).is_not_equal(Portrait.words(card))  # (looks typed over: a new portrait's due)
+	assert_str(Portrait.words(card)).is_equal("Old Marrow|the galley|Feeds everyone, forgives no one")  # (a portrait from before looks is still theirs)
 	var plain: Dictionary = Crew.plain([card])[0]
 	assert_str(str(Portrait.ask({"name": "X", "description": "A ship."}, plain)["prompt"])).contains("someone, the head of the galley").not_contains("The crew, in")
 	assert_str(Portrait.initial(plain)).is_equal("G")  # (known by their department: its letter)
@@ -92,7 +98,7 @@ func test_the_yards_crew_step_paints_each_face_one_at_a_time_and_they_go_with_th
 	await _until(func() -> bool: return stage.made() and not stage.painting())
 	var painted: int = Game.makers.painter.asked.size()
 	assert_int(painted).is_equal(from + Crew.COUNT)  # (three, no more: rule 1)
-	assert_str(str(Game.makers.painter.asked[from]["prompt"])).contains("Ansel").not_contains("singing pipes")  # (the person, not the ship)
+	assert_str(str(Game.makers.painter.asked[from]["prompt"])).contains("Ansel").contains("portrait of A sturdy person of middle years, alone").not_contains("singing pipes")  # (the person and their looks, not the ship)
 	for i in Crew.COUNT:
 		assert_bool(FileAccess.file_exists(str(stage.people[i]["portrait"]))).is_true()
 		assert_bool(stage.cards[i]["face"].picture.visible).is_true()
@@ -105,6 +111,12 @@ func test_the_yards_crew_step_paints_each_face_one_at_a_time_and_they_go_with_th
 	await _until(func() -> bool: return not stage.painting())
 	assert_int(Game.makers.painter.asked.size()).is_equal(painted + 1)
 	assert_str(str(Game.makers.painter.asked[-1]["prompt"])).contains("Old Marrow")
+	stage.cards[0]["looks"].text = "A small brass automaton"
+	stage.cards[0]["looks"].text_changed.emit("A small brass automaton")  # (their looks typed over: painted again from them)
+	stage.cards[0]["looks"].text_submitted.emit("A small brass automaton")
+	await _until(func() -> bool: return not stage.painting())
+	assert_str(str(Game.makers.painter.asked[-1]["prompt"])).contains("portrait of A small brass automaton, alone").contains("Ansel")
+	painted += 1
 	stage.cards[2]["again"].pressed.emit()  # (someone else: their own face)
 	await _until(func() -> bool: return not stage.busy() and not stage.painting())
 	assert_str(str(Game.makers.painter.asked[-1]["prompt"])).contains("Fenn")

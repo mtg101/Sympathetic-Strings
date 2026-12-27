@@ -288,7 +288,7 @@ func open_bob() -> void:
 ## The Engines stage opened (or the Look, which asks for this early): their colour and style chosen from the ship's words, the same way.
 func open_engines() -> void:
 	var ship: Dictionary = ship_for.call()
-	engines_first.open(self, "ship engines", _of(ship), ShipMoves.engines_question(ship), func(data: Variant) -> bool:
+	engines_first.open(self, "ship engines", _engines_of(ship), ShipMoves.engines_question(ship), func(data: Variant) -> bool:
 		var read := ShipMoves.engines_read(data)
 		if read.is_empty():
 			return false
@@ -321,6 +321,13 @@ static func _of(ship: Dictionary) -> String:
 	if str(ship.get("description", "")).strip_edges() == "":
 		return ""
 	return "%s\n%s\n%s" % [ship.get("name", ""), ship.get("description", ""), ship.get("sheet", {}).get("personality", "")]
+
+
+## The words the engines are chosen from: those, and the How it travels line (engines_question's), so a
+## changed line asks again (first_pick.gd).
+static func _engines_of(ship: Dictionary) -> String:
+	var of := _of(ship)
+	return of if of == "" else "%s\n%s" % [of, str(ship.get("sheet", {}).get("travel", "")).strip_edges()]
 
 
 ## Whether anything here is being set from the ship's words now.

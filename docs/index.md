@@ -30,6 +30,26 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-27: A second tuning round, on Russell's picks
+
+The first round left a list of small faults, each to be picked up only if it showed in play. Russell picked seven of them anyway, but only once each came with a remedy he could say yes or no to: "7 of 10 did this last time" isn't a question anyone can answer. Same rules as before: each change made once, measured on the first round's seeds, kept only if better.
+
+Kept:
+
+- **The ship's AI speaks as one of the voices aboard.** Told it's a character on the channel and never describes the scene, it narrates in 6 of its 21 messages where it did in 13.
+- **Each of the crew has a line on how they look,** written by the storyteller with their name and given to the painter. Their own line shows in 14 of 21 portraits (was 7), and the same dark-haired thirty-something face went from 16 to 7 of 19. The cost: only 11 of 21 are head and shoulders now (was 18), so faces are smaller.
+- **The engines are chosen from How it travels too.** Their colour or style follows that line on 6 of 12 ships (was 2).
+- **The random ship's dice pick how it moves and the colour of what's seen on its way.** Travel lines beginning "It glides" went from 5 of 10 (7 in the first round) to none, and red from 4 (6) to 1. Three or four lines now read as the rolls set end to end.
+- **A found place's new name is carried into its words.** A third of a found system's planet descriptions said "Uncharted 1 II", which went stale the moment the captain named the star. Code now swaps the old name for the new in that system's descriptions, troubles and unpicked offers (the name is a fact, and code's to keep). The log and the captain's own typed tries stay as written.
+
+Put back:
+
+- **The judge's sentence on vague tries.** The fault didn't show: the unchanged judge marked the vague try poor 5 times in 5, where the first round had it fair 4 in 5 on the same ask. The storyteller words the systems differently each run, and that alone swings the mark; five marks can't settle it.
+- **The bob and the Look given How it travels.** The bob was no better; the Look put what's seen on the ship's way onto its hull.
+- **The wormhole's reading asked part by part.** Worse for the second time (wrong "spoken of" marks 2 → 22), so it isn't tried again without something seen in play.
+
+What was learned: of nine changes, five were kept and four put back. The asks that improved were the ones given something new to go on (a line they hadn't seen, a roll of the dice), not the ones reworded. Next is Russell's play.
+
 ## 2026-12-26: The docs, tidied
 
 The concept had grown to nearly eight thousand words, every decision added where it was made. It's now two pages: `concept.md` is the game in brief, and `concept-details.md` keeps every decision as it was made, with its date, under matching headings. Decisions go in the second from now on; the first changes only when the shape of the game does.
@@ -63,7 +83,7 @@ What was kept:
 
 What was put back: the wormhole's reading, the yard's three first choices (Look, Engines, the bob), the crew's portraits, and an uncharted system's planets. The portraits were the plainest lesson: moving the word "crew" to the front of the painter's ask put caps and name tags on everyone. And telling the model a found system's planets have no names took code's label out of their looks (14 → 0 of 41), but turned eighteen of them into fragments.
 
-What was learned: the faults the plan feared mostly weren't there (the judge doesn't lean to good, a repeat is never judged good, no reply in several hundred failed its form), and several changes moved a fault rather than removing it. What each job left is listed in the plan's Tuning section, to be picked up only if it shows in play. Next is that play.
+What was learned: the faults the plan feared mostly weren't there (the judge doesn't lean to good, a repeat is never judged good, no reply in several hundred failed its form), and several changes moved a fault rather than removing it. What each job left is listed in the plan's Known faults section, to be picked up only if it shows in play. Next is that play.
 
 ## 2026-12-26: The storyteller invents troubles
 

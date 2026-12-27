@@ -274,9 +274,14 @@ static func bob_question(ship: Dictionary) -> Dictionary:
 
 
 ## The question for the words model: the engines' colour and style to start with, for this ship, from its
-## captain's words (rule 3: picked on code's lists). {messages, schema}
+## captain's words (rule 3: picked on code's lists): its name, description and manner, and the sheet's How it
+## travels as written, when there is one (where a captain says what's behind a ship: the second tuning round,
+## 27 Dec 2026; the bob's ask and the look's were given it too, no better, and put back). {messages, schema}
 static func engines_question(ship: Dictionary) -> Dictionary:
 	var lines := [_ship_lines(ship)]
+	var travel := str(ship.get("sheet", {}).get("travel", "")).strip_edges()
+	if travel != "":
+		lines.append("How it travels, in the captain's words: %s" % travel)
 	lines.append("Choose the colour of its engines' glow (\"none\" for a ship with no engines, one that drifts, sails or swims): %s." % ", ".join(ENGINES.keys()))
 	var styles := []
 	for id: String in STYLES:
