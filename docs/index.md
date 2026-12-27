@@ -7,6 +7,20 @@ title: Devlog
 
 Notes on building [Sympathetic Strings](https://github.com/mtg101/Sympathetic-Strings), newest first. Screenshots, clips and short music excerpts go in `docs/media/`.
 
+Sympathetic Strings is a game where you describe a spaceship and it's built for you, then fly it through wormholes into star systems made by AI as you arrive, each with its own music that something has broken; all the AI runs on your own PC. What the game is, in full: the [concept](https://github.com/mtg101/Sympathetic-Strings/blob/main/concept.md).
+
+**Words used here**
+
+- **The storyteller,** also "the 9B" or "the words model": a 9-billion-parameter language model, `qwen3.5:9b`, run on the PC through Ollama. It writes the words.
+- **The painter:** FLUX.2 Klein, which paints the pictures. **The shaper:** TRELLIS.2, which makes a 3D model from a picture (TripoSR was a quicker, rougher one, tried and taken out). **The composer:** ACE-Step 1.5, which makes the music; "lego" is its way of adding one part onto what's there.
+- **The card:** the PC's one 12 GB graphics card, which every model shares, one at a time.
+- **The yard:** the screen where the ship is made, in stages.
+- **The Here page:** the panel about the place the ship is at.
+- **The keynote:** the one thing that makes a ship that ship, with its cost, in the player's own words. **A resonance:** something a system leaves in the ship when it's put right.
+- **The fakes,** or stand-ins: code that answers in place of each model, so the tests run without them.
+- **WAISAD and KTBT:** two earlier games this one grew from.
+- **Rule 2, rule 4 and so on:** the [golden rules](https://github.com/mtg101/Sympathetic-Strings/blob/main/golden-rules.md) every change is checked against. **The golden-rule reviewer:** a helper that reads a change against them without having seen the work.
+
 <!-- New entries go at the top, under this line. Template:
 
 ## YYYY-MM-DD: Short title
@@ -15,6 +29,16 @@ What changed, what was learned, what's next.
 
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
+
+## 2026-12-26: The docs, tidied
+
+The concept had grown to nearly eight thousand words, every decision added where it was made. It's now two pages: `concept.md` is the game in brief, and `concept-details.md` keeps every decision as it was made, with its date, under matching headings. Decisions go in the second from now on; the first changes only when the shape of the game does.
+
+A new page, `ai-setup.md`, is written for a stranger's AI assistant: asked to set the game up on someone's PC, it's told what to ask first, what order to work in, how to check each step and when to stop. The facts (links, versions, file names) stay in `running-it.md`, so there's one place to keep right.
+
+Three reviewers then read every doc against the others and against the code. What they found was mostly the docs still describing the first cut of things since replaced. Two golden rules were among them, and are reworded to the game as built: rule 2 no longer promises a thing coming closer as a dot, a flat picture and a rough shape (never built), and says to show a placeholder and how long; rule 4 no longer says the AI reads the ship's words into its sheet (the player types the sheet). And the ship has no voice anywhere now: every mention of it speaking aloud, being spoken to, or the log being read aloud is out (Russell).
+
+This page changed too: a list of the words it uses, the day's one long entry split into its own, and short entries for decisions it had never recorded.
 
 ## 2026-12-26: Grey means grey
 
@@ -41,6 +65,28 @@ What was put back: the wormhole's reading, the yard's three first choices (Look,
 
 What was learned: the faults the plan feared mostly weren't there (the judge doesn't lean to good, a repeat is never judged good, no reply in several hundred failed its form), and several changes moved a fault rather than removing it. What each job left is listed in the plan's Tuning section, to be picked up only if it shows in play. Next is that play.
 
+## 2026-12-26: The storyteller invents troubles
+
+**The 9B invents troubles.** Until now what had gone wrong in a system, and the thing at fault at each place, were picked from two lists in code. Now the storyteller makes them up, once a system, from two words rolled by code's dice ("a lighthouse" and "silt") and what's actually there; code still decides where the lost parts are and keeps every fact, and the lists stand whenever the answer is no use. Measured on eight systems against the lists on the same seeds: the first wording gave nothing but broken machines, so the ask now wants one place with someone who can answer back; after that half the places had a keeper, a crew or a creature. Two answers in eight are still too long-winded and fall back to the lists.
+
+Next: Russell's play of everything built today.
+
+## 2026-12-26: Found systems are better
+
+**Found systems are better.** A system reached through a Resonance wormhole is now uncharted. The storyteller is asked for no names there, so it arrives as "Uncharted 1" with numbered planets, and the Here page has a box to name its star and each place. The captain's names are kept as written and show at once in space, on the maps, in the log and on the channel; planets still numbered follow the star's new name. And a found system offers five resonances where another offers three. Code decides all of it (which systems are uncharted, how many offers); the storyteller still only words things.
+
+## 2026-12-26: The crafting review, finished
+
+**Larger previews.** Five small tiles were hard to tell apart. The wormhole take you point at or pick now plays large where the ship is, opening again each time; the way of travelling shows on your own ship in the yard, setting off and arriving in time with the tiles.
+
+**Facing and engines on sliders.** The turn buttons and the four arrows went. Russell's trouble with them: the arrows were confusing, and the engines couldn't go front to back. Now the view swings behind the ship at the Engines stage, a brass arrow marked Nose shows which way it flies, one slider turns the ship, and three place the glow: across, up, and along from nose to tail.
+
+**Nothing made after launch.** With every stage done before launch, the code that made a ship's shape, hum, wormhole take, crew and faces in flight for one that left early came out, with its tests. A ship whose maker failed in the yard flies without that thing (Russell, 26 Dec).
+
+## 2026-12-26: Ideas dropped
+
+Russell cut four ideas from the plan, so they stop being carried from list to list: the ship's own theme inside each system's music; crossroads, systems with four or five wormholes (a crossroads is the easier system to find, not the rarer); the next system's theme leaking through near a wormhole, to choose by ear; and a spoken voice for the ship, with the log read aloud. In the voice's place, the ship's AI is to behave as the personality written for it says, on the channel and when a trouble's dealt with.
+
 ## 2026-12-26: The crew have ideas
 
 The Deal with it screen, where the captain types what to try at a place in trouble, now has the crew on it. Each head of department offers one idea of their own, on a card with their portrait; press a card and it's tried as theirs. The local model words the ideas from the ship as the player wrote it, the place, what's been tried and who each person is; code gives each of the three a different approach by its dice ("sly", "by the book", "asking it nicely"), so they don't all say the same thing. An idea taken is a try like any other: the same judge, the same dice, no better odds. The talk, the ship's channel and the captain's log all say whose idea it was.
@@ -49,11 +95,31 @@ When the try is the captain's own, one of the crew says a line about it under th
 
 One live look on six ships before anyone's played it: eighteen ideas, none useless, about two seconds for the three. The Patient Whaler's grumpy navigator: "Sing that lost whale-song back through our pipes; maybe the old sadness will calm whatever is scared in the frame." The judge marked seven of the eighteen good and ten fair, against fair every time for a plain "go closer and scan it", so the crew's ideas are a little better than not thinking, and not a way to win without thinking. Whether they stop the captain having ideas of their own is for the first play to say.
 
-## 2026-12-26: The crew have faces
+## 2026-12-26: Every stage before launch
 
-Each of a ship's three heads of department now has a portrait. The painter (the same local model that paints the ship) makes one from the person's name, department and line, the captain's Crew line and the ship's own words, each as written, about five seconds apiece. They're painted in the yard's Crew stage, one at a time, with the person's initial on a dark square until each arrives; type over someone or ask for someone else and that face is painted again. In flight every line on the ship's channel has its speaker's face beside it (the ship's own lines carry the ship's picture), and the Ship panel shows the three. A ship launched without faces, or a journey from before today, gets them in flight when the graphics card is free.
+**Every stage before launch.** The third job. Launch used to work at any moment, with a question ("Finish it for me and launch") and the rest made as you flew. Now each stage's Next stays grey till the stage has its choice, the stage names tick as they're done, and Launch lights only after the last, its tip listing what's left till then. Shape is the one real wait: the stages after it are fitted to the finished shape, so they wait for it, and the stage counts down from about a minute (Russell: rule 2 is about the game once it starts). In Hum, Movement and Wormhole the first take is picked for you, as the first picture always was. A stage whose model can't answer still counts, with what the ship flies with instead said on the stage (the yard's own ship, the plain hum), so a missing model never blocks launch for good. New pictures from new words send every later stage round again; a changed Hum line re-makes only the hum.
 
-A try-out sheet of 21 portraits (the six ready-written ships' crews, plus a robot, a cat and a swarm of fireflies) came out as one consistent set of faces with no lettering. Its fault: the ship itself got into six of them, a ring round the head or a whale under the chin. One reworded ask, with the ship's words first, made that twelve, so the first wording is kept and the rest waits for the tuning round.
+## 2026-12-26: A random ship to start from; the words first, then the crafting
+
+**A random ship to start from.** The first of those jobs. A new game no longer opens on the Patient Whaler with a list of five others: it opens on a ship rolled from the dice and written by the storyteller, the fields greyed out and marked "Writing…" for the moment that takes (Russell's change on trying it: a plain ship that then changed under you read wrong). If the storyteller can't answer, code's own plain ship from the same roll is there instead. One button, Another ship, writes a different one. The six ready-written ships live on in the tests, where every measure so far was made on them.
+
+**The words first, then the crafting.** The second job. The yard used to show everything at once: the fields down the left, the ship, and the stages squeezed under it. Now it opens on the words alone. Craft my ship folds them into a narrower page, like the ship's page in the game, with a line for each of the eight stages that ticks and fills in as that stage is done, and the stages get the width that frees. A button goes back to the words; crafting again carries on where it was, and only a changed description paints the pictures again.
+
+The README's list of everything built had grown into one paragraph of thirty sentences; it's three short lists now.
+
+## 2026-12-26: Each ship's own way of travelling
+
+**The crew's portraits, on Russell's first look.** Three things: the cards ran off the screen in the yard (the faces are smaller there now), every face had the ship behind it (the ship's description is out of what the painter's asked: it was the only place the ship came from), and the stand-in before a face is painted was the person's initial, where an M or an F read as a gender called out (it's a plain "…" now). "Change it" came off the Pictures stage: it was never used, and it painted a different ship, not the same one changed. Eight stage names now sit across the strip, set smaller to fit; how that's laid out is for the crafting review.
+
+Also fixed: GitHub's tests had failed on the last two pushes. One test of the graphics card's queue waited a fixed fifth of a second for two jobs to finish, and GitHub's machine took longer; it now waits until they're done.
+
+**Each ship's own way of travelling.** The last of the yard's stages. The ship sheet has a new box, How it travels, filled in on the six ready-written ships ("Ploughs along under a drift of grey smoke"; "Swims, leaving bubbles of gold light in her wake") and on a random one. In the Movement stage, under the sliders, are five takes on those words: each a small view of a stand-in dart setting off, flying and arriving that way, with the storyteller's line under it on how it shows what you wrote. A take is built from code's own lists: what the ship leaves behind (a line of light, motes, bubbles, a cloud, flakes, sparks), what's round it (a glow, a bubble, a hoop), what's seen as it sets off and arrives (a flash, a ripple, a burst), a colour, and what the hum does. The one you pick is drawn on your ship whenever it flies between a system's places; pick none and it flies as before.
+
+It works the way the wormhole's takes do: the model reads the words once, dice vary what the words leave open, and the model writes a line for each. On twelve ships the reading was sound (smoke for the Whaler, a red line for The Long Quiet, nothing for a tug that "just goes"). Two things came out of the first run: the example line in the ask ("teal bubbles") turned up on a ship with gold ones, so the example went; and two ships whose words settled nearly everything could only be given four different takes, so how heavy a trail is became one more roll of the dice. The model still fills gaps with guesses (a hushed hum on most ships), which waits for the tuning round. None of it has been seen on screen yet.
+
+GitHub's tests failed a third time on the push before this, on the same family of fault: a test finished and threw away its stand-in models while a job on one was still waiting, and on GitHub's slower machine the job woke to nothing. The tests now stop the jobs and let them finish before clearing up, and a stand-in whose owner has gone counts as stopped.
+
+Russell tried all of it the same day (the Look sliders and lights, the Engines and Movement stages, the crew's portraits, the ways of travelling) and is happy with it for now. His first look turned straight into the crafting review: a random ship to start from in place of the six ready-written ones, the words first and then the stages with the ship's page filling in, every stage done before launch, and the wormhole and the way of travelling previewed large.
 
 ## 2026-12-26: Engines and Movement, in place of Moves
 
@@ -73,37 +139,15 @@ A review before the commit caught one thing that would have been felt at once: t
 
 None of the sliders, styles or lights has been seen on screen yet: the tests draw nothing.
 
-**The crew's portraits, on Russell's first look.** Three things: the cards ran off the screen in the yard (the faces are smaller there now), every face had the ship behind it (the ship's description is out of what the painter's asked: it was the only place the ship came from), and the stand-in before a face is painted was the person's initial, where an M or an F read as a gender called out (it's a plain "…" now). "Change it" came off the Pictures stage: it was never used, and it painted a different ship, not the same one changed. Eight stage names now sit across the strip, set smaller to fit; how that's laid out is for the crafting review.
+Changed the same day: the three-second let-go went, and the controls stay grey till the storyteller answers (see Grey means grey, above).
 
-Also fixed: GitHub's tests had failed on the last two pushes. One test of the graphics card's queue waited a fixed fifth of a second for two jobs to finish, and GitHub's machine took longer; it now waits until they're done.
+## 2026-12-26: The crew have faces
 
-**Each ship's own way of travelling.** The last of the yard's stages. The ship sheet has a new box, How it travels, filled in on the six ready-written ships ("Ploughs along under a drift of grey smoke"; "Swims, leaving bubbles of gold light in her wake") and on a random one. In the Movement stage, under the sliders, are five takes on those words: each a small view of a stand-in dart setting off, flying and arriving that way, with the storyteller's line under it on how it shows what you wrote. A take is built from code's own lists: what the ship leaves behind (a line of light, motes, bubbles, a cloud, flakes, sparks), what's round it (a glow, a bubble, a hoop), what's seen as it sets off and arrives (a flash, a ripple, a burst), a colour, and what the hum does. The one you pick is drawn on your ship whenever it flies between a system's places; pick none and it flies as before.
+Each of a ship's three heads of department now has a portrait. The painter (the same local model that paints the ship) makes one from the person's name, department and line, the captain's Crew line and the ship's own words, each as written, about five seconds apiece. They're painted in the yard's Crew stage, one at a time, with the person's initial on a dark square until each arrives; type over someone or ask for someone else and that face is painted again. In flight every line on the ship's channel has its speaker's face beside it (the ship's own lines carry the ship's picture), and the Ship panel shows the three. A ship launched without faces, or a journey from before today, gets them in flight when the graphics card is free.
 
-It works the way the wormhole's takes do: the model reads the words once, dice vary what the words leave open, and the model writes a line for each. On twelve ships the reading was sound (smoke for the Whaler, a red line for The Long Quiet, nothing for a tug that "just goes"). Two things came out of the first run: the example line in the ask ("teal bubbles") turned up on a ship with gold ones, so the example went; and two ships whose words settled nearly everything could only be given four different takes, so how heavy a trail is became one more roll of the dice. The model still fills gaps with guesses (a hushed hum on most ships), which waits for the tuning round. None of it has been seen on screen yet.
+A try-out sheet of 21 portraits (the six ready-written ships' crews, plus a robot, a cat and a swarm of fireflies) came out as one consistent set of faces with no lettering. Its fault: the ship itself got into six of them, a ring round the head or a whale under the chin. One reworded ask, with the ship's words first, made that twelve, so the first wording is kept and the rest waits for the tuning round.
 
-GitHub's tests failed a third time on the push before this, on the same family of fault: a test finished and threw away its stand-in models while a job on one was still waiting, and on GitHub's slower machine the job woke to nothing. The tests now stop the jobs and let them finish before clearing up, and a stand-in whose owner has gone counts as stopped.
-
-Russell tried all of it the same day (the Look sliders and lights, the Engines and Movement stages, the crew's portraits, the ways of travelling) and is happy with it for now. His first look turned straight into the crafting review: a random ship to start from in place of the six ready-written ones, the words first and then the stages with the ship's page filling in, every stage done before launch, and the wormhole and the way of travelling previewed large.
-
-**A random ship to start from.** The first of those jobs. A new game no longer opens on the Patient Whaler with a list of five others: it opens on a ship rolled from the dice and written by the storyteller, the fields greyed out and marked "Writing…" for the moment that takes (Russell's change on trying it: a plain ship that then changed under you read wrong). If the storyteller can't answer, code's own plain ship from the same roll is there instead. One button, Another ship, writes a different one. The six ready-written ships live on in the tests, where every measure so far was made on them.
-
-**The words first, then the crafting.** The second job. The yard used to show everything at once: the fields down the left, the ship, and the stages squeezed under it. Now it opens on the words alone. Craft my ship folds them into a narrower page, like the ship's page in the game, with a line for each of the eight stages that ticks and fills in as that stage is done, and the stages get the width that frees. A button goes back to the words; crafting again carries on where it was, and only a changed description paints the pictures again.
-
-The README's list of everything built had grown into one paragraph of thirty sentences; it's three short lists now.
-
-**Every stage before launch.** The third job. Launch used to work at any moment, with a question ("Finish it for me and launch") and the rest made as you flew. Now each stage's Next stays grey till the stage has its choice, the stage names tick as they're done, and Launch lights only after the last, its tip listing what's left till then. Shape is the one real wait: the stages after it are fitted to the finished shape, so they wait for it, and the stage counts down from about a minute (Russell: rule 2 is about the game once it starts). In Hum, Movement and Wormhole the first take is picked for you, as the first picture always was. A stage whose model can't answer still counts, with what the ship flies with instead said on the stage (the yard's own ship, the plain hum), so a missing model never blocks launch for good. New pictures from new words send every later stage round again; a changed Hum line re-makes only the hum.
-
-**Larger previews.** Five small tiles were hard to tell apart. The wormhole take you point at or pick now plays large where the ship is, opening again each time; the way of travelling shows on your own ship in the yard, setting off and arriving in time with the tiles.
-
-**Facing and engines on sliders.** The turn buttons and the four arrows went. Russell's trouble with them: the arrows were confusing, and the engines couldn't go front to back. Now the view swings behind the ship at the Engines stage, a brass arrow marked Nose shows which way it flies, one slider turns the ship, and three place the glow: across, up, and along from nose to tail.
-
-**Nothing made after launch.** With every stage done before launch, the code that made a ship's shape, hum, wormhole take, crew and faces in flight for one that left early came out, with its tests. A ship whose maker failed in the yard flies without that thing (Russell, 26 Dec).
-
-**Found systems are better.** A system reached through a Resonance wormhole is now uncharted. The storyteller is asked for no names there, so it arrives as "Uncharted 1" with numbered planets, and the Here page has a box to name its star and each place. The captain's names are kept as written and show at once in space, on the maps, in the log and on the channel; planets still numbered follow the star's new name. And a found system offers five resonances where another offers three. Code decides all of it (which systems are uncharted, how many offers); the storyteller still only words things.
-
-**The 9B invents troubles.** Until now what had gone wrong in a system, and the thing at fault at each place, were picked from two lists in code. Now the storyteller makes them up, once a system, from two words rolled by code's dice ("a lighthouse" and "silt") and what's actually there; code still decides where the lost parts are and keeps every fact, and the lists stand whenever the answer is no use. Measured on eight systems against the lists on the same seeds: the first wording gave nothing but broken machines, so the ask now wants one place with someone who can answer back; after that half the places had a keeper, a crew or a creature. Two answers in eight are still too long-winded and fall back to the lists.
-
-Next: Russell's play of everything built today.
+Changed the same day: the stand-in before a face is painted is a plain "…", not an initial, and the ship's own words came out of what the painter's asked (see Each ship's own way of travelling, above); and no face is painted in flight, since nothing's made after launch (see The crafting review, finished, above).
 
 ## 2026-12-26: Every ship comes with a crew line
 
@@ -119,13 +163,7 @@ Getting five good ones took four tries at the asking, each measured. Asked for f
 
 Russell's first look: the tunnels draw, but the tiles ran off the strip and nothing showed how a take answered the words. The tiles now share the strip's width, and each one's caption is that line, its settings on hover. The tiles start blank and fill in when the five are made. Russell, later that day: done.
 
-## 2026-12-25: A livelier wormhole tunnel
-
-Built while the hum waits for its listen; all code, no AI. The tunnel was one shader with six settings a wormhole. Now every tunnel bends: the deeper into it you look, the further its middle has wandered along a path of its own, so the throat swings up, down, left and right ahead of you. Its colour shifts to a second colour and back along its length. Three more effects are rolled, each on its own, on about four wormholes in ten: sparks flying past, coils of light winding down it, and flat sides (a tube of three to eight walls with lit corners). With rings that's sixteen mixes before colour, speed and twist. You can turn the view (drag, the arrow keys, the pad's right stick) and roll it (Q and E, the triggers): the view only, nothing's steered. Options has a calmer wormhole for anyone the bending makes queasy.
-
-The new dice are rolled after the old ones, so a wormhole already taken keeps its colours and speed. And `-- --tunnel=7` shows a wormhole by seed, N and B stepping through them, so twenty can be looked at in a minute without playing twenty jumps.
-
-Russell's look (25 Dec): they draw, "and it's cool". Done.
+Changed the same day: the Wormhole stage moved. The stages run Pictures, Shape, Look, Engines, Hum, Movement, Wormhole, Crew, so it's the seventh of eight, after Movement.
 
 ## 2026-12-25: Which way the ship faces, and where its engines sit
 
@@ -149,13 +187,21 @@ Two live looks at the real storyteller (`llm-tuning.md`). The first had most mes
 
 Russell played it the same day and it stayed, with changes from the play: the Crew line became a quick description the three are made from; each crew member is a name, a department and a line, with the whole person on a hover (in the yard, on the Ship page, on a message); and the channel became a window of fixed height between the status box and the view buttons, no scroll bar and no page of its own, with only the last twelve messages kept. "Chatter is good."
 
+## 2026-12-25: A livelier wormhole tunnel
+
+Built while the hum waits for its listen; all code, no AI. The tunnel was one shader with six settings a wormhole. Now every tunnel bends: the deeper into it you look, the further its middle has wandered along a path of its own, so the throat swings up, down, left and right ahead of you. Its colour shifts to a second colour and back along its length. Three more effects are rolled, each on its own, on about four wormholes in ten: sparks flying past, coils of light winding down it, and flat sides (a tube of three to eight walls with lit corners). With rings that's sixteen mixes before colour, speed and twist. You can turn the view (drag, the arrow keys, the pad's right stick) and roll it (Q and E, the triggers): the view only, nothing's steered. Options has a calmer wormhole for anyone the bending makes queasy.
+
+The new dice are rolled after the old ones, so a wormhole already taken keeps its colours and speed. And `-- --tunnel=7` shows a wormhole by seed, N and B stepping through them, so twenty can be looked at in a minute without playing twenty jumps.
+
+Russell's look (25 Dec): they draw, "and it's cool". Done.
+
 ## 2026-12-25: Each ship's own hum
 
 The first of the next things to make, and it took three goes. First the 9B read what you wrote about your ship and chose six words for its hum, one from each of code's lists (how low, how muffled, its body, how it moves, how it swells, how much air), which code turned into the numbers of its own generated hum. Russell: choosing the hum should be part of making the ship. So the yard got a fifth stage, Hum, first with six hums of code's own beside the ship's, then, Russell again, with five variants of the hum written on the ship, as the pictures are.
 
 Then he tried it with "A low bubble-popping pop-pop sound" and got "low, warm, hollow, steady, breathing, clean": the storyteller had kept "low" and lost the rest, because a drone steered by six word lists has nothing in it that can pop. No rewording fixes that. So the music model was tried on the Hum words themselves (`tools/hum_try.py`): eleven hums from four phrases, about 7 seconds each once loaded. Russell listened on a page of them: "those sound pretty good", and in the game: "hums work".
 
-So a ship's hum is now a real sound made from your own Hum words, word for word. In the yard's Hum stage five are made one at a time, a seed each, each ready to hear as it arrives, the first picked till you pick; the picked one's kept with the ship and loops through the journey, its end blended into its start, higher and louder under thrust and in the tunnel. Launch without picking and one's made as you fly. The word lists and the 9B's part are gone. With a hum in the making, "paint" no longer covers it: the yard's button is Craft my ship now (and Craft from my words again), and the yard says craft wherever it means the whole ship; a picture is still painted.
+So a ship's hum is now a real sound made from your own Hum words, word for word. In the yard's Hum stage five are made one at a time, a seed each, each ready to hear as it arrives, the first picked till you pick; the picked one's kept with the ship and loops through the journey, its end blended into its start, higher and louder under thrust and in the tunnel. Launch without picking and one's made as you fly (changed since, 26 Dec: nothing's made after launch, and a ship with no hum made flies on the plain one). The word lists and the 9B's part are gone. With a hum in the making, "paint" no longer covers it: the yard's button is Craft my ship now (and Craft from my words again), and the yard says craft wherever it means the whole ship; a picture is still painted.
 
 ## 2026-12-25: The whole loop, played
 
@@ -193,15 +239,17 @@ The composer is a fourth maker beside the words, the painter and the shaper, beh
 
 One round on the asking, measured on five systems: the 9B had been writing the field's name into the melody's words and filing an oboe under strings; asked a field a line, with each family explained, it stopped (labels 5 of 5 down to none, the family fitting 1 of 5 up to 5). Not yet heard by Russell in play: whether three parts made in turn sound like one tune, and whether a sour part sounds sour.
 
-## 2026-12-25: A random ship in the yard (on the stand-in AI so far)
+## 2026-12-25: A random ship in the yard
 
 One more choice in the yard's Start from, beside the six ready-written ships: A random ship. Code rolls what it's made of (a shape, what it's built of in two colours, a temperament, an oddity, and the letter its name begins with, since small models hand out the same few names) and the 9B makes one ship of them: name, description, the sheet and the keynote, all yours to change, and yours once kept. The AI never invents a ship from nothing (rule 3), one ship a press (rule 1), and it asks before replacing anything you've typed; words typed while it's being written are kept. Built and tested on the stand-in AI only: the graphics card was busy with the game itself, so the real measure (ten seeds written by the 9B and painted by Klein, ten ships to tell apart by their pictures) is written and waiting. Not yet known: how good the 9B's ships are, or how long the wait is in the yard.
+
+Played and called done the same day: see The whole loop, played, above. Since 26 Dec a new game opens on a random ship, and the six ready-written ones are the tests'.
 
 ## 2026-12-25: Stations that look like stations
 
 Every extra was the same glowing box in space and the same yellow diamond on the map, whatever code had rolled (Russell: "at least more than all stations just being yellow diamonds"). Now each of the sixteen kinds has its own small model, built by code from plain shapes: a station is a turning wheel with a lit rim, a lighthouse sweeps two beams, a wreck tumbles in pieces round one ember, a shipyard is a frame round a half-built hull, a solar sail and a mirror array face the star, an alien artefact glows and fades. Each has its own mark on the system map too, coloured by its sort (lived in, passing or signalling, dead, strange). A stand-in, not the end: the plan still has the extras made in 3D from their pictures, each looking like its words; this is one pass and stops here. It costs no card time, being code's alone from code's own roll of the kind. Checked by eye once on a sheet of all sixteen; the artefact and the research outpost were changed after it and haven't been looked at since.
 
-## 2026-12-25: Putting a system right (under way)
+## 2026-12-25: Putting a system right
 
 The game's first real step, and one thing, not several (Russell): you arrive hearing one part of a system's theme; its trouble sends you to two places, each put right bringing back another part; with the tune whole, its new wormhole is revealed and you pick a resonance. No steering by hand; wormholes never locked (a new system will roll none to two out beside the way back, and putting it right always finds one more). Code now rolls each system's trouble from a table of twelve (a signal drowning the music, a creature in distress, a lie someone here is telling...), which part of the theme is heard from arriving and which two places hold the other two, and, for each try, the outcome by how well it fits and what any cost hits and for how long. The 9B words it last of the system's layers: what's wrong, as a ship arriving would sense it, and what's wrong at each of the two places. Troubles the 9B invents itself, from code's dice, are in the plan's Later.
 
@@ -210,6 +258,8 @@ Dealing with it at a place: arriving where the trouble sent you says something's
 Every place's situation has a goal (Russell, seeing "Titus II screams with a shattered high-frequency shriek": that's only what's going on, a situation needs a thing to fix). The asking had only said "say what's wrong there", so the 9B wrote mood. Now code rolls what's at fault at each place from a table of fourteen (a machine jammed and running wild, a stranded crew, a keeper who refuses to help, a lock nobody remembers the key to...), and the 9B, told it, writes the problem (who or what, what it's doing, how it keeps the part lost) and a goal, one line starting with a verb. The goal sits in the Deal with it header and is given to the judge and the teller, who turns back to what of it is still undone. Systems worded before this get their trouble worded again, unless already tried. Not yet measured on the real 9B (the plan's round on the asking).
 
 Flying to a place no longer crawls the last stretch (Russell: close, but nothing to do yet): a trip speeds up over its first quarter, cruises, and brakes only in its last eighth, arriving still moving and swinging into its circling; the same trip times.
+
+Finished and played the same day: see The whole loop, played, above.
 
 ## 2026-12-25: Wormholes that say where they go, tunnels of their own, words in a box
 
@@ -220,6 +270,10 @@ From Russell's play. A wormhole whose far end is known (one taken, or the way ba
 More kinds of extra first: Russell pointed out that station, ship and obelisk were the only three, too few to tell systems apart. Code now rolls from sixteen by weight (a station, wreck, beacon, shipyard, mining rig, relay satellite, mirror array, research outpost, ship graveyard, alien artefact, seed vault, solar sail, lighthouse, monastery and the rest). Saved systems keep the extras they had. An extra the 9B invents itself, beyond any list, is in the plan's Later, still from code's dice. The Here page stopped calling wormholes shut: they've been open since the jump. Then each extra's look asked on its own, not all in one question: on the five seeds the looks went from fragments ("a station near Sumar V") to two sentences each, seen from space, in about a second each (llm-tuning.md). Then the pictures: every place but a rocky world (which shows its map) gets one, painted after the maps, the place the ship's at first, about 3 s each. Each prompt is code's frame for its kind (a star's colour, a giant's band colours, an extra's kind) round the look the 9B already wrote, so no new question was needed; a wormhole's comes from code's facts alone. One round: Klein first drew "star" as a five-pointed star and "seen from a passing ship" as a ship's bow in the foreground; calling it a sun and asking for nothing in front fixed both on all 29 pictures.
 
 ![The Here pictures on five seeds, a row a system: the star, giants, extras, wormholes](media/2026-12-25-here-pictures.webp)
+
+## 2026-12-25: No 60-second limit on a jump
+
+The plan had given a jump's making sixty seconds, a budget every part was measured against. It's dropped: how long a jump may take is judged in play, by Russell, not by a timed test. The tunnel shows the wait, and what's still being made when you arrive is plain to see.
 
 ## 2026-12-25: More wormholes, and wormholes that look the part
 
@@ -236,6 +290,10 @@ A system's star now churns and glows (a shader, no card time), each rocky world 
 ## 2026-12-25: The system in words
 
 A system now gets its words while the player flies: the 9B names the star (the system takes its name) and says how it, the far-off sky, each planet and each station, ship or obelisk looks, a layer at a time, each told the ones before. Code rolls more first, so the model never picks from nothing: the system's mood, each planet's kind (by how warm its orbit is) and any life, which planets earn a name of their own, up to two extras by the planets (small markers to fly to for now), and the sound each name begins with. Stand-in names show until each layer comes; the names show on the labels and maps, and arriving shows the place's look. One round of tuning on five seeds: no contradictions either side; the names stopped repeating (two stars called Cinder before) and the star is seen from space, not over "cold ground"; the extras' looks came out as fragments, fixed next with their pictures.
+
+## 2026-12-25: Running it yourself
+
+The repo has a page for strangers now, `running-it.md`: how to get the game going on your own PC from a fresh clone, first with the stand-in AI (Git LFS and Godot only), then with the real models (ComfyUI, Ollama, ACE-Step and about 35 GB of files). It lists only what the game itself needs, and is kept up in the same commit as any change to that.
 
 ## 2026-12-24: Launching early asks first
 

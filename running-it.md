@@ -1,13 +1,13 @@
 # Running it yourself
 
-Sympathetic Strings is a personal exploration, not a release: there's no installer, no support, and it changes most days. But it's all here, and this is how to get it going on your own PC. If you use Claude Code (or similar), point it at this file and ask it to set the game up.
+Sympathetic Strings is a personal exploration, not a release: there's no installer, no support, and it changes most days. But it's all here, and this is how to get it going on your own PC. If you use Claude Code (or similar), the easiest way is to ask it to do it for you: [ai-setup.md](ai-setup.md) is written for it.
 
 There are two ways to run it:
 
 | | What you get | What you need |
 |---|---|---|
 | **1. With stand-in AI** | The whole game to click round, with placeholder pictures, ships and music (a few plain notes) made by code | Git with Git LFS, and Godot. Any PC that runs Godot |
-| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card; systems written and painted as you reach them, each with its own music | The above, plus Windows, an NVIDIA card, ComfyUI, Ollama, ACE-Step and about 35 GB of models |
+| **2. With the real AI** | Describe a ship, and have it painted and built in 3D on your own graphics card; systems written and painted as you reach them, each with its own music | The above, plus Windows, an NVIDIA card, ComfyUI, Ollama, ACE-Step and about 35 GB of models (allow about 60 GB of disk in all, with the programs and room to unpack them: a rough figure) |
 
 Do the first one first: the second builds on it. Nothing here needs an account, a key or a paid service.
 
@@ -72,7 +72,7 @@ Each model has its own licence, on its Hugging Face page.
 
 ### Ollama
 
-The storyteller: it names and describes each system you reach, says what's wrong there, judges and tells each thing you try, and writes **A random ship** in the yard.
+The storyteller: it writes the random ship a new journey opens on, makes the first choice at the yard's Look, Engines and Movement stages, reads your words into the five takes on how your ship travels and how its wormholes open, and names and words your crew. In flight it names and describes each system you reach, says what's wrong there, judges and tells each thing you try, words the crew's ideas, the talk on the ship's channel, the resonances offered and the captain's log.
 
 1. Install [Ollama](https://ollama.com/download). It runs in the background, and the game talks to it on this PC only (`127.0.0.1:11434`).
 2. Fetch the model, about 6 GB:
@@ -81,11 +81,11 @@ The storyteller: it names and describes each system you reach, says what's wrong
    ollama pull qwen3.5:9b
    ```
 
-Without it the game still runs: systems keep their plain stand-in names, a system's trouble is never worded (every try is judged fair and told in a plain line), and the yard says a random ship couldn't be written.
+Without it the game still runs: the yard says a random ship couldn't be written and gives code's plain one, its first choices are left as they stand for you to set, the five takes are the yard's own, and the crew are known by their departments. In flight, systems keep their plain stand-in names, a system's trouble is never worded (every try is judged fair and told in a plain line), and the channel has code's plain lines.
 
 ### ACE-Step
 
-The composer: it makes each system's music, three parts at a time, so a part can go missing and come back, and each ship's own hum from the Hum you write for it.
+The composer: it makes each system's music in three parts, one at a time, so a part can go missing and come back, and each ship's own hum from the Hum you write for it.
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which sets up ACE-Step's own Python.
 2. In PowerShell, somewhere with about 20 GB free, fetch [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5)'s own code and its models (the usual set, then the base model the game uses; about 14 GB in all):
@@ -101,6 +101,8 @@ The composer: it makes each system's music, three parts at a time, so a part can
    The folder this makes, `ACE-Step-1.5`, is the **ACE-Step folder** below.
 
 The game starts its own small music server with no window (on this PC only, port 8198; one already answering there is used as it is).
+
+The ports the game uses, all on this PC only: 11434 (Ollama), 8188 (ComfyUI), 8198 (its music server) and 8199 (its own small server that makes the 3D models).
 
 Without ACE-Step the game still runs, with no music and every ship on the same plain hum: the three strings on the console still show which parts are back.
 
@@ -122,9 +124,9 @@ godot --path .
 
 Start a new journey: the yard opens on a random ship, written for you from a roll of the dice (its fields are greyed out for the moment that takes). Change any of its words (or press **Another ship** for a different one), and press **Craft my ship**: the stages follow, one at a time, with your ship's page filling in beside them. On the PC above, ComfyUI takes about 20 seconds to start, a picture about 6 seconds, and the 3D model about 45 seconds. A new system's music comes about half a minute after you arrive (its very first time, about a minute more while the model's read from the disk).
 
-## Not needed yet
+## Not needed
 
-- **Demucs, Kokoro, whisper.cpp and TripoSR:** used only by the try-out tools, or planned. Nor ACE-Step's files inside ComfyUI: the game uses ACE-Step's own code.
+- **Demucs and TripoSR:** used only by the try-out tools, if at all. Nor ACE-Step's files inside ComfyUI: the game uses ACE-Step's own code.
 
 [toolchain.md](toolchain.md) covers all of these, along with VS Code. For the tests, see [tests.md](tests.md).
 
